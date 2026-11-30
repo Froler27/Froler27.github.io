@@ -2,6 +2,10 @@ import { createGame } from './model.mjs';
 import { createView } from './view.mjs';
 
 const KEY_ACTIONS = {
+  KeyW: 'rotate',
+  KeyA: 'left',
+  KeyS: 'down',
+  KeyD: 'right',
   ArrowLeft: 'left',
   ArrowRight: 'right',
   ArrowDown: 'down',
