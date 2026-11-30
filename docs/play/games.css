@@ -69,3 +69,18 @@
   margin-top: 12px;
 }
 #blocks-help { margin-top: 12px; color: var(--secondary); font-size: 15px; }
+.prism-cover {
+  position: relative;
+  display: grid;
+  min-height: 125px;
+  place-items: center;
+  overflow: hidden;
+  background: linear-gradient(152deg, #344c70 26%, #131b32 26% 67%, #233a52 67%);
+}
+.prism-cover span {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 36%, #e5ffd5, #83eebd 54%, #3eb6a3);
+  box-shadow: 0 0 28px #7decba88;
+}

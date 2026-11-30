@@ -77,5 +77,12 @@
       <guid>https://quanpu.wang/knowledge/</guid>
       <description>把已发布的笔记连成一张可点击的知识地图：每个名词背后都是一篇文章。</description>
     </item>
-  </channel>
+  <item>
+      <title>棱镜回廊</title>
+      <link>https://quanpu.wang/games/prism/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/games/prism/</guid>
+      <description>在第一人称迷宫中找到并命中 7 个发光靶球，挑战通关时间。</description>
+    </item>
+</channel>
 </rss>
