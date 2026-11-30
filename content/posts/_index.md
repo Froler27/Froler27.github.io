@@ -1,4 +1,4 @@
 ---
-title: "文章"
-description: "所有技术文章的列表"
+title: "知识讲解"
+description: "实时渲染、图形学与引擎实现的讲解与实验"
 ---

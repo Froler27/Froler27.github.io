@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://quanpu.wang/games/blocks/</loc>
+  </url><url>
     <loc>https://quanpu.wang/tags/oit/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>
   </url><url>
@@ -20,10 +22,10 @@
     <loc>https://quanpu.wang/tags/%E5%9B%BE%E5%BD%A2%E5%AD%A6/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://quanpu.wang/posts/</loc>
+    <loc>https://quanpu.wang/tags/%E6%B8%B2%E6%9F%93/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>
   </url><url>
-    <loc>https://quanpu.wang/tags/%E6%B8%B2%E6%9F%93/</loc>
+    <loc>https://quanpu.wang/posts/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>
   </url><url>
     <loc>https://quanpu.wang/tags/%E5%8A%A8%E7%94%BB/</loc>
@@ -50,6 +52,8 @@
     <loc>https://quanpu.wang/categories/</loc>
   </url><url>
     <loc>https://quanpu.wang/search/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/games/</loc>
   </url><url>
     <loc>https://quanpu.wang/knowledge/</loc>
   </url>
