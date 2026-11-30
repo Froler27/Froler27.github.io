@@ -1,0 +1,36 @@
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "play/island/game.css" | relURL }}">
+<section id="island-game" aria-labelledby="island-title">
+    <a class="island-back" href="{{ "games/" | relURL }}">返回游戏</a>
+    <h1 id="island-title">{{ .Title }}</h1>
+    <div class="island-hud">
+        <strong id="island-region">南湾</strong>
+        <span id="island-progress">0 / 3 座灯塔</span>
+    </div>
+    <canvas id="island-view" width="640" height="384" tabindex="0" aria-label="潮汐岛探索画面"
+            aria-describedby="island-help">当前浏览器无法绘制游戏画面。</canvas>
+    <div class="island-touch" aria-label="触屏移动">
+        <button type="button" data-island-direction="north" aria-label="向北">↑</button>
+        <button type="button" data-island-direction="west" aria-label="向西">←</button>
+        <button type="button" data-island-direction="south" aria-label="向南">↓</button>
+        <button type="button" data-island-direction="east" aria-label="向东">→</button>
+    </div>
+    <div class="island-details">
+        <figure>
+            <figcaption>岛屿地图</figcaption>
+            <canvas id="island-map" width="192" height="132" role="img"
+                    aria-label="岛屿小地图，圆点是当前位置，菱形是灯塔，方形是营地"></canvas>
+            <small>圆点 · 当前位置　菱形 · 灯塔　方形 · 营地</small>
+        </figure>
+        <div class="island-journal">
+            <h2>航海日志</h2>
+            <p id="island-message" role="status">点亮三座灯塔，再返回营地交回航图。</p>
+            <p id="island-hint">靠近灯塔或营地可互动</p>
+            <button type="button" id="island-interact" disabled>互动</button>
+        </div>
+    </div>
+    <p id="island-help">点击画面后用 W/A/S/D 或方向键移动，按 E 互动。触屏可按住方向按钮移动。进度保存在当前浏览器。</p>
+    <noscript>启用 JavaScript 后即可探索岛屿。</noscript>
+</section>
+<script type="module" src="{{ "play/island/main.mjs" | relURL }}"></script>
+{{ end }}

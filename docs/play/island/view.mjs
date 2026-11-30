@@ -1,0 +1,145 @@
+import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt } from './world.mjs';
+
+const TILE_SIZE = 32;
+const COLORS = {
+  sea: ['#275d79', '#2c6380'], lake: ['#4b8fa0', '#508fa2'],
+  sand: ['#dec18b', '#e5c695'], grass: ['#7c9b6c', '#81a170'],
+  forest: ['#59836a', '#61896d'], ruins: ['#948c82', '#a39a88'],
+  wall: ['#6b6770', '#696775'], bridge: ['#a47851', '#af8058'],
+};
+
+function drawTree(ctx, x, y, variation) {
+  ctx.fillStyle = '#436352';
+  ctx.fillRect(x + 13, y + 19, 6, 8);
+  ctx.fillStyle = variation ? '#376759' : '#31594e';
+  ctx.beginPath();
+  ctx.moveTo(x + 16, y + 3);
+  ctx.lineTo(x + 28, y + 22);
+  ctx.lineTo(x + 4, y + 22);
+  ctx.fill();
+}
+
+function drawTile(ctx, kind, column, row, x, y) {
+  const variation = (column * 37 + row * 19) % 7;
+  ctx.fillStyle = COLORS[kind][variation < 3 ? 0 : 1];
+  ctx.fillRect(x, y, TILE_SIZE, TILE_SIZE);
+  if ((kind === 'sea' || kind === 'lake') && variation === 3) {
+    ctx.fillStyle = '#ddf8ec44';
+    ctx.fillRect(x + 6, y + 13, 12, 2);
+  }
+  if (kind === 'forest' && variation < 3) drawTree(ctx, x, y, variation);
+  if (kind === 'bridge') {
+    ctx.fillStyle = '#d6ac78';
+    ctx.fillRect(x, y + 3, TILE_SIZE, 3);
+    ctx.fillRect(x, y + 26, TILE_SIZE, 3);
+    ctx.fillStyle = '#745a46';
+    ctx.fillRect(x, y + 6, 2, 20);
+  }
+  if (kind === 'wall') {
+    ctx.fillStyle = '#aca2a0';
+    ctx.fillRect(x + 2, y + 3, 28, 16);
+    ctx.fillStyle = '#56545c';
+    ctx.fillRect(x + 2, y + 19, 28, 7);
+  }
+}
+
+function disc(ctx, x, y, radius, color) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawBeacon(ctx, x, y, lit) {
+  if (lit) disc(ctx, x, y - 11, 17, '#ffe3a763');
+  ctx.fillStyle = '#384352';
+  ctx.fillRect(x - 9, y + 5, 18, 5);
+  ctx.fillStyle = '#e5dbbd';
+  ctx.fillRect(x - 6, y - 9, 12, 15);
+  ctx.fillStyle = lit ? '#ffdf82' : '#535d66';
+  ctx.fillRect(x - 7, y - 14, 14, 6);
+  ctx.fillStyle = '#643e47';
+  ctx.fillRect(x - 9, y - 17, 18, 3);
+}
+
+function drawCamp(ctx, x, y) {
+  ctx.fillStyle = '#d5906a';
+  ctx.beginPath();
+  ctx.moveTo(x, y - 15);
+  ctx.lineTo(x + 18, y + 9);
+  ctx.lineTo(x - 18, y + 9);
+  ctx.fill();
+  ctx.fillStyle = '#703f49';
+  ctx.fillRect(x - 3, y + 1, 6, 8);
+}
+
+export function createView(root) {
+  const canvas = root.querySelector('#island-view');
+  const mapCanvas = root.querySelector('#island-map');
+  const ctx = canvas.getContext('2d');
+  const map = mapCanvas.getContext('2d');
+  if (!ctx || !map) return null;
+  const region = root.querySelector('#island-region');
+  const progress = root.querySelector('#island-progress');
+  const message = root.querySelector('#island-message');
+  const hint = root.querySelector('#island-hint');
+  const action = root.querySelector('#island-interact');
+  const mapScale = mapCanvas.width / WORLD_WIDTH;
+  const mapTerrain = document.createElement('canvas');
+  mapTerrain.width = mapCanvas.width;
+  mapTerrain.height = mapCanvas.height;
+  const mapBackground = mapTerrain.getContext('2d');
+  for (let row = 0; row < WORLD_HEIGHT; row++) {
+    for (let column = 0; column < WORLD_WIDTH; column++) {
+      mapBackground.fillStyle = COLORS[tileAt(column, row)][0];
+      mapBackground.fillRect(column * mapScale, row * mapScale, mapScale, mapScale);
+    }
+  }
+
+  return function render(state) {
+    // Snap camera pixels to avoid hairline gaps between Canvas tiles.
+    const cameraX = Math.round(state.player.x * TILE_SIZE - canvas.width / 2);
+    const cameraY = Math.round(state.player.y * TILE_SIZE - canvas.height / 2);
+    const screenX = x => x * TILE_SIZE - cameraX;
+    const screenY = y => y * TILE_SIZE - cameraY;
+    const minColumn = Math.floor(cameraX / TILE_SIZE);
+    const minRow = Math.floor(cameraY / TILE_SIZE);
+    for (let row = minRow; row <= Math.floor((cameraY + canvas.height) / TILE_SIZE); row++) {
+      for (let column = minColumn; column <= Math.floor((cameraX + canvas.width) / TILE_SIZE); column++) {
+        drawTile(ctx, tileAt(column, row), column, row, screenX(column), screenY(row));
+      }
+    }
+
+    drawCamp(ctx, screenX(CAMP.x), screenY(CAMP.y));
+    for (const beacon of BEACONS) {
+      drawBeacon(ctx, screenX(beacon.x), screenY(beacon.y), state.lit.includes(beacon.id));
+    }
+    const x = screenX(state.player.x);
+    const y = screenY(state.player.y);
+    disc(ctx, x, y + 5, 9, '#23312760');
+    ctx.fillStyle = '#713c68';
+    ctx.fillRect(x - 6, y - 1, 12, 12);
+    disc(ctx, x, y - 4, 6, '#f4c99d');
+    ctx.fillStyle = '#f3e0a3';
+    ctx.fillRect(x - 8, y - 8, 16, 4);
+
+    map.drawImage(mapTerrain, 0, 0);
+    map.fillStyle = '#fff5dd';
+    map.fillRect(CAMP.x * mapScale - 2, CAMP.y * mapScale - 2, 5, 5);
+    for (const beacon of BEACONS) {
+      map.save();
+      map.translate(beacon.x * mapScale, beacon.y * mapScale);
+      map.rotate(Math.PI / 4);
+      map.fillStyle = state.lit.includes(beacon.id) ? '#ffd264' : '#342e4b';
+      map.fillRect(-2.5, -2.5, 5, 5);
+      map.restore();
+    }
+    disc(map, state.player.x * mapScale, state.player.y * mapScale, 3, '#fff');
+
+    region.textContent = state.region;
+    progress.textContent = state.completed ? '航路已恢复' : state.lit.length + ' / ' + BEACONS.length + ' 座灯塔';
+    if (message.textContent !== state.message) message.textContent = state.message;
+    hint.textContent = state.nearby ? '附近：' + state.nearby.name : '靠近灯塔或营地可互动';
+    action.disabled = !state.nearby;
+  };
+}
