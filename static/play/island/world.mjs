@@ -48,3 +48,14 @@ export function regionAt({ x, y }) {
   if (y < 27) return '镜湖';
   return '南湾';
 }
+
+// The map's y coordinate is the scene's z axis. Elevation is independent of both.
+export function elevationAt(x, y) {
+  const shore = Math.hypot((x - 32) / 28, (y - 22) / 19)
+    + 0.065 * Math.sin(x * 0.52) * Math.cos(y * 0.4);
+  const lake = Math.hypot((x - 31) / 6.7, (y - 21) / 6.2);
+  const inland = Math.min(1, Math.max(0, (1 - shore) * 5), Math.max(0, (lake - 1) * 3));
+  const hill = (cx, cy, width, height) => height * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / width ** 2);
+  return 0.16 + inland * (0.3 + hill(32, 9, 8, 3.8) + hill(51, 23, 7, 2.6)
+    + hill(16, 23, 7, 1.7) + 0.15 * Math.sin(x * 0.65) * Math.cos(y * 0.5));
+}

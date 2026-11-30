@@ -73,12 +73,12 @@ function drawCamp(ctx, x, y) {
   ctx.fillRect(x - 3, y + 1, 6, 8);
 }
 
-export function createView(root) {
+export function createView(root, renderScene) {
   const canvas = root.querySelector('#island-view');
   const mapCanvas = root.querySelector('#island-map');
-  const ctx = canvas.getContext('2d');
+  const ctx = renderScene ? null : canvas.getContext('2d');
   const map = mapCanvas.getContext('2d');
-  if (!ctx || !map) return null;
+  if ((!renderScene && !ctx) || !map) return null;
   const region = root.querySelector('#island-region');
   const progress = root.querySelector('#island-progress');
   const message = root.querySelector('#island-message');
@@ -96,7 +96,7 @@ export function createView(root) {
     }
   }
 
-  return function render(state) {
+  function drawOverhead(state) {
     // Snap camera pixels to avoid hairline gaps between Canvas tiles.
     const cameraX = Math.round(state.player.x * TILE_SIZE - canvas.width / 2);
     const cameraY = Math.round(state.player.y * TILE_SIZE - canvas.height / 2);
@@ -123,6 +123,11 @@ export function createView(root) {
     ctx.fillStyle = '#f3e0a3';
     ctx.fillRect(x - 8, y - 8, 16, 4);
 
+  }
+
+  return function render(state, orbit) {
+    if (renderScene) renderScene(state, orbit);
+    else drawOverhead(state);
     map.drawImage(mapTerrain, 0, 0);
     map.fillStyle = '#fff5dd';
     map.fillRect(CAMP.x * mapScale - 2, CAMP.y * mapScale - 2, 5, 5);
