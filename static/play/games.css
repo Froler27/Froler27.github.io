@@ -84,3 +84,19 @@
   background: radial-gradient(circle at 40% 36%, #e5ffd5, #83eebd 54%, #3eb6a3);
   box-shadow: 0 0 28px #7decba88;
 }
+.island-cover {
+  position: relative;
+  display: grid;
+  min-height: 125px;
+  place-items: center;
+  background: #275d79;
+}
+.island-cover span {
+  width: 114px;
+  height: 74px;
+  border: 6px solid #dec18b;
+  border-radius: 49% 39% 45% 41%;
+  background: radial-gradient(ellipse at 50% 55%, #508fa2 0 21%, #87a472 22% 47%, #59836a 48%);
+  box-shadow: 0 0 0 6px #427b90;
+  transform: rotate(-12deg);
+}

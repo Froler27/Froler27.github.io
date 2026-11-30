@@ -1,0 +1,44 @@
+#island-game h1 { margin: 6px 0 16px; }
+.island-back { color: var(--secondary); text-decoration: underline; }
+.island-hud { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; }
+#island-view, #island-map { display: block; border-radius: 10px; background: #275d79; }
+#island-view { width: 100%; height: auto; }
+#island-map { max-width: 100%; height: auto; margin-block: 5px; }
+.island-details {
+  display: grid;
+  grid-template-columns: minmax(110px, 192px) minmax(0, 1fr);
+  gap: clamp(10px, 3vw, 20px);
+  align-items: start;
+  margin-block: 12px;
+}
+.island-details figure { margin: 0; }
+.island-details small { display: block; font-size: 13px; color: var(--secondary); }
+.island-journal {
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.island-journal h2 { font-size: 1.1rem; margin-bottom: 5px; }
+#island-message, #island-hint { margin-bottom: 8px; }
+#island-hint, #island-help { color: var(--secondary); }
+#island-game button {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 10px;
+  color: var(--primary);
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+#island-game button:disabled { opacity: .5; }
+#island-game button:enabled { cursor: pointer; }
+#island-game :focus-visible { outline: 2px solid #629f95; outline-offset: 3px; }
+.island-touch { display: none; gap: 6px; margin-block: 12px; }
+.island-touch button { touch-action: none; }
+@media (any-pointer: coarse) {
+  .island-touch { display: flex; }
+}
+@media (max-width: 440px) {
+  .island-details { grid-template-columns: minmax(0, 1fr); }
+}

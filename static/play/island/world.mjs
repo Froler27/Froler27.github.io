@@ -1,0 +1,50 @@
+export const WORLD_WIDTH = 64;
+export const WORLD_HEIGHT = 44;
+
+export const CAMP = {
+  id: 'camp', name: '南湾营地', x: 32.5, y: 31.5,
+};
+
+export const BEACONS = [
+  { id: 'coast', name: '西岸灯塔', x: 11.5, y: 24.5, region: '西岸',
+    journal: '西岸灯塔亮了。岩礁之间那条狭窄水道重新有了航标。' },
+  { id: 'forest', name: '松林灯塔', x: 33.5, y: 10.5, region: '北部松林',
+    journal: '松林灯塔亮了。树冠上方的光点能引导船只避开北岬。' },
+  { id: 'ruins', name: '遗迹灯塔', x: 51.5, y: 24.5, region: '东部遗迹',
+    journal: '遗迹灯塔亮了。旧航图上缺失的最后一段海岸重新出现。' },
+];
+
+export function tileAt(column, row) {
+  if (column < 0 || column >= WORLD_WIDTH || row < 0 || row >= WORLD_HEIGHT) return 'sea';
+  const x = column + 0.5;
+  const y = row + 0.5;
+  const shore = Math.hypot((x - 32) / 28, (y - 22) / 19)
+    + 0.065 * Math.sin(x * 0.52) * Math.cos(y * 0.4);
+  if (shore > 1) return 'sea';
+  if (shore > 0.89) return 'sand';
+
+  const lake = Math.hypot((x - 31) / 6.7, (y - 21) / 6.2);
+  if (lake < 1 && Math.abs(y - 21.5) < 0.6) return 'bridge';
+  if (lake < 1) return 'lake';
+  if (lake < 1.18) return 'sand';
+  if (x > 44 && y > 15 && y < 31) {
+    if ((column === 47 || column === 55) && row > 17 && row < 28 && row !== 23) return 'wall';
+    if ((row === 18 || row === 28) && column > 47 && column < 55 && column !== 51) return 'wall';
+    return 'ruins';
+  }
+  if (y < 17) return 'forest';
+  return 'grass';
+}
+
+export function isWalkable(x, y) {
+  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
+  return !['sea', 'lake', 'wall'].includes(tileAt(Math.floor(x), Math.floor(y)));
+}
+
+export function regionAt({ x, y }) {
+  if (y < 17) return '北部松林';
+  if (x > 44) return '东部遗迹';
+  if (x < 19) return '西岸';
+  if (y < 27) return '镜湖';
+  return '南湾';
+}
