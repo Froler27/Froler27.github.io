@@ -31,6 +31,7 @@ pagination.pagerSize = 10
     lineNos = false
 
 [params]
+  mainSections = ["posts"]
   author = "Froler27"
   description = "实时渲染 / 图形学 / 跨平台工程的笔记与实验"
   keywords = ["实时渲染", "图形学", "GPU", "Vulkan", "Shader", "渲染管线"]
@@ -50,11 +51,11 @@ pagination.pagerSize = 10
   [params.hero]
     kicker = "RENDERING NOTES · 实时渲染 / 图形学 / 跨平台"
     kickerShort = "实时渲染 / 图形学 / 跨平台"
-    lead = "把光线、几何与性能算清楚——读论文、读引擎源码、写渲染器，然后把想清楚的东西说清楚。"
-    primaryText = "进入笔记"
+    lead = "用交互实验学图形学，也可以打开游戏玩一局。"
+    primaryText = "知识讲解"
     primaryURL = "/posts/"
-    secondaryText = "关于我"
-    secondaryURL = "/about/"
+    secondaryText = "玩游戏"
+    secondaryURL = "/games/"
 
   # 头部 logo —— PaperMod 把它渲染在站点名左边（label.icon）。
   # 放 assets/ 下走 resources.Get 资源处理；SVG 不参与缩放，按 iconHeight 显示。
@@ -89,9 +90,14 @@ pagination.pagerSize = 10
 [menu]
   [[menu.main]]
     identifier = "posts"
-    name = "文章"
+    name = "知识讲解"
     url = "/posts/"
     weight = 10
+  [[menu.main]]
+    identifier = "games"
+    name = "游戏"
+    url = "/games/"
+    weight = 12
   [[menu.main]]
     identifier = "knowledge"
     name = "图谱"

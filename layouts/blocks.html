@@ -1,0 +1,35 @@
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "play/games.css" | relURL }}">
+<section id="blocks-game" class="blocks-game" aria-labelledby="blocks-title">
+    <a class="game-back" href="{{ "games/" | relURL }}">返回游戏</a>
+    <h1 id="blocks-title">{{ .Title }}</h1>
+    <div class="blocks-stage">
+        <canvas id="blocks-board" width="240" height="432" tabindex="0"
+                aria-label="落块棋盘" aria-describedby="blocks-help">当前浏览器无法绘制棋盘。</canvas>
+        <aside class="blocks-panel" aria-label="游戏信息">
+            <dl class="blocks-stats">
+                <div><dt>分数</dt><dd id="blocks-score">0</dd></div>
+                <div><dt>消行</dt><dd id="blocks-lines">0</dd></div>
+                <div><dt>速度等级</dt><dd id="blocks-level">1</dd></div>
+                <div><dt>连击</dt><dd id="blocks-combo">0</dd></div>
+            </dl>
+            <div class="blocks-next">下一块
+                <canvas id="blocks-preview" width="88" height="88" role="img" aria-label="下一块方块"></canvas>
+            </div>
+            <p id="blocks-status" role="status">准备开始</p>
+            <button type="button" id="blocks-start" disabled>开始游戏</button>
+            <button type="button" id="blocks-pause" disabled>暂停</button>
+        </aside>
+    </div>
+    <div class="blocks-controls" aria-label="游戏操作">
+        <button type="button" data-move="left" disabled>左移</button>
+        <button type="button" data-move="right" disabled>右移</button>
+        <button type="button" data-move="rotate" disabled>旋转</button>
+        <button type="button" data-move="down" disabled>下移</button>
+        <button type="button" data-move="drop" disabled>落到底</button>
+    </div>
+    <p id="blocks-help">键盘：← → 移动，↑ 旋转，↓ 下移，空格落到底，P 暂停或继续。填满一行即可消除。连续落块都有消行时会累积连击，每消除 8 行提高一级速度。</p>
+    <noscript>启用 JavaScript 后即可开始游戏。</noscript>
+</section>
+<script type="module" src="{{ "play/blocks/main.mjs" | relURL }}"></script>
+{{ end }}

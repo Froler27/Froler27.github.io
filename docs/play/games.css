@@ -1,0 +1,71 @@
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 18px;
+  margin: 24px 0;
+}
+.game-card {
+  max-width: 425px;
+  overflow: hidden;
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.game-card-copy { padding: 20px; }
+.game-card-copy p { margin: 8px 0 16px; color: var(--secondary); }
+.blocks-cover {
+  display: flex;
+  min-height: 125px;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: #111b2d;
+}
+.blocks-cover span {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  background: #7bd8fa;
+  transform: translateY(10px) rotate(-12deg);
+}
+.blocks-cover span:nth-child(2) { background: #bfa9ff; transform: translateY(-12px) rotate(12deg); }
+.blocks-cover span:nth-child(3) { background: #72dfbe; transform: translateY(9px) rotate(22deg); }
+.blocks-game { max-width: 480px; margin-inline: auto; }
+.blocks-game h1 { margin: 6px 0 16px; }
+.game-back { color: var(--secondary); text-decoration: underline; }
+.blocks-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 240px) minmax(116px, 1fr);
+  gap: clamp(10px, 4vw, 20px);
+  align-items: start;
+}
+#blocks-board, #blocks-preview { display: block; border-radius: 10px; }
+#blocks-board { width: 100%; height: auto; }
+#blocks-preview { margin: 4px auto 0; max-width: 100%; height: auto; }
+.blocks-panel { display: grid; gap: 7px; }
+.blocks-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+.blocks-stats div, .blocks-next { padding: 5px; background: var(--entry); border-radius: 8px; }
+.blocks-stats dt, .blocks-next, #blocks-status { font-size: 14px; }
+.blocks-stats dd { margin: 0; font-size: 17px; font-weight: bold; }
+.blocks-next { text-align: center; }
+.blocks-game button {
+  min-height: 42px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 4px 6px;
+  background: var(--entry);
+  color: var(--primary);
+  font-size: 14px;
+  touch-action: manipulation;
+}
+.blocks-game button:enabled { cursor: pointer; }
+.blocks-game button:disabled { opacity: .55; }
+.blocks-game :focus-visible { outline: 2px solid #4086c4; outline-offset: 3px; }
+#blocks-start:enabled { color: #111b2d; background: #7bd8fa; }
+.blocks-controls {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 12px;
+}
+#blocks-help { margin-top: 12px; color: var(--secondary); font-size: 15px; }
