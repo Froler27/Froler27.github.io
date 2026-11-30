@@ -2,7 +2,7 @@
 .island-back { color: var(--secondary); text-decoration: underline; }
 .island-hud { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 8px; }
 #island-view, #island-map { display: block; border-radius: 10px; background: #275d79; }
-#island-view { width: 100%; height: auto; }
+#island-view { width: 100%; height: auto; aspect-ratio: 5 / 3; touch-action: none; }
 #island-map { max-width: 100%; height: auto; margin-block: 5px; }
 .island-details {
   display: grid;
