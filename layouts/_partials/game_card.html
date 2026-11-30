@@ -1,0 +1,10 @@
+<article class="game-card">
+    {{- if eq .page.Layout "blocks" }}
+    <div class="blocks-cover" aria-hidden="true"><span></span><span></span><span></span></div>
+    {{- end }}
+    <div class="game-card-copy">
+        {{ if .home }}<h3>{{ .page.Title }}</h3>{{ else }}<h2>{{ .page.Title }}</h2>{{ end }}
+        <p>{{ .page.Description }}</p>
+        <a class="btn btn-primary" href="{{ .page.RelPermalink }}" aria-label="开始玩{{ .page.Title }}">开始玩</a>
+    </div>
+</article>
