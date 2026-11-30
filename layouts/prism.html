@@ -1,0 +1,36 @@
+{{ define "main" }}
+<link rel="stylesheet" href="{{ "play/prism/game.css" | relURL }}">
+<section id="prism-game" aria-labelledby="prism-title">
+    <a class="prism-back" href="{{ "games/" | relURL }}">返回游戏</a>
+    <h1 id="prism-title">{{ .Title }}</h1>
+    <div class="prism-hud">
+        <span>靶球 <strong id="prism-count">0 / 7</strong></span>
+        <span>用时 <strong id="prism-time">0.0 秒</strong></span>
+        <span>射击 <strong id="prism-shots">0</strong></span>
+    </div>
+    <canvas id="prism-view" width="640" height="360" tabindex="0"
+            aria-label="第一人称游戏画面" aria-describedby="prism-help">当前浏览器无法绘制游戏画面。</canvas>
+    <p id="prism-status" role="status">准备开始</p>
+    <div class="prism-actions">
+        <button type="button" id="prism-start" disabled>开始挑战</button>
+        <button type="button" id="prism-pause" disabled>暂停</button>
+        <button type="button" id="prism-mouse" disabled>启用鼠标转向</button>
+    </div>
+    <div class="prism-touch" aria-label="触屏操作">
+        <div>
+            <button type="button" data-prism-action="forward" disabled>前进</button>
+            <button type="button" data-prism-action="back" disabled>后退</button>
+            <button type="button" data-prism-action="left" disabled>左移</button>
+            <button type="button" data-prism-action="right" disabled>右移</button>
+        </div>
+        <div>
+            <button type="button" data-prism-action="turnLeft" disabled>左转</button>
+            <button type="button" data-prism-action="turnRight" disabled>右转</button>
+            <button type="button" data-prism-action="shoot" disabled>射击</button>
+        </div>
+    </div>
+    <p id="prism-help">命中全部 7 个发光靶球即可通关。W/A/S/D 移动，鼠标或左右方向键转向，单击画面或按空格射击，P 暂停或继续。触屏可按住移动和转向按钮。</p>
+    <noscript>启用 JavaScript 后即可开始游戏。</noscript>
+</section>
+<script type="module" src="{{ "play/prism/main.mjs" | relURL }}"></script>
+{{ end }}

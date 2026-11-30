@@ -1,0 +1,36 @@
+#prism-game h1 { margin: 6px 0 16px; }
+.prism-back { text-decoration: underline; color: var(--secondary); }
+.prism-hud, .prism-actions, .prism-touch, .prism-touch > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.prism-hud { gap: 8px 22px; margin-bottom: 8px; }
+#prism-view {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #11172a;
+  border-radius: 12px;
+  cursor: crosshair;
+}
+#prism-game button {
+  min-height: 44px;
+  padding: 5px 10px;
+  background: var(--entry);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--primary);
+  touch-action: manipulation;
+}
+#prism-game button:enabled { cursor: pointer; }
+#prism-game button:disabled { opacity: .55; }
+#prism-game :focus-visible { outline: 2px solid #70c9dd; outline-offset: 3px; }
+#prism-start:enabled { color: #101a24; background: #a0efc2; }
+#prism-status, #prism-help { margin: 12px 0; }
+#prism-help { color: var(--secondary); }
+.prism-touch { margin-top: 12px; display: none; }
+#prism-game .prism-touch button { touch-action: none; }
+@media (any-pointer: coarse) {
+  .prism-touch { display: flex; }
+}
