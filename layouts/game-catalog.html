@@ -7,16 +7,7 @@
     </header>
     <div class="game-grid">
         {{ range .RegularPages.ByWeight }}
-        <article class="game-card">
-            {{ if eq .Layout "blocks" }}
-            <div class="blocks-cover" aria-hidden="true"><span></span><span></span><span></span></div>
-            {{ end }}
-            <div class="game-card-copy">
-                <h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2>
-                <p>{{ .Description }}</p>
-                <a class="btn btn-primary" href="{{ .RelPermalink }}" aria-label="开始玩{{ .Title }}">开始玩</a>
-            </div>
-        </article>
+            {{ partial "game_card.html" (dict "page" .) }}
         {{ end }}
     </div>
 </section>

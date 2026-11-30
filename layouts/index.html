@@ -71,6 +71,25 @@
 {{- end }}
 
 <div class="home-wrap">
+    {{- if $isFirst }}
+    {{- with site.GetPage "/games" }}
+    {{- $games := .RegularPages.ByWeight }}
+    {{- if $games }}
+    <link rel="stylesheet" href="{{ "play/games.css" | relURL }}">
+    <section class="home-section" aria-labelledby="home-games-title">
+        <header class="section-head">
+            <h2 id="home-games-title">{{ .Title }}</h2>
+            <a class="section-link" href="{{ .RelPermalink }}">全部游戏</a>
+        </header>
+        <div class="game-grid">
+            {{- range first 3 $games }}
+            {{ partial "game_card.html" (dict "page" . "home" true) }}
+            {{- end }}
+        </div>
+    </section>
+    {{- end }}
+    {{- end }}
+    {{- end }}
     <section class="home-section" aria-labelledby="notes-title">
         <header class="section-head reveal">
             <div>
