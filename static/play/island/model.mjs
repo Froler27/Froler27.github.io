@@ -2,6 +2,9 @@ import { BEACONS, CAMP, isWalkable, regionAt } from './world.mjs';
 
 const PLAYER_RADIUS = 0.24;
 const WALK_SPEED = 5.5;
+const SPRINT_SPEED = 8.8;
+const JUMP_SPEED = 5.2;
+const GRAVITY = 16;
 const INTERACTION_RADIUS = 1.75;
 const LANDMARKS = [CAMP, ...BEACONS];
 
@@ -17,6 +20,8 @@ export function createGame(saved = {}) {
     ? { x: position.x, y: position.y } : { x: CAMP.x, y: CAMP.y };
   const lit = new Set(BEACONS.filter(beacon => Array.isArray(saved.lit) && saved.lit.includes(beacon.id))
     .map(beacon => beacon.id));
+  let jumpHeight = 0;
+  let verticalSpeed = 0;
   let completed = saved.completed === true && lit.size === BEACONS.length;
   let message = completed ? '航路已经恢复。你仍然可以自由探索。' : '营地留言：岛上的三座灯塔熄灭了。你可以按任意顺序点亮它们。';
 
@@ -25,8 +30,18 @@ export function createGame(saved = {}) {
   }
 
   return {
-    move(dx, dy, seconds) {
-      const distance = WALK_SPEED * Math.min(0.05, Math.max(0, seconds)) / Math.max(1, Math.hypot(dx, dy));
+    jump() {
+      if (jumpHeight === 0 && verticalSpeed === 0) verticalSpeed = JUMP_SPEED;
+    },
+    move(dx, dy, seconds, sprint = false) {
+      const delta = Math.min(0.05, Math.max(0, seconds));
+      if (jumpHeight > 0 || verticalSpeed > 0) {
+        jumpHeight += verticalSpeed * delta - 0.5 * GRAVITY * delta ** 2;
+        verticalSpeed -= GRAVITY * delta;
+        if (jumpHeight <= 0 && verticalSpeed < 0) jumpHeight = verticalSpeed = 0;
+      }
+      const speed = sprint ? SPRINT_SPEED : WALK_SPEED;
+      const distance = speed * delta / Math.max(1, Math.hypot(dx, dy));
       const x = player.x + dx * distance;
       const y = player.y + dy * distance;
       if (canStand(x, player.y)) player.x = x;
@@ -49,7 +64,7 @@ export function createGame(saved = {}) {
     snapshot() {
       const nearby = nearbyLandmark();
       return {
-        player: { ...player }, lit: [...lit], completed, message,
+        player: { ...player }, jumpHeight, lit: [...lit], completed, message,
         region: regionAt(player), nearby: nearby ? { id: nearby.id, name: nearby.name } : null,
       };
     },

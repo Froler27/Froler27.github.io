@@ -12,6 +12,7 @@ const KEY_DIRECTIONS = {
 
 function mount(root) {
   let canvas = root.querySelector('#island-view');
+  const mode = root.querySelector('#island-mode');
   let scene;
   // A failed WebGL context must not block the existing 2D canvas.
   const webglCanvas = canvas.cloneNode(true);
@@ -20,7 +21,7 @@ function mount(root) {
     canvas.replaceWith(webglCanvas);
     canvas = webglCanvas;
   } catch {
-    root.querySelector('#island-mode').textContent = '当前使用俯视地图模式';
+    mode.textContent = '当前使用俯视地图模式';
   }
   const render = createView(root, scene);
   if (!render) {
@@ -33,12 +34,13 @@ function mount(root) {
   let frame;
   let previousTime;
   let state = game.snapshot();
-  const orbit = { yaw: 0, pitch: 0.38, facing: 0 };
+  const orbit = { yaw: 0, pitch: 0.38, facing: 0, distance: 6.2 };
   let drag;
+  let jumpPending = false;
 
   function refresh() {
     state = game.snapshot();
-    render(state, orbit);
+    render(state, orbit, performance.now() / 1000);
   }
 
   function moving(direction) {
@@ -57,14 +59,22 @@ function mount(root) {
       const worldX = dx * Math.cos(yaw) + dy * Math.sin(yaw);
       const worldY = dy * Math.cos(yaw) - dx * Math.sin(yaw);
       orbit.facing = Math.atan2(-worldX, -worldY);
-      game.move(worldX, worldY, seconds);
+      const sprint = heldKeys.has('ShiftLeft') || heldKeys.has('ShiftRight');
+      game.move(worldX, worldY, seconds, sprint);
       refresh();
+    } else if (state.jumpHeight > 0 || jumpPending) {
+      game.move(0, 0, seconds);
+      refresh();
+    } else if (scene) {
+      // The shader still needs a frame when the camera and player are stationary.
+      render(state, orbit, now / 1000);
     }
+    jumpPending = seconds === 0 && jumpPending;
     scheduleMovement();
   }
 
   function scheduleMovement() {
-    if (!heldKeys.size && !touches.size) {
+    if (document.hidden || (!scene && !heldKeys.size && !touches.size)) {
       previousTime = undefined;
       return;
     }
@@ -89,33 +99,72 @@ function mount(root) {
       event.preventDefault();
       orbit.yaw += event.code === 'KeyQ' ? -0.17 : 0.17;
       refresh();
-    } else if (event.code === 'KeyE') {
+    } else if (scene && event.code === 'Space') {
+      event.preventDefault();
+      if (!event.repeat) {
+        game.jump();
+        jumpPending = true;
+      }
+    } else if (event.code === 'KeyF' || event.code === 'KeyE') {
       event.preventDefault();
       if (!event.repeat) interact();
-    } else if (KEY_DIRECTIONS[event.code]) {
+    } else if (KEY_DIRECTIONS[event.code] || event.code === 'ShiftLeft' || event.code === 'ShiftRight') {
       event.preventDefault();
       heldKeys.add(event.code);
       scheduleMovement();
     }
   });
   if (scene) {
+    mode.textContent = '点击画面控制镜头';
+    let allowPointerLock = typeof canvas.requestPointerLock === 'function';
+
+    function turnCamera(dx, dy) {
+      orbit.yaw = (orbit.yaw - dx * 0.004) % (Math.PI * 2);
+      orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.004));
+    }
+
+    function useDragFallback() {
+      allowPointerLock = false;
+      mode.textContent = '拖动画面转动镜头';
+    }
+
     canvas.addEventListener('pointerdown', event => {
-      if (event.button !== 0 || drag) return;
+      if (event.button !== 0 || drag || document.pointerLockElement === canvas) return;
       canvas.focus({ preventScroll: true });
+      if (event.pointerType === 'mouse' && allowPointerLock) {
+        try {
+          canvas.requestPointerLock()?.catch(useDragFallback);
+        } catch {
+          useDragFallback();
+        }
+        return;
+      }
       canvas.setPointerCapture(event.pointerId);
       drag = { id: event.pointerId, x: event.clientX, y: event.clientY };
     });
     canvas.addEventListener('pointermove', event => {
       if (drag?.id !== event.pointerId) return;
-      orbit.yaw -= (event.clientX - drag.x) * 0.009;
-      orbit.pitch = Math.max(0.16, Math.min(1.05, orbit.pitch + (event.clientY - drag.y) * 0.008));
+      turnCamera(event.clientX - drag.x, event.clientY - drag.y);
       drag.x = event.clientX;
       drag.y = event.clientY;
-      refresh();
     });
     canvas.addEventListener('lostpointercapture', event => {
       if (drag?.id === event.pointerId) drag = undefined;
     });
+    document.addEventListener('mousemove', event => {
+      if (document.pointerLockElement === canvas) turnCamera(event.movementX, event.movementY);
+    });
+    document.addEventListener('pointerlockchange', () => {
+      const locked = document.pointerLockElement === canvas;
+      if (!locked) heldKeys.clear();
+      mode.textContent = locked ? 'Esc 释放鼠标' : '点击画面控制镜头';
+    });
+    document.addEventListener('pointerlockerror', useDragFallback);
+    canvas.addEventListener('wheel', event => {
+      if (document.pointerLockElement !== canvas) return;
+      event.preventDefault();
+      orbit.distance = Math.max(3.6, Math.min(9, orbit.distance + Math.sign(event.deltaY) * 0.45));
+    }, { passive: false });
     const resize = new ResizeObserver(refresh);
     resize.observe(canvas);
   }
@@ -146,9 +195,12 @@ function mount(root) {
   }
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) saveAndStop();
+    else scheduleMovement();
   });
   window.addEventListener('pagehide', saveAndStop);
+  window.addEventListener('pageshow', scheduleMovement);
   refresh();
+  scheduleMovement();
 }
 
 const root = document.querySelector('#island-game');
