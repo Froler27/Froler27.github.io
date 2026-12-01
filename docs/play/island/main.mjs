@@ -17,7 +17,12 @@ function mount(root) {
   // A failed WebGL context must not block the existing 2D canvas.
   const webglCanvas = canvas.cloneNode(true);
   try {
-    scene = createScene(webglCanvas);
+    const islandScene = createScene(webglCanvas);
+    scene = islandScene.render;
+    const style = root.querySelector('#island-style');
+    style.disabled = false;
+    islandScene.setStyle(style.value);
+    style.addEventListener('change', () => islandScene.setStyle(style.value));
     canvas.replaceWith(webglCanvas);
     canvas = webglCanvas;
   } catch {
