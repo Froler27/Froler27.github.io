@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
+import { createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
 
 const TERRAIN = {
-  sea: '#668f9d', lake: '#74aeae', sand: '#dcb887', grass: '#8dab76',
+  sand: '#dcb887', grass: '#8dab76',
   forest: '#6c9274', ruins: '#a69a85', wall: '#a69a85', bridge: '#af8358',
 };
 
@@ -16,17 +17,23 @@ function mesh(parent, geometry, material, x, y, z) {
 function makeGround(scene) {
   const positions = [];
   const colors = [];
+  const lakeVertices = [];
   const color = new THREE.Color();
   for (let row = 0; row < WORLD_HEIGHT; row++) {
     for (let column = 0; column < WORLD_WIDTH; column++) {
       const kind = tileAt(column, row);
       if (kind === 'sea') continue;
+      const corners = [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]];
+      if (kind === 'lake') {
+        for (const [dx, dz] of corners) lakeVertices.push(column + dx, 0.04, row + dz);
+        continue;
+      }
       const tint = 0.94 + ((column * 13 + row * 23) % 7) * 0.013;
       color.set(TERRAIN[kind]).multiplyScalar(tint);
-      for (const [dx, dz] of [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]]) {
+      for (const [dx, dz] of corners) {
         const x = column + dx;
         const z = row + dz;
-        const height = kind === 'lake' ? 0.04 : elevationAt(x, z);
+        const height = elevationAt(x, z);
         positions.push(x, height, z);
         colors.push(color.r, color.g, color.b);
       }
@@ -37,9 +44,14 @@ function makeGround(scene) {
   terrain.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
   terrain.computeVertexNormals();
   mesh(scene, terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0);
-  const sea = mesh(scene, new THREE.PlaneGeometry(190, 190),
-    new THREE.MeshStandardMaterial({ color: TERRAIN.sea, roughness: 0.42 }), 32, 0, 22);
+  const seaMaterial = createWaterMaterial();
+  const lakeMaterial = createWaterMaterial({ lake: true });
+  const sea = mesh(scene, new THREE.PlaneGeometry(190, 190), seaMaterial, 32, 0, 22);
   sea.rotation.x = -Math.PI / 2;
+  const lakeGeometry = new THREE.BufferGeometry();
+  lakeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(lakeVertices, 3));
+  mesh(scene, lakeGeometry, lakeMaterial, 0, 0, 0);
+  return [seaMaterial, lakeMaterial];
 }
 
 function makeLandmarks(scene) {
@@ -93,7 +105,7 @@ export function createScene(canvas) {
   const sun = new THREE.DirectionalLight('#ffe0aa', 2.35);
   sun.position.set(-20, 30, -7);
   scene.add(sun);
-  makeGround(scene);
+  const water = makeGround(scene);
   const beacons = makeLandmarks(scene);
 
   const player = new THREE.Group();
@@ -109,13 +121,14 @@ export function createScene(canvas) {
   const focus = new THREE.Vector3();
   const desired = new THREE.Vector3();
 
-  function render(state, orbit) {
+  function render(state, orbit, time) {
+    for (const material of water) material.uniforms.elapsed.value = time;
     const { x, y: z } = state.player;
     const elevation = elevationAt(x, z);
-    player.position.set(x, elevation, z);
+    player.position.set(x, elevation + state.jumpHeight, z);
     player.rotation.y = orbit.facing;
-    focus.set(x, elevation + 0.88, z);
-    const distance = 6.2;
+    focus.set(x, elevation + 0.88 + state.jumpHeight * 0.55, z);
+    const distance = orbit.distance;
     const back = Math.cos(orbit.pitch) * distance;
     desired.set(x + Math.sin(orbit.yaw) * back, focus.y + Math.sin(orbit.pitch) * distance,
       z + Math.cos(orbit.yaw) * back);

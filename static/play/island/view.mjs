@@ -125,9 +125,12 @@ export function createView(root, renderScene) {
 
   }
 
-  return function render(state, orbit) {
-    if (renderScene) renderScene(state, orbit);
-    else drawOverhead(state);
+  let lastState;
+  return function render(state, orbit, time) {
+    if (renderScene) renderScene(state, orbit, time);
+    if (state === lastState) return;
+    lastState = state;
+    if (!renderScene) drawOverhead(state);
     map.drawImage(mapTerrain, 0, 0);
     map.fillStyle = '#fff5dd';
     map.fillRect(CAMP.x * mapScale - 2, CAMP.y * mapScale - 2, 5, 5);
