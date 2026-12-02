@@ -66,7 +66,7 @@ export function createTraveler() {
   body.frustumCulled = false;
 
   let phase = 0, previousTime, stride = 0;
-  function animate(time, speed, jumpHeight) {
+  function animate(time, speed, jumpHeight, combat = {}) {
     const dt = Math.max(0, Math.min(0.05, time - (previousTime ?? time)));
     previousTime = time;
     const airborne = jumpHeight > 0.001;
@@ -74,6 +74,10 @@ export function createTraveler() {
     phase += speed * dt * 2.3;
     hips.position.y = 0.52 + 0.019 * stride * Math.abs(Math.sin(phase));
     spine.rotation.x = -0.14 * stride + 0.023 * Math.sin(time * 2);
+    if (combat.dodge) spine.rotation.x -= .55;
+    const phaseOfSwing = combat.swing ? 1 - combat.swing / .42 : 0;
+    const reach = Math.sin(Math.PI * phaseOfSwing);
+    spine.rotation.y = -.58 * Math.sin(2 * Math.PI * phaseOfSwing);
     head.rotation.z = 0.018 * Math.sin(time * 1.4);
     for (const { arm, elbow, thigh, knee, sign } of limbs) {
       const swing = sign * Math.sin(phase) * stride;
@@ -82,6 +86,11 @@ export function createTraveler() {
       arm.rotation.x = airborne ? -0.26 : -swing * 0.66;
       arm.rotation.z = sign * (airborne ? 0.60 : 0.10);
       elbow.rotation.x = 0.15 + 0.45 * stride;
+      if (sign === 1) {
+        arm.rotation.y = spine.rotation.y;
+        arm.rotation.x += .85 * reach;
+        elbow.rotation.x -= .87 * reach;
+      }
     }
   }
   return { body, animate };

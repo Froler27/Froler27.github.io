@@ -41,7 +41,7 @@ function mount(root) {
   let state = game.snapshot();
   const orbit = { yaw: 0, pitch: 0.38, facing: 0, distance: 6.2 };
   let drag;
-  let jumpPending = false;
+  let evadePending = false;
 
   function refresh() {
     state = game.snapshot();
@@ -59,27 +59,23 @@ function mount(root) {
     previousTime = now;
     const dx = Number(moving('east')) - Number(moving('west'));
     const dy = Number(moving('south')) - Number(moving('north'));
-    if (dx || dy) {
-      const yaw = scene ? orbit.yaw : 0;
-      const worldX = dx * Math.cos(yaw) + dy * Math.sin(yaw);
-      const worldY = dy * Math.cos(yaw) - dx * Math.sin(yaw);
-      orbit.facing = Math.atan2(-worldX, -worldY);
-      const sprint = heldKeys.has('ShiftLeft') || heldKeys.has('ShiftRight');
-      game.move(worldX, worldY, seconds, sprint);
-      refresh();
-    } else if (state.jumpHeight > 0 || jumpPending) {
-      game.move(0, 0, seconds);
-      refresh();
-    } else if (scene) {
-      // The shader still needs a frame when the camera and player are stationary.
-      render(state, orbit, now / 1000);
+    const yaw = scene ? orbit.yaw : 0;
+    const worldX = dx * Math.cos(yaw) + dy * Math.sin(yaw);
+    const worldY = dy * Math.cos(yaw) - dx * Math.sin(yaw);
+    if (dx || dy) orbit.facing = Math.atan2(-worldX, -worldY);
+    if (evadePending) {
+      game.evade(dx || dy ? orbit.facing : orbit.facing + Math.PI);
+      evadePending = false;
     }
-    jumpPending = seconds === 0 && jumpPending;
+    if (heldKeys.has('KeyJ') || heldKeys.has('MouseAttack')) game.attack(orbit.facing);
+    game.move(worldX, worldY, seconds, heldKeys.has('ShiftLeft') || heldKeys.has('ShiftRight'));
+    refresh();
+    if (state.combat.swing) orbit.facing = state.combat.heading;
     scheduleMovement();
   }
 
   function scheduleMovement() {
-    if (document.hidden || (!scene && !heldKeys.size && !touches.size)) {
+    if (document.hidden) {
       previousTime = undefined;
       return;
     }
@@ -89,6 +85,7 @@ function mount(root) {
   function stopMovement() {
     heldKeys.clear();
     touches.clear();
+    evadePending = false;
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = previousTime = undefined;
   }
@@ -100,16 +97,18 @@ function mount(root) {
   }
 
   canvas.addEventListener('keydown', event => {
-    if (scene && ['KeyQ', 'KeyR'].includes(event.code)) {
+    if (event.code === 'KeyJ') {
+      heldKeys.add(event.code);
+      game.attack(orbit.facing);
+    } else if (event.code === 'KeyK') {
+      if (!event.repeat) evadePending = true;
+    } else if (scene && ['KeyQ', 'KeyR'].includes(event.code)) {
       event.preventDefault();
       orbit.yaw += event.code === 'KeyQ' ? -0.17 : 0.17;
       refresh();
     } else if (scene && event.code === 'Space') {
       event.preventDefault();
-      if (!event.repeat) {
-        game.jump();
-        jumpPending = true;
-      }
+      if (!event.repeat) game.jump();
     } else if (event.code === 'KeyF' || event.code === 'KeyE') {
       event.preventDefault();
       if (!event.repeat) interact();
@@ -119,6 +118,27 @@ function mount(root) {
       scheduleMovement();
     }
   });
+  canvas.addEventListener('contextmenu', event => event.preventDefault());
+  canvas.addEventListener('mousedown', event => {
+    if (event.button === 2) evadePending = true;
+    if (event.button === 0 && (!scene || document.pointerLockElement === canvas)) {
+      heldKeys.add('MouseAttack');
+      game.attack(orbit.facing);
+    }
+  });
+  document.addEventListener('mouseup', event => {
+    if (event.button === 0) heldKeys.delete('MouseAttack');
+  });
+  root.querySelector('#island-attack').onclick = () => {
+    game.attack(orbit.facing);
+    canvas.focus({ preventScroll: true });
+  };
+  root.querySelector('#island-dodge').onclick = () => {
+    evadePending = true;
+    canvas.focus({ preventScroll: true });
+  };
+  window.addEventListener('blur', stopMovement);
+  window.addEventListener('focus', scheduleMovement);
   if (scene) {
     mode.textContent = '点击画面控制镜头';
     let allowPointerLock = typeof canvas.requestPointerLock === 'function';

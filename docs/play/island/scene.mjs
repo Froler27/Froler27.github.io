@@ -1,6 +1,7 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { createMaterialSystem } from './materials.mjs';
 import { createSurfaceMaps } from './textures.mjs';
+import { createCombatView } from './combat-view.mjs';
 import { createTraveler } from './traveler.mjs';
 import { createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
@@ -155,10 +156,12 @@ export function createScene(canvas) {
   const traveler = createTraveler();
   const player = traveler.body;
   scene.add(player);
+  const drawCombat = createCombatView(scene, player);
   const setStyle = createMaterialSystem(scene);
   setStyle('toon');
   let lastPosition;
   let lastTime;
+  let combatLift = 0;
 
   const camera = new THREE.PerspectiveCamera(57, 5 / 3, 0.12, 105);
   const focus = new THREE.Vector3();
@@ -171,15 +174,18 @@ export function createScene(canvas) {
     const delta = time - (lastTime ?? time);
     const speed = delta > 0.0001 && lastPosition
       ? Math.hypot(x - lastPosition.x, z - lastPosition.y) / delta : 0;
-    traveler.animate(time, speed, state.jumpHeight);
+    traveler.animate(time, speed, state.jumpHeight, state.combat);
     lastPosition = state.player;
     lastTime = time;
     player.position.set(x, elevation + state.jumpHeight, z);
     player.rotation.y = orbit.facing;
     focus.set(x, elevation + 0.88 + state.jumpHeight * 0.55, z);
     const distance = orbit.distance;
-    const back = Math.cos(orbit.pitch) * distance;
-    desired.set(x + Math.sin(orbit.yaw) * back, focus.y + Math.sin(orbit.pitch) * distance,
+    const engaged = state.combat.enemies.some(e => e.hp && Math.hypot(e.x - x, e.y - z) < 3);
+    combatLift = THREE.MathUtils.damp(combatLift, engaged ? .36 : 0, 5, Math.max(0, delta));
+    const pitch = Math.min(1.18, orbit.pitch + combatLift);
+    const back = Math.cos(pitch) * distance;
+    desired.set(x + Math.sin(orbit.yaw) * back, focus.y + Math.sin(pitch) * distance,
       z + Math.cos(orbit.yaw) * back);
     // Keep the camera above slopes and bring it in when a ruin wall blocks its view.
     camera.position.copy(desired);
@@ -209,6 +215,7 @@ export function createScene(canvas) {
       lamp.material.color.set(lit ? '#ffdb8c' : '#677482');
       beaconLight.visible = lit;
     }
+    drawCombat(state, camera, time);
     renderer.render(scene, camera);
   }
 

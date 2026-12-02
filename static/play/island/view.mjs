@@ -116,6 +116,24 @@ export function createView(root, renderScene) {
     }
     const x = screenX(state.player.x);
     const y = screenY(state.player.y);
+    const combat = state.combat;
+    for (const e of combat.enemies) {
+      if (!e.hp) continue;
+      const ex = screenX(e.x), ey = screenY(e.y);
+      if (e.phase === 'charge') disc(ctx, ex, ey, e.home.radius * TILE_SIZE, '#ff331980');
+      disc(ctx, ex, ey, e.home.hp + 6, e.flash ? '#fff' : e.home.hp === 3 ? '#226488' : '#663468');
+      for (const side of [-1, 1]) disc(ctx, ex + side * 4, ey, 2, '#ffdb8c');
+      ctx.fillStyle = '#ef553d';
+      ctx.fillRect(ex - 12, ey - 16, 24 * e.hp / e.home.hp, 3);
+    }
+    if (combat.swing) {
+      const angle = -Math.PI / 2 - combat.heading;
+      ctx.beginPath();
+      ctx.arc(x,y,1.6*TILE_SIZE,angle-1.37,angle+1.37);
+      ctx.strokeStyle = '#c7ffff';
+      ctx.stroke();
+    }
+    if (combat.dodge || combat.hurt) disc(ctx,x,y,14,combat.dodge ? '#84fff4' : '#ff6457');
     disc(ctx, x, y + 5, 9, '#23312760');
     ctx.fillStyle = '#713c68';
     ctx.fillRect(x - 6, y - 1, 12, 12);
@@ -125,10 +143,24 @@ export function createView(root, renderScene) {
 
   }
 
+  const health = root.querySelector('#island-health');
+  const hp = root.querySelector('#island-hp');
+  const notice = root.querySelector('#island-notice');
+  const dodge = root.querySelector('#island-dodge');
   let lastState;
   return function render(state, orbit, time) {
     if (renderScene) renderScene(state, orbit, time);
     if (state === lastState) return;
+    const c = state.combat;
+    if (lastState?.combat.health !== c.health) {
+      health.value = c.health;
+      hp.textContent = '生命 ' + c.health + '/100';
+    }
+    const threat = c.enemies.find(e => e.hp && e.phase === 'charge');
+    const alert = threat ? threat.home.name + '蓄力 · 闪避' : c.notice;
+    if (notice.textContent !== alert) notice.textContent = alert;
+    if (dodge.disabled !== Boolean(c.cooldown)) dodge.disabled = Boolean(c.cooldown);
+    const previous = lastState;
     lastState = state;
     if (!renderScene) drawOverhead(state);
     map.drawImage(mapTerrain, 0, 0);
@@ -142,8 +174,14 @@ export function createView(root, renderScene) {
       map.fillRect(-2.5, -2.5, 5, 5);
       map.restore();
     }
+    for (const e of c.enemies) {
+      if (e.hp) disc(map, e.x * mapScale, e.y * mapScale, 2.4, '#ce302f');
+    }
     disc(map, state.player.x * mapScale, state.player.y * mapScale, 3, '#fff');
 
+    if (previous?.region === state.region && previous.nearby?.id === state.nearby?.id
+        && previous.message === state.message && previous.lit.length === state.lit.length
+        && previous.completed === state.completed) return;
     region.textContent = state.region;
     progress.textContent = state.completed ? '航路已恢复' : state.lit.length + ' / ' + BEACONS.length + ' 座灯塔';
     if (message.textContent !== state.message) message.textContent = state.message;
