@@ -265,9 +265,10 @@ export function createLandscape(scene) {
       random() * 6,
     );
   const breeze = petals.finish();
-  return (camera, time) => {
+  return (camera, time, tilt) => {
     sky.position.copy(camera.position);
     clock.value = time;
+    halo.rotation.x = -Math.PI * .5 * tilt;
     halo.rotation.z = time * 0.035;
     breeze.position.set(Math.sin(time * 0.29) * 2, Math.cos(time * 0.61) * 0.39, Math.sin(time * 0.44));
   };

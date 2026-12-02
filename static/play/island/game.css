@@ -280,3 +280,10 @@ body:has(#island-game) {
 #island-game:has(.island-menu[open]) :is(.island-actions, .island-context, .island-touch, #island-mode) {
   visibility: hidden;
 }
+.revealing :is(.island-life,.island-actions,.island-touch,.island-hud,#island-mode) { visibility:hidden; }
+.revealing .island-context { inset:auto var(--edge) 4% auto; }
+.revealing #island-notice {
+  top:auto; bottom:11%; padding:.6em 1.7em; letter-spacing:.18em;
+  color:var(--gold); font-size:clamp(14px,2vw,26px);
+  background:linear-gradient(90deg,transparent,#182544c9 22% 78%,transparent);
+}

@@ -1,3 +1,4 @@
+import { createVoyageView, surfaceHeight } from './voyage-view.mjs';
 import { createLandscape } from './landscape.mjs';
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { createMaterialSystem } from './materials.mjs';
@@ -109,14 +110,16 @@ function makeLandmarks(scene, maps) {
   return BEACONS.map(beacon => {
     const { x, y: z } = beacon;
     const y = elevationAt(x, z);
-    mesh(scene, new THREE.CylinderGeometry(0.36, 0.52, 2.2, 8), stone, x, y + 1.1, z);
-    mesh(scene, new THREE.ConeGeometry(0.52, 0.62, 8), roof, x, y + 2.75, z);
+    const tower = new THREE.Group();
+    scene.add(tower);
+    mesh(tower, new THREE.CylinderGeometry(0.36, 0.52, 2.2, 8), stone, x, y + 1.1, z);
+    mesh(tower, new THREE.ConeGeometry(0.52, 0.62, 8), roof, x, y + 2.75, z);
     const lantern = new THREE.MeshStandardMaterial({ color: '#ffeeaa', emissive: '#ffbd62' });
-    const lamp = mesh(scene, new THREE.CylinderGeometry(0.30, 0.30, 0.36, 8), lantern, x, y + 2.28, z);
-    const beaconLight = mesh(scene, new THREE.CylinderGeometry(0.10, 0.26, 3.5, 8, 1, true),
+    const lamp = mesh(tower, new THREE.CylinderGeometry(0.30, 0.30, 0.36, 8), lantern, x, y + 2.28, z);
+    const beaconLight = mesh(tower, new THREE.CylinderGeometry(0.10, 0.26, 3.5, 8, 1, true),
       new THREE.MeshBasicMaterial({ color: '#ffe0a3', transparent: true, opacity: 0.28, depthWrite: false }),
       x, y + 4.64, z);
-    return { id: beacon.id, lamp, beaconLight };
+    return { id: beacon.id, tower, lamp, beaconLight };
   });
 }
 
@@ -146,6 +149,7 @@ export function createScene(canvas) {
   const player = traveler.body;
   scene.add(player);
   const drawCombat = createCombatView(scene, player);
+  const voyage = createVoyageView(scene);
   const landscape = createLandscape(scene);
   const setStyle = createMaterialSystem(scene);
   setStyle('toon');
@@ -160,11 +164,11 @@ export function createScene(canvas) {
   function render(state, orbit, time) {
     for (const material of water) material.uniforms.elapsed.value = time;
     const { x, y: z } = state.player;
-    const elevation = elevationAt(x, z);
+    const elevation = surfaceHeight(x,z,state.lit.includes('forest'));
     const delta = time - (lastTime ?? time);
     const speed = delta > 0.0001 && lastPosition
       ? Math.hypot(x - lastPosition.x, z - lastPosition.y) / delta : 0;
-    traveler.animate(time, speed, state.jumpHeight, state.combat);
+    traveler.animate(time, speed, state.jumpHeight, state.combat, orbit.facing);
     lastPosition = state.player;
     lastTime = time;
     player.position.set(x, elevation + state.jumpHeight, z);
@@ -199,13 +203,21 @@ export function createScene(canvas) {
     }
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    for (const { id, lamp, beaconLight } of beacons) {
+    for (const { id, tower, lamp, beaconLight } of beacons) {
+      // Hide a tower only while it lies between the traveler's shoulders and the lens.
+      const dx = camera.position.x - x, dz = camera.position.z - z;
+      const tx = lamp.position.x - x, tz = lamp.position.z - z;
+      const t = (tx*dx + tz*dz) / Math.max(.001, dx*dx + dz*dz);
+      tower.visible = Boolean(state.reveal) || t < -.05 || t > 1.1
+        || Math.hypot(tx-t*dx, tz-t*dz) > .94
+        || focus.y + t*(camera.position.y-focus.y) > lamp.position.y+1;
       const lit = state.lit.includes(id);
       lamp.material.emissiveIntensity = lit ? 1.3 : 0;
       lamp.material.color.set(lit ? '#ffdb8c' : '#677482');
       beaconLight.visible = lit;
     }
-    landscape(camera,time);
+    const tilt = voyage(state,camera,time,camera.aspect);
+    landscape(camera,time,tilt);
     drawCombat(state, camera, time);
     renderer.render(scene, camera);
   }

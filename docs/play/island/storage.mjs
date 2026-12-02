@@ -8,9 +8,9 @@ export function loadProgress() {
   }
 }
 
-export function saveProgress({ player, lit, completed, combat }) {
+export function saveProgress({ player, lit, completed, unsealed, combat }) {
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ player, lit, completed, health: combat?.health }));
+    localStorage.setItem(SAVE_KEY, JSON.stringify({ player, lit, completed, unsealed, health: combat?.health }));
   } catch {
     // The game remains playable when storage is unavailable.
   }
