@@ -42,3 +42,18 @@
 @media (max-width: 440px) {
   .island-details { grid-template-columns: minmax(0, 1fr); }
 }
+.island-stage { position: relative; color: white; font-size: 14px; }
+.island-life, #island-notice, .island-actions { position: absolute; bottom: 10px; }
+.island-life, #island-notice, #island-game .island-actions button {
+  background: #162335dc;
+  color: #fff6de;
+  padding: 5px 10px;
+  border: 1px solid #f5dc9b88;
+  border-radius: 12px;
+}
+.island-life { left: 10px; pointer-events: none; }
+#island-health { display: block; width: clamp(82px, 19vw, 160px); }
+#island-notice { top: 8px; bottom: auto; left: 50%; transform: translateX(-50%); white-space: nowrap; pointer-events: none; }
+#island-notice:empty { display: none; }
+.island-actions { right: 10px; display: flex; gap: 6px; }
+.island-actions button { touch-action: manipulation; font-size: 14px; }

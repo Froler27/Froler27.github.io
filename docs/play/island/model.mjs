@@ -1,5 +1,7 @@
 import { BEACONS, CAMP, isWalkable, regionAt } from './world.mjs';
 
+import { createCombat } from './combat.mjs';
+
 const PLAYER_RADIUS = 0.24;
 const WALK_SPEED = 5.5;
 const SPRINT_SPEED = 8.8;
@@ -20,6 +22,7 @@ export function createGame(saved = {}) {
     ? { x: position.x, y: position.y } : { x: CAMP.x, y: CAMP.y };
   const lit = new Set(BEACONS.filter(beacon => Array.isArray(saved.lit) && saved.lit.includes(beacon.id))
     .map(beacon => beacon.id));
+  const combat = createCombat(player, canStand, saved);
   let jumpHeight = 0;
   let verticalSpeed = 0;
   let completed = saved.completed === true && lit.size === BEACONS.length;
@@ -30,6 +33,8 @@ export function createGame(saved = {}) {
   }
 
   return {
+    attack: combat.attack,
+    evade: combat.evade,
     jump() {
       if (jumpHeight === 0 && verticalSpeed === 0) verticalSpeed = JUMP_SPEED;
     },
@@ -40,17 +45,19 @@ export function createGame(saved = {}) {
         verticalSpeed -= GRAVITY * delta;
         if (jumpHeight <= 0 && verticalSpeed < 0) jumpHeight = verticalSpeed = 0;
       }
-      const speed = sprint ? SPRINT_SPEED : WALK_SPEED;
+      const speed = combat.dodging ? 0 : sprint ? SPRINT_SPEED : WALK_SPEED;
       const distance = speed * delta / Math.max(1, Math.hypot(dx, dy));
       const x = player.x + dx * distance;
       const y = player.y + dy * distance;
       if (canStand(x, player.y)) player.x = x;
       if (canStand(player.x, y)) player.y = y;
+      if (combat.tick(delta)) jumpHeight = verticalSpeed = 0;
     },
     interact() {
       const nearby = nearbyLandmark();
       if (!nearby) return false;
       if (nearby.id === CAMP.id) {
+        combat.heal();
         completed = lit.size === BEACONS.length;
         message = completed ? '三座灯塔连成航路。潮汐岛的夜航恢复了，你可以继续探索。'
           : '营地留言：参考小地图上的菱形标记，选择你想先去的灯塔。';
@@ -64,7 +71,7 @@ export function createGame(saved = {}) {
     snapshot() {
       const nearby = nearbyLandmark();
       return {
-        player: { ...player }, jumpHeight, lit: [...lit], completed, message,
+        combat: combat.snapshot(), player: { ...player }, jumpHeight, lit: [...lit], completed, message,
         region: regionAt(player), nearby: nearby ? { id: nearby.id, name: nearby.name } : null,
       };
     },
