@@ -1,5 +1,6 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { createMaterialSystem } from './materials.mjs';
+import { createSurfaceMaps } from './textures.mjs';
 import { createTraveler } from './traveler.mjs';
 import { createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
@@ -16,11 +17,34 @@ function mesh(parent, geometry, material, x, y, z) {
   return object;
 }
 
-function makeGround(scene) {
-  const positions = [];
-  const colors = [];
+const surfaceForTile = {
+  grass: 'meadow', forest: 'meadow', sand: 'sand',
+  ruins: 'stone', wall: 'stone', bridge: 'planks',
+};
+
+function makeGround(scene, maps) {
+  const batches = new Map();
+  const repeatSize = { meadow: 3.7, sand: 2, stone: 1.5, planks: 1 };
   const lakeVertices = [];
   const color = new THREE.Color();
+  const palette = Object.fromEntries(Object.entries(TERRAIN).map(([kind, hex]) => [kind, new THREE.Color(hex)]));
+  const natural = new Set(['grass', 'forest', 'sand']);
+  const cornerColors = new Map();
+
+  // Adjacent natural tiles share their corner tint, including along the shore.
+  function groundColor(kind, x, z) {
+    if (!natural.has(kind)) return palette[kind];
+    const index = z * (WORLD_WIDTH + 1) + x;
+    if (!cornerColors.has(index)) {
+      const neighbors = [tileAt(x, z), tileAt(x - 1, z), tileAt(x, z - 1), tileAt(x - 1, z - 1)]
+        .filter(tile => natural.has(tile));
+      const sum = new THREE.Color(0);
+      for (const tile of neighbors) sum.add(palette[tile]);
+      cornerColors.set(index, sum.multiplyScalar(1 / neighbors.length));
+    }
+    return cornerColors.get(index);
+  }
+
   for (let row = 0; row < WORLD_HEIGHT; row++) {
     for (let column = 0; column < WORLD_WIDTH; column++) {
       const kind = tileAt(column, row);
@@ -30,22 +54,29 @@ function makeGround(scene) {
         for (const [dx, dz] of corners) lakeVertices.push(column + dx, 0.04, row + dz);
         continue;
       }
-      const tint = 0.94 + ((column * 13 + row * 23) % 7) * 0.013;
-      color.set(TERRAIN[kind]).multiplyScalar(tint);
+      const surface = surfaceForTile[kind];
+      if (!batches.has(surface)) batches.set(surface, { positions: [], colors: [], uv: [] });
+      const { positions, colors, uv } = batches.get(surface);
       for (const [dx, dz] of corners) {
         const x = column + dx;
         const z = row + dz;
         const height = elevationAt(x, z);
+        const tint = 1 + .09 * Math.sin(x * .71 + z * .35) * Math.cos(z * .89);
+        color.copy(groundColor(kind, x, z)).multiplyScalar(tint);
+        uv.push(x / repeatSize[surface], z / repeatSize[surface]);
         positions.push(x, height, z);
         colors.push(color.r, color.g, color.b);
       }
     }
   }
-  const terrain = new THREE.BufferGeometry();
-  terrain.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  terrain.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-  terrain.computeVertexNormals();
-  mesh(scene, terrain, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }), 0, 0, 0);
+  for (const [surface, { positions, colors, uv }] of batches) {
+    const terrain = new THREE.BufferGeometry();
+    terrain.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    terrain.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    terrain.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    terrain.computeVertexNormals();
+    mesh(scene, terrain, new THREE.MeshStandardMaterial({ vertexColors: true, ...maps[surface] }), 0, 0, 0);
+  }
   const seaMaterial = createWaterMaterial();
   const lakeMaterial = createWaterMaterial({ lake: true });
   const sea = mesh(scene, new THREE.PlaneGeometry(190, 190), seaMaterial, 32, 0, 22);
@@ -56,12 +87,12 @@ function makeGround(scene) {
   return [seaMaterial, lakeMaterial];
 }
 
-function makeLandmarks(scene) {
-  const stone = new THREE.MeshStandardMaterial({ color: '#e4cfab' });
+function makeLandmarks(scene, maps) {
+  const stone = new THREE.MeshStandardMaterial({ color: '#eddbbc', ...maps.stone });
   const roof = new THREE.MeshStandardMaterial({ color: '#8d5149' });
   const bark = new THREE.MeshStandardMaterial({ color: '#80634d' });
   const leaves = new THREE.MeshStandardMaterial({ color: '#426c55' });
-  const masonry = new THREE.MeshStandardMaterial({ color: '#888588' });
+  const masonry = new THREE.MeshStandardMaterial({ color: '#998f83', ...maps.stone });
   const trunkShape = new THREE.CylinderGeometry(0.085, 0.12, 0.72, 5);
   const treeShape = new THREE.ConeGeometry(0.56, 1.55, 6);
   const wallShape = new THREE.BoxGeometry(1, 0.95, 1);
@@ -80,7 +111,8 @@ function makeLandmarks(scene) {
     }
   }
 
-  const tent = mesh(scene, new THREE.ConeGeometry(0.95, 1.1, 4), roof,
+  const canvasCloth = new THREE.MeshStandardMaterial({ color: '#c86b44', ...maps.cloth });
+  const tent = mesh(scene, new THREE.ConeGeometry(0.95, 1.1, 4), canvasCloth,
     CAMP.x - 0.9, elevationAt(CAMP.x - 0.9, CAMP.y) + 0.55, CAMP.y);
   tent.rotation.y = Math.PI / 4;
 
@@ -116,8 +148,9 @@ export function createScene(canvas) {
   sun.shadow.normalBias = 0.025;
   sun.shadow.bias = -0.00015;
   scene.add(sun, sun.target);
-  const water = makeGround(scene);
-  const beacons = makeLandmarks(scene);
+  const maps = createSurfaceMaps(renderer);
+  const water = makeGround(scene, maps);
+  const beacons = makeLandmarks(scene, maps);
 
   const traveler = createTraveler();
   const player = traveler.body;
