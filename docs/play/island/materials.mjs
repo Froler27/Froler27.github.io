@@ -16,6 +16,7 @@ export function createMaterialSystem(scene) {
         color: pbr.color, vertexColors: pbr.vertexColors, gradientMap: ramp, map: pbr.map,
         emissive: pbr.emissive, emissiveIntensity: pbr.emissiveIntensity,
       }));
+      variants.get(pbr).onBeforeCompile = pbr.onBeforeCompile;
     }
     object.castShadow = true;
     object.receiveShadow = true;

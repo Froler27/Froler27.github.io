@@ -30,6 +30,8 @@ function monster(scene, type) {
   piece(bar, new THREE.PlaneGeometry(0.94, 0.105), flat(0x291d33));
   const fill = piece(bar, new THREE.PlaneGeometry(0.89, 0.061), flat(0xff6457), 0, 0, 0.003);
   const ring = piece(scene, new THREE.RingGeometry(type.radius - 0.065, type.radius, 48), flat(0xff392a));
+  ring.layers.set(1);
+  bar.traverse(o=>o.layers.set(1));
   ring.geometry.rotateX(-Math.PI / 2);
   const vertices = ring.geometry.attributes.position;
   const outline = vertices.array.slice();
@@ -86,16 +88,6 @@ export function createCombatView(scene, traveler) {
   const hand = traveler.skeleton.getBoneByName('rightElbow');
   piece(hand, new THREE.OctahedronGeometry(1), flat(0xbaffff), 0, -0.2, -0.47).scale.set(0.055, 0.024, 0.46);
   piece(hand, new THREE.BoxGeometry(0.25, 0.048, 0.05), flat(0xffca6a), 0, -0.2, -0.07);
-  const trail = piece(
-    traveler,
-    new THREE.RingGeometry(1.49, 1.61, 40, 1, 0.2, 2.74),
-    flat(0xc7ffff),
-    0,
-    0.63,
-  );
-  trail.rotation.x = -Math.PI / 2;
-  trail.material.transparent = true;
-  trail.material.depthWrite = false;
   return (state, camera, time) => {
     const c = state.combat;
     monsters.forEach((draw, i) =>
@@ -103,8 +95,5 @@ export function createCombatView(scene, traveler) {
     );
     traveler.material.emissive.setHex(c.hurt ? 0xb22617 : c.dodge ? 0x157f94 : 0);
     if (c.swing || c.dodge) traveler.rotation.y = c.heading;
-    trail.visible = c.swing > 0.07 && c.swing < 0.36;
-    trail.geometry.setDrawRange(0, 6 * Math.min(40, Math.max(0, Math.floor((0.36 - c.swing) * 250))));
-    trail.material.opacity = Math.min(1, c.swing * 4);
   };
 }
