@@ -287,3 +287,6 @@ body:has(#island-game) {
   color:var(--gold); font-size:clamp(14px,2vw,26px);
   background:linear-gradient(90deg,transparent,#182544c9 22% 78%,transparent);
 }
+
+.island-menu input { appearance: auto; accent-color: var(--gold); vertical-align: middle; }
+.island-menu input[type="range"] { width: 65%; }

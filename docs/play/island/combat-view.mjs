@@ -58,7 +58,13 @@ function monster(scene, type) {
       ? Math.atan2(e.dx, e.dy)
       : Math.atan2(player.x - e.x, player.y - e.y);
     if (weak) weak.visible = e.phase === 'recover';
-    body.scale.setScalar(scale);
+    const kick = e.flash / .24;
+    body.scale.set(scale * (1 + .12 * kick), scale * (1 - .16 * kick), scale);
+    if (kick && e.hitPower) {
+      const offset = kick * (.1 + e.hitPower * .055);
+      body.position.x -= Math.sin(e.recoilAngle) * offset;
+      body.position.z -= Math.cos(e.recoilAngle) * offset;
+    }
     core.material.emissive.setHex(e.flash ? 0xffedbc : charging ? 0xa42714 : 0);
     bar.visible = Math.hypot(e.x - player.x, e.y - player.y) < 7;
     bar.position.copy(body.position);

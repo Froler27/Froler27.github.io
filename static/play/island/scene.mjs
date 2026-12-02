@@ -165,6 +165,9 @@ export function createScene(canvas) {
   const focus = new THREE.Vector3();
   const desired = new THREE.Vector3();
 
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let impactId = 0, impactTime = -1;
+
   function render(state, orbit, time) {
     const { x, y: z } = state.player;
     const elevation = surfaceHeight(x,z,state.lit.includes('forest'));
@@ -197,6 +200,17 @@ export function createScene(canvas) {
       }
     }
     camera.lookAt(focus);
+    const { impact } = state.combat;
+    if (impact.id !== impactId) {
+      impactId = impact.id;
+      impactTime = time;
+    }
+    const age = time - impactTime;
+    if (age < .22 && !reducedMotion.matches && !orbit.steady && !state.reveal) {
+      const kick = impact.strength * Math.exp(-age * 19);
+      camera.rotateZ(.004 * kick * Math.cos(age * 49));
+      camera.rotateX(.003 * kick * Math.cos(age * 73));
+    }
     const width = canvas.clientWidth || 640;
     const height = canvas.clientHeight || 384;
     const ratio = Math.min(window.devicePixelRatio || 1, 1.5);

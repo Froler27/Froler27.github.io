@@ -42,6 +42,16 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
   let notice = '',
     noticeTime = 0;
 
+  let freeze = 0;
+  let impact = { id: 0, strength: 0, kind: '' };
+
+  // A cleave can hit several targets. Play one accent for the strongest contact.
+  function contact(kind, strength) {
+    if (freeze && strength <= impact.strength) return;
+    impact = { id: impact.id + 1, kind, strength };
+    freeze = .03 + strength * .02;
+  }
+
   function announce(text) {
     notice = text;
     noticeTime = 2;
@@ -72,6 +82,7 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
       if (safe || dodge || hurt || distance(player, e) > e.home.radius || !clearPath(player, e, walkable))
         return;
       health -= e.home.damage;
+      contact('hurt', 3);
       hurt = 0.55;
       swing = 0;
       announce(e.home.name + '命中  −' + e.home.damage);
@@ -143,7 +154,7 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
       cooldown = 0.85;
     },
     retireKeeper() {
-      swing = dodge = cooldown = hurt = noticeTime = 0;
+      freeze = swing = dodge = cooldown = hurt = noticeTime = 0;
       for (const e of enemies)
         if (e.home.keeper) {
           e.hp = 0;
@@ -157,7 +168,13 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
     get dodging() {
       return dodge > 0;
     },
+    advanceClock(seconds) {
+      const paused = Math.min(seconds, freeze);
+      freeze -= paused;
+      return seconds - paused;
+    },
     tick(dt) {
+      if (!dt) return;
       if (dodge) {
         const travel = Math.min(dt, dodge) * 11;
         step(player, -Math.sin(heading) * travel, -Math.cos(heading) * travel);
@@ -170,6 +187,8 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
           let damage = 1;
           if (e.home.kind === 'slam') {
             if (e.phase !== 'recover') {
+              e.hitPower = 0;
+              contact('block', 1);
               announce('岩甲格挡 · 等砸地后反击');
               continue;
             }
@@ -178,6 +197,9 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
               announce('背部弱点击破 ×3');
             }
           } else if (e.phase === 'recover') damage = 2;
+          e.hitPower = damage;
+          e.recoilAngle = angle;
+          contact(damage > 1 ? 'critical' : 'hit', damage + 1);
           e.hp = Math.max(0, e.hp - damage);
           if (e.hp === 0) {
             e.timer = 45;
@@ -203,7 +225,7 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
     },
     snapshot() {
       return {
-        health,
+        health, impact: { ...impact }, freeze,
         heading,
         swing,
         dodge,
