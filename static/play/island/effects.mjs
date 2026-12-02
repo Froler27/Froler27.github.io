@@ -151,7 +151,7 @@ export function createEffects(scene, player) {
         const old = previous.combat.enemies[i];
         const hit = old.hp - e.hp;
         if (hit > 0 && !e.retired) {
-          const color = hit > 1 ? gold : cyan;
+          const color = e.hitPower > 1 ? gold : cyan;
           particles.burst(e.x, ground(e) + 0.7, e.y, color, e.hp ? 34 : 62, e.hp ? 3.2 : 4);
         } else if (e.flash > old.flash) particles.burst(e.x, ground(e) + 0.7, e.y, violet, 16, 2);
         if (e.phase === 'rush' && trail) particles.burst(e.x, ground(e) + 0.6, e.y, cyan, 4, 1.1);

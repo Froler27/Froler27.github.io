@@ -1,3 +1,4 @@
+import { createAudio } from './audio.mjs';
 import { createGame } from './model.mjs';
 import { createView } from './view.mjs';
 import { createScene } from './scene.mjs';
@@ -40,12 +41,14 @@ function mount(root) {
   let previousTime;
   let state = game.snapshot();
   const orbit = { yaw: 0, pitch: 0.035, facing: 0, distance: 4.25 };
+  const audio = createAudio(root, orbit);
   let drag;
   let evadePending = false;
 
   function refresh() {
     const previous = state;
     state = game.snapshot();
+    audio.update(state, previous);
     if (!previous.unsealed && state.unsealed) saveProgress(state);
     if (previous.reveal && !state.reveal) {
       orbit.facing = orbit.yaw = Math.atan2(state.player.x-31.6,state.player.y-14.85);
@@ -92,10 +95,12 @@ function mount(root) {
       previousTime = undefined;
       return;
     }
+    audio.pause(false);
     frame ??= requestAnimationFrame(update);
   }
 
   function stopMovement() {
+    audio.pause(true);
     heldKeys.clear();
     touches.clear();
     evadePending = false;

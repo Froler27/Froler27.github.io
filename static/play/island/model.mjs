@@ -68,7 +68,7 @@ export function createGame(saved = {}) {
         reveal = Math.max(0, reveal - Math.min(0.15, Math.max(0, seconds)));
         return;
       }
-      const delta = Math.min(0.05, Math.max(0, seconds));
+      const delta = Math.min(0.05, combat.advanceClock(Math.max(0, seconds)));
       if (jumpHeight > 0 || verticalSpeed > 0) {
         jumpHeight += verticalSpeed * delta - 0.5 * GRAVITY * delta ** 2;
         verticalSpeed -= GRAVITY * delta;
