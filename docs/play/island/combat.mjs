@@ -14,6 +14,14 @@ export const encounters = [
   [guard, 51, 22],
 ].map(([type, x, y]) => ({ ...type, x, y }));
 
+const attacks = [
+  { duration: 0.36, contactAt: 0.12, range: 1.8, damage: 1 },
+  { duration: 0.39, contactAt: 0.15, range: 1.9, damage: 1 },
+  { duration: 0.57, contactAt: 0.23, range: 2.15, damage: 2 },
+];
+const counterWindow = 1.35;
+const inputWindow = 0.18;
+
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 function clearPath(a, b, isWalkable) {
   const steps = Math.ceil(distance(a, b) * 12);
@@ -42,6 +50,13 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
   let notice = '',
     noticeTime = 0;
 
+  let attackIndex = -1;
+  let nextStroke = 0;
+  let swingId = 0;
+  let bufferedFacing;
+  let counter = 0;
+  let counterSwing = false;
+  let perfectDodge = 0;
   let freeze = 0;
   let impact = { id: 0, strength: 0, kind: '' };
 
@@ -62,8 +77,26 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
     if (canStand(actor.x, actor.y + dy)) actor.y += dy;
   }
 
-  function targets() {
-    return enemies.filter((e) => e.hp && distance(player, e) <= 1.8 && clearPath(player, e, walkable));
+  function targets(range) {
+    return enemies.filter((e) => e.hp && distance(player, e) <= range && clearPath(player, e, walkable));
+  }
+
+  function beginAttack(facing) {
+    attackIndex = nextStroke ? (attackIndex + 1) % attacks.length : 0;
+    const attack = attacks[attackIndex];
+    const nearest = targets(attack.range).sort((a, b) => distance(player, a) - distance(player, b))[0];
+    heading = nearest ? Math.atan2(player.x - nearest.x, player.y - nearest.y) : facing;
+    swing = attack.duration;
+    swingId++;
+    nextStroke = 0;
+    counterSwing = counter > 0;
+    counter = 0;
+    bufferedFacing = undefined;
+  }
+
+  function clearChain() {
+    swing = nextStroke = 0;
+    bufferedFacing = undefined;
   }
 
   function updateEnemy(e, dt, safe) {
@@ -79,12 +112,22 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
     const range = distance(player, e);
     const rushing = e.home.kind === 'rush';
     function strike() {
-      if (safe || dodge || hurt || distance(player, e) > e.home.radius || !clearPath(player, e, walkable))
+      if (safe || distance(player, e) > e.home.radius || !clearPath(player, e, walkable)) return;
+      if (dodge) {
+        if (!e.evaded) {
+          e.evaded = true;
+          counter = counterWindow;
+          perfectDodge++;
+          announce('极限闪避 · 接一剑反击');
+        }
         return;
+      }
+      if (hurt) return;
       health -= e.home.damage;
       contact('hurt', 3);
       hurt = 0.55;
-      swing = 0;
+      clearChain();
+      counter = 0;
       announce(e.home.name + '命中  −' + e.home.damage);
     }
     if (e.phase === 'charge') {
@@ -128,6 +171,7 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
           e.length = travel;
         }
       e.phase = 'charge';
+      e.evaded = false;
       e.timer = e.home.windup;
       return;
     }
@@ -141,20 +185,23 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
 
   return {
     attack(facing) {
-      if (swing || dodge || hurt > 0.32) return;
-      const nearest = targets().sort((a, b) => distance(player, a) - distance(player, b))[0];
-      heading = nearest ? Math.atan2(player.x - nearest.x, player.y - nearest.y) : facing;
-      swing = 0.42;
+      if (hurt > 0.32) return;
+      if (swing || dodge) {
+        if (Math.max(swing, dodge) <= inputWindow) bufferedFacing = facing;
+        return;
+      }
+      beginAttack(facing);
     },
     evade(facing) {
       if (cooldown) return;
-      swing = 0;
+      clearChain();
       heading = facing;
       dodge = 0.24;
       cooldown = 0.85;
     },
     retireKeeper() {
-      freeze = swing = dodge = cooldown = hurt = noticeTime = 0;
+      clearChain();
+      freeze = dodge = cooldown = hurt = noticeTime = counter = 0;
       for (const e of enemies)
         if (e.home.keeper) {
           e.hp = 0;
@@ -179,12 +226,14 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
         const travel = Math.min(dt, dodge) * 11;
         step(player, -Math.sin(heading) * travel, -Math.cos(heading) * travel);
       }
-      if (swing > 0.28 && swing - dt <= 0.28) {
-        for (const e of targets()) {
+      const attack = attacks[attackIndex];
+      const contactTime = attack && attack.duration - attack.contactAt;
+      if (swing > 0 && swing > contactTime && swing - dt <= contactTime) {
+        for (const e of targets(attack.range)) {
           const angle = Math.atan2(player.x - e.x, player.y - e.y);
           if (distance(player, e) > 0.35 && Math.cos(angle - heading) < 0.2) continue;
           e.flash = 0.24;
-          let damage = 1;
+          let damage = Math.max(attack.damage, counterSwing ? 2 : 1);
           if (e.home.kind === 'slam') {
             if (e.phase !== 'recover') {
               e.hitPower = 0;
@@ -197,6 +246,7 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
               announce('背部弱点击破 ×3');
             }
           } else if (e.phase === 'recover') damage = 2;
+          if (counterSwing) announce('闪避反击 ×' + damage);
           e.hitPower = damage;
           e.recoilAngle = angle;
           contact(damage > 1 ? 'critical' : 'hit', damage + 1);
@@ -207,16 +257,25 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
           }
         }
       }
-      swing = Math.max(0, swing - dt);
+      nextStroke = Math.max(0, nextStroke - dt);
+      counter = Math.max(0, counter - dt);
+      if (swing > 0) {
+        swing = Math.max(0, swing - dt);
+        if (!swing) nextStroke = .48;
+      }
       cooldown = Math.max(0, cooldown - dt);
       hurt = Math.max(0, hurt - dt);
       noticeTime -= dt;
       const safe = distance(player, CAMP) <= 2;
       for (const e of enemies) updateEnemy(e, dt, safe);
       dodge = Math.max(0, dodge - dt);
-      if (health > 0) return false;
+      if (health > 0) {
+        if (!swing && !dodge && bufferedFacing !== undefined) beginAttack(bufferedFacing);
+        return false;
+      }
       health = 100;
-      swing = dodge = cooldown = 0;
+      clearChain();
+      dodge = cooldown = counter = 0;
       player.x = CAMP.x;
       player.y = CAMP.y;
       announce('你已倒下 · 在南湾营地复活');
@@ -228,6 +287,10 @@ export function createCombat(player, canStand, saved, walkable, breakSeal) {
         health, impact: { ...impact }, freeze,
         heading,
         swing,
+        swingId,
+        stroke: swing ? attackIndex + 1 : 0,
+        swingProgress: swing ? 1 - swing / attacks[attackIndex].duration : 0,
+        counter, counterSwing: Boolean(swing && counterSwing), perfectDodge,
         dodge,
         cooldown,
         hurt,

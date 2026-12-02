@@ -146,8 +146,12 @@ export function createView(root, renderScene) {
     if (combat.swing) {
       const angle = -Math.PI / 2 - combat.heading;
       ctx.beginPath();
-      ctx.arc(x,y,1.6*TILE_SIZE,angle-1.37,angle+1.37);
-      ctx.strokeStyle = '#c7ffff';
+      const heavy = combat.stroke === 3 || combat.counterSwing;
+      const sweep = Math.min(1, combat.swingProgress * 2);
+      const direction = combat.stroke === 2 ? -1 : 1;
+      const start = angle - direction * 1.37;
+      ctx.arc(x, y, (heavy ? 2.1 : 1.8) * TILE_SIZE, start, start + direction * sweep * 2.74, direction < 0);
+      ctx.strokeStyle = heavy ? '#ffd780' : '#c7ffff';
       ctx.stroke();
     }
     if (combat.dodge || combat.hurt) disc(ctx,x,y,14,combat.dodge ? '#84fff4' : '#ff6457');
@@ -163,6 +167,7 @@ export function createView(root, renderScene) {
   const health = root.querySelector('#island-health');
   const hp = root.querySelector('#island-hp');
   const notice = root.querySelector('#island-notice');
+  const combo = root.querySelector('#island-combo');
   const dodge = root.querySelector('#island-dodge');
   let lastState;
   return function render(state, orbit, time) {
@@ -173,6 +178,12 @@ export function createView(root, renderScene) {
       health.value = c.health;
       hp.textContent = '生命 ' + c.health + '/100';
     }
+    const cue = c.counter || c.counterSwing ? '闪避反击' : ['', '一段 · 横斩', '二段 · 回斩', '三段 · 重斩'][c.stroke];
+    if (cue !== combo.textContent) {
+      combo.textContent = cue;
+      combo.hidden = !cue;
+    }
+    combo.classList.toggle('strong', Boolean(c.counter || c.counterSwing || c.stroke === 3));
     const threat = c.enemies.find(e => e.hp && e.phase === 'charge');
     const nearSeal = Math.hypot(state.player.x-seal.x,state.player.y-seal.y)<6;
     let alert = c.notice;

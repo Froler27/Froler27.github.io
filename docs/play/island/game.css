@@ -290,3 +290,17 @@ body:has(#island-game) {
 
 .island-menu input { appearance: auto; accent-color: var(--gold); vertical-align: middle; }
 .island-menu input[type="range"] { width: 65%; }
+#island-combo {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  white-space: nowrap;
+  padding: 4px 12px;
+  border-radius: 12px;
+  border: 1px solid #89f4ff80;
+  background: var(--glass);
+}
+#island-combo.strong {
+  color: var(--gold);
+  border-color: #ffe49ab0;
+}
