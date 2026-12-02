@@ -1,3 +1,4 @@
+import {stones,seal,stoneRadius} from './voyage.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt } from './world.mjs';
 
 const TILE_SIZE = 32;
@@ -110,6 +111,11 @@ export function createView(root, renderScene) {
       }
     }
 
+    if(state.lit.includes('forest')) for(const p of stones){
+      disc(ctx,screenX(p.x),screenY(p.y),stoneRadius*TILE_SIZE,'#548899');
+      disc(ctx,screenX(p.x),screenY(p.y),3,'#ffe99b');
+    }
+    if(!state.unsealed)disc(ctx,screenX(seal.x),screenY(seal.y),.65*TILE_SIZE,'#cd77ff');
     drawCamp(ctx, screenX(CAMP.x), screenY(CAMP.y));
     for (const beacon of BEACONS) {
       drawBeacon(ctx, screenX(beacon.x), screenY(beacon.y), state.lit.includes(beacon.id));
@@ -120,9 +126,20 @@ export function createView(root, renderScene) {
     for (const e of combat.enemies) {
       if (!e.hp) continue;
       const ex = screenX(e.x), ey = screenY(e.y);
-      if (e.phase === 'charge') disc(ctx, ex, ey, e.home.radius * TILE_SIZE, '#ff331980');
+      if (e.phase === 'charge') {
+        ctx.save();
+        ctx.strokeStyle='#ff331980';
+        ctx.lineWidth=2*e.home.radius*TILE_SIZE;
+        ctx.lineCap='round';
+        ctx.beginPath();
+        ctx.moveTo(ex,ey);
+        ctx.lineTo(ex+e.dx*e.length*TILE_SIZE,ey+e.dy*e.length*TILE_SIZE);
+        ctx.stroke();
+        ctx.restore();
+      }
       disc(ctx, ex, ey, e.home.hp + 6, e.flash ? '#fff' : e.home.hp === 3 ? '#226488' : '#663468');
       for (const side of [-1, 1]) disc(ctx, ex + side * 4, ey, 2, '#ffdb8c');
+      if(e.phase==='recover' && e.home.kind==='slam') disc(ctx,ex-e.dx*10,ey-e.dy*10,4,'#ffe570');
       ctx.fillStyle = '#ef553d';
       ctx.fillRect(ex - 12, ey - 16, 24 * e.hp / e.home.hp, 3);
     }
@@ -157,13 +174,19 @@ export function createView(root, renderScene) {
       hp.textContent = '生命 ' + c.health + '/100';
     }
     const threat = c.enemies.find(e => e.hp && e.phase === 'charge');
-    const alert = threat ? threat.home.name + '蓄力 · 闪避' : c.notice;
+    const nearSeal = Math.hypot(state.player.x-seal.x,state.player.y-seal.y)<6;
+    let alert = c.notice;
+    if(!alert && nearSeal && !state.unsealed) alert='引岩卫砸中紫晶，或击败它';
+    if(threat) alert=threat.home.kind==='rush' ? '潮灵扑击 · 向侧面闪避' : '岩卫砸地 · 闪到背后反击';
+    if(state.reveal) alert=state.reveal>3.7 ? '松林灯塔 · 星环苏醒' : '镜湖石阶 · 通往东岸';
+    if(Boolean(state.reveal)!==Boolean(lastState?.reveal)) root.classList.toggle('revealing',Boolean(state.reveal));
     if (notice.textContent !== alert) notice.textContent = alert;
     if (dodge.disabled !== Boolean(c.cooldown)) dodge.disabled = Boolean(c.cooldown);
     const previous = lastState;
     lastState = state;
     if (!renderScene) drawOverhead(state);
     map.drawImage(mapTerrain, 0, 0);
+    if(state.lit.includes('forest')) for(const p of stones) disc(map,p.x*mapScale,p.y*mapScale,2,'#ffeb94');
     map.fillStyle = '#fff5dd';
     map.fillRect(CAMP.x * mapScale - 2, CAMP.y * mapScale - 2, 5, 5);
     for (const beacon of BEACONS) {
@@ -181,11 +204,15 @@ export function createView(root, renderScene) {
 
     if (previous?.region === state.region && previous.nearby?.id === state.nearby?.id
         && previous.message === state.message && previous.lit.length === state.lit.length
-        && previous.completed === state.completed) return;
+        && !!previous.reveal === !!state.reveal && previous.unsealed === state.unsealed && previous.completed === state.completed) return;
     region.textContent = state.region;
     progress.textContent = state.completed ? '航路已恢复' : state.lit.length + ' / ' + BEACONS.length + ' 座灯塔';
     if (message.textContent !== state.message) message.textContent = state.message;
     hint.textContent = state.nearby ? '附近：' + state.nearby.name : '靠近灯塔或营地可互动';
+    if(state.nearby?.id==='forest'){
+      hint.textContent = !state.unsealed ? '封印未解' : state.lit.includes('forest') ? '重看星环' : '点亮松林灯塔';
+    }
+    if(state.reveal) hint.textContent='跳过';
     action.disabled = !state.nearby;
   };
 }

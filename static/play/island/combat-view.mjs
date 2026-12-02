@@ -1,6 +1,6 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { encounters } from './combat.mjs';
-import { elevationAt } from './world.mjs';
+import { surfaceHeight } from './voyage-view.mjs';
 
 function piece(parent, geometry, material, x = 0, y = 0, z = 0) {
   const mesh = new THREE.Mesh(geometry, material);
@@ -24,6 +24,7 @@ function monster(scene, type) {
     piece(body, new THREE.ConeGeometry(0.105, 0.33, 5), glow, sign * 0.25, 0.39).rotation.z = -sign * 0.38;
     piece(body, new THREE.DodecahedronGeometry(heavy ? 0.21 : 0.11), shell, sign * 0.51, -0.13);
   }
+  const weak = heavy ? piece(body, new THREE.OctahedronGeometry(0.18), flat(0xffe570), 0, 0, -0.45) : null;
   const bar = new THREE.Group();
   scene.add(bar);
   piece(bar, new THREE.PlaneGeometry(0.94, 0.105), flat(0x291d33));
@@ -31,15 +32,19 @@ function monster(scene, type) {
   const ring = piece(scene, new THREE.RingGeometry(type.radius - 0.065, type.radius, 48), flat(0xff392a));
   ring.geometry.rotateX(-Math.PI / 2);
   const vertices = ring.geometry.attributes.position;
+  const outline = vertices.array.slice();
+  ring.material.depthTest = false;
+  ring.material.depthWrite = false;
+  ring.renderOrder = 2;
   ring.frustumCulled = false;
 
-  return (e, player, camera, time) => {
+  return (e, player, camera, time, open) => {
     body.visible = bar.visible = e.hp > 0;
     const charging = e.phase === 'charge';
-    const impact = e.phase === 'recover' && e.timer > 0.75;
+    const impact = e.phase === 'recover' && heavy && e.timer > 1.45;
     ring.visible = body.visible && (charging || impact);
     if (!body.visible) return;
-    const ground = elevationAt(e.x, e.y);
+    const ground = surfaceHeight(e.x, e.y, open);
     const scale = heavy ? 1.35 : 1;
     const lift = charging
       ? 0.38 * (1 - e.timer / type.windup)
@@ -47,7 +52,10 @@ function monster(scene, type) {
         ? -0.22
         : 0.08 * Math.sin(time * 5 + type.x);
     body.position.set(e.x, ground + 0.61 * scale + lift, e.y);
-    body.rotation.y = Math.atan2(player.x - e.x, player.y - e.y);
+    body.rotation.y = ['charge', 'rush', 'recover'].includes(e.phase)
+      ? Math.atan2(e.dx, e.dy)
+      : Math.atan2(player.x - e.x, player.y - e.y);
+    if (weak) weak.visible = e.phase === 'recover';
     body.scale.setScalar(scale);
     core.material.emissive.setHex(e.flash ? 0xffedbc : charging ? 0xa42714 : 0);
     bar.visible = Math.hypot(e.x - player.x, e.y - player.y) < 7;
@@ -59,7 +67,13 @@ function monster(scene, type) {
     if (ring.visible) {
       ring.position.set(e.x, 0, e.y);
       for (let i = 0; i < vertices.count; i++) {
-        vertices.setY(i, elevationAt(e.x + vertices.getX(i), e.y + vertices.getZ(i)) + 0.09);
+        let x = outline[i * 3],
+          z = outline[i * 3 + 2];
+        if (!heavy && x * e.dx + z * e.dy > 0) {
+          x += e.length * e.dx;
+          z += e.length * e.dy;
+        }
+        vertices.setXYZ(i, x, surfaceHeight(e.x + x, e.y + z, open) + 0.09, z);
       }
       vertices.needsUpdate = true;
       ring.material.color.setHex(impact ? 0xffe790 : 0xff392a);
@@ -84,7 +98,9 @@ export function createCombatView(scene, traveler) {
   trail.material.depthWrite = false;
   return (state, camera, time) => {
     const c = state.combat;
-    monsters.forEach((draw, i) => draw(c.enemies[i], state.player, camera, time));
+    monsters.forEach((draw, i) =>
+      draw(c.enemies[i], state.player, camera, time, state.lit.includes('forest')),
+    );
     traveler.material.emissive.setHex(c.hurt ? 0xb22617 : c.dodge ? 0x157f94 : 0);
     if (c.swing || c.dodge) traveler.rotation.y = c.heading;
     trail.visible = c.swing > 0.07 && c.swing < 0.36;

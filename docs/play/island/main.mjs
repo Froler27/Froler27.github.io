@@ -44,7 +44,13 @@ function mount(root) {
   let evadePending = false;
 
   function refresh() {
+    const previous = state;
     state = game.snapshot();
+    if (!previous.unsealed && state.unsealed) saveProgress(state);
+    if (previous.reveal && !state.reveal) {
+      orbit.facing = orbit.yaw = Math.atan2(state.player.x-31.6,state.player.y-14.85);
+      orbit.pitch = .32;
+    }
     render(state, orbit, performance.now() / 1000);
   }
 

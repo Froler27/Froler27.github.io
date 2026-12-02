@@ -1,20 +1,21 @@
-import { CAMP, isWalkable } from './world.mjs';
+import { seal } from './voyage.mjs';
+import { CAMP } from './world.mjs';
 
-const wisp = { name: '潮灵', hp: 3, speed: 2.4, radius: 1.35, damage: 15, windup: 0.72 };
-const guard = { name: '岩卫', hp: 5, speed: 1.6, radius: 1.95, damage: 25, windup: 1 };
+const wisp = { kind: 'rush', name: '潮灵', hp: 3, speed: 2.4, radius: 0.68, damage: 22, windup: 0.72 };
+const guard = { kind: 'slam', name: '岩卫', hp: 5, speed: 1.6, radius: 1.95, damage: 25, windup: 1 };
 export const encounters = [
   [wisp, 29, 28.8],
   [wisp, 18, 26],
   [guard, 13, 22],
   [wisp, 26, 13],
-  [guard, 34, 13],
+  [{ ...guard, keeper: true }, 34, 13],
   [wisp, 40, 19],
   [wisp, 45, 24],
   [guard, 51, 22],
 ].map(([type, x, y]) => ({ ...type, x, y }));
 
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-function clearPath(a, b) {
+function clearPath(a, b, isWalkable) {
   const steps = Math.ceil(distance(a, b) * 12);
   for (let i = 1; i < steps; i++) {
     if (!isWalkable(a.x + ((b.x - a.x) * i) / steps, a.y + ((b.y - a.y) * i) / steps)) return false;
@@ -22,7 +23,7 @@ function clearPath(a, b) {
   return true;
 }
 
-export function createCombat(player, canStand, saved) {
+export function createCombat(player, canStand, saved, walkable, breakSeal) {
   const enemies = encounters.map((home) => ({
     home,
     x: home.x,
@@ -52,10 +53,11 @@ export function createCombat(player, canStand, saved) {
   }
 
   function targets() {
-    return enemies.filter((e) => e.hp && distance(player, e) <= 1.8 && clearPath(player, e));
+    return enemies.filter((e) => e.hp && distance(player, e) <= 1.8 && clearPath(player, e, walkable));
   }
 
   function updateEnemy(e, dt, safe) {
+    if (e.retired) return;
     e.timer -= dt;
     e.flash = Math.max(0, e.flash - dt);
     if (!e.hp) {
@@ -65,20 +67,55 @@ export function createCombat(player, canStand, saved) {
       return;
     }
     const range = distance(player, e);
+    const rushing = e.home.kind === 'rush';
+    function strike() {
+      if (safe || dodge || hurt || distance(player, e) > e.home.radius || !clearPath(player, e, walkable))
+        return;
+      health -= e.home.damage;
+      hurt = 0.55;
+      swing = 0;
+      announce(e.home.name + '命中  −' + e.home.damage);
+    }
     if (e.phase === 'charge') {
       if (e.timer > 0) return;
-      if (!safe && !dodge && !hurt && range <= e.home.radius && clearPath(player, e)) {
-        health -= e.home.damage;
-        hurt = 0.55;
-        announce(e.home.name + '命中  −' + e.home.damage);
+      if (rushing) {
+        e.phase = 'rush';
+        e.travel = 0;
+        return;
       }
+      strike();
+      if (e.home.keeper && distance(e, seal) <= e.home.radius && breakSeal())
+        announce('封印破碎 · 可点亮松林灯塔');
       e.phase = 'recover';
-      e.timer = 0.95;
+      e.timer = 1.65;
+      return;
+    }
+    if (e.phase === 'rush') {
+      strike();
+      const amount = Math.min(e.length - e.travel, dt * 12);
+      e.x += amount * e.dx;
+      e.y += amount * e.dy;
+      e.travel += amount;
+      strike();
+      if (e.travel >= e.length - 0.001) {
+        e.phase = 'recover';
+        e.timer = 1.05;
+      }
       return;
     }
     if (e.phase === 'recover' && e.timer > 0) return;
-    const chase = !safe && range < 5 && distance(player, e.home) < 7 && clearPath(player, e);
-    if (chase && range < e.home.radius * 0.82) {
+    const chase = !safe && range < 5 && distance(player, e.home) < 7 && clearPath(player, e, walkable);
+    if (chase && range < (rushing ? 2.85 : e.home.radius * 0.82)) {
+      e.dx = range ? (player.x - e.x) / range : 0;
+      e.dy = range ? (player.y - e.y) / range : 1;
+      // Lock the telegraphed lane and shorten it at obstacles before the dash.
+      e.length = 0;
+      if (rushing)
+        for (let i = 1; i <= 40; i++) {
+          const travel = i * 0.1;
+          if (!canStand(e.x + e.dx * travel, e.y + e.dy * travel)) break;
+          e.length = travel;
+        }
       e.phase = 'charge';
       e.timer = e.home.windup;
       return;
@@ -93,7 +130,7 @@ export function createCombat(player, canStand, saved) {
 
   return {
     attack(facing) {
-      if (swing || dodge) return;
+      if (swing || dodge || hurt > 0.32) return;
       const nearest = targets().sort((a, b) => distance(player, a) - distance(player, b))[0];
       heading = nearest ? Math.atan2(player.x - nearest.x, player.y - nearest.y) : facing;
       swing = 0.42;
@@ -104,6 +141,14 @@ export function createCombat(player, canStand, saved) {
       heading = facing;
       dodge = 0.24;
       cooldown = 0.85;
+    },
+    retireKeeper() {
+      swing = dodge = cooldown = hurt = noticeTime = 0;
+      for (const e of enemies)
+        if (e.home.keeper) {
+          e.hp = 0;
+          e.retired = true;
+        }
     },
     heal() {
       health = 100;
@@ -122,9 +167,21 @@ export function createCombat(player, canStand, saved) {
           const angle = Math.atan2(player.x - e.x, player.y - e.y);
           if (distance(player, e) > 0.35 && Math.cos(angle - heading) < 0.2) continue;
           e.flash = 0.24;
-          if (--e.hp === 0) {
+          let damage = 1;
+          if (e.home.kind === 'slam') {
+            if (e.phase !== 'recover') {
+              announce('岩甲格挡 · 等砸地后反击');
+              continue;
+            }
+            if ((player.x - e.x) * e.dx + (player.y - e.y) * e.dy < -0.1) {
+              damage = 3;
+              announce('背部弱点击破 ×3');
+            }
+          } else if (e.phase === 'recover') damage = 2;
+          e.hp = Math.max(0, e.hp - damage);
+          if (e.hp === 0) {
             e.timer = 45;
-            announce('击败' + e.home.name);
+            announce(e.home.keeper && breakSeal() ? '击败岩卫 · 封印破碎' : '击败' + e.home.name);
           }
         }
       }

@@ -14,6 +14,7 @@ export function createTraveler() {
   }
   const hips = joint('hips', null, 0, 0.52);
   const spine = joint('spine', hips, 0, 0.1);
+  const hem = joint('cape', spine, 0, .28, .14);
   const head = joint('head', spine, 0, 0.42);
 
   function part(geometry, x, y, z, tint, main, end = main, bendY = 0) {
@@ -49,14 +50,14 @@ export function createTraveler() {
   part(new THREE.CylinderGeometry(.168,.21,.064,20),0,1.325,0,silk,head);
   part(new THREE.OctahedronGeometry(.052),-.078,1.62,0,gold,head);
   part(new THREE.OctahedronGeometry(1).scale(.055,.23,.032).rotateZ(-.58),.225,1.46,.03,'#fff2c9',head);
-  part(new THREE.CylinderGeometry(.21,.32,.57,16).scale(1,1,.36).rotateX(-.25),0,.68,.22,blue,spine);
-  part(new THREE.CylinderGeometry(.31,.32,.03,16).scale(1,1,.37).rotateX(-.25),0,.43,.285,gold,spine);
+  part(new THREE.CylinderGeometry(.21,.32,.57,16,10).scale(1,1,.36).rotateX(-.25),0,.68,.22,blue,spine,hem,.83);
+  part(new THREE.CylinderGeometry(.31,.32,.03,16).scale(1,1,.37).rotateX(-.25),0,.43,.285,gold,hem);
   part(new THREE.CylinderGeometry(.17,.32,.13,16),0,.94,0,silk,spine);
   for (const [size,z,tint] of [[1,.34,gold],[.78,.351,blue],[.46,.363,silk]]) {
-    part(new THREE.OctahedronGeometry(size).scale(.106,.19,.015).rotateX(-.32),0,.65,z,tint,spine);
+    part(new THREE.OctahedronGeometry(size).scale(.106,.19,.015).rotateX(-.32),0,.65,z,tint,spine,hem,.83);
   }
   for (const sign of [-1,1])
-    part(new THREE.OctahedronGeometry(1).scale(.019,.044,.014),sign*.16,.65,.32,gold,spine);
+    part(new THREE.OctahedronGeometry(1).scale(.019,.044,.014),sign*.16,.65,.32,gold,hem);
 
   function limb(side) {
     const sign = side === 'left' ? -1 : 1;
@@ -86,9 +87,15 @@ export function createTraveler() {
   body.frustumCulled = false;
 
   let phase = 0, previousTime, stride = 0;
-  function animate(time, speed, jumpHeight, combat = {}) {
+  let lastFacing = 0;
+  function animate(time, speed, jumpHeight, combat = {}, facing = 0) {
     const dt = Math.max(0, Math.min(0.05, time - (previousTime ?? time)));
     previousTime = time;
+    const turn = Math.atan2(Math.sin(facing-lastFacing),Math.cos(facing-lastFacing));
+    lastFacing = facing;
+    hem.rotation.z = THREE.MathUtils.damp(THREE.MathUtils.clamp(hem.rotation.z-turn*.28,-.32,.32),0,6,dt);
+    const lift = Math.min(.65,speed*.061+jumpHeight*.25) + .045*Math.sin(time*5);
+    hem.rotation.x = THREE.MathUtils.damp(hem.rotation.x,-lift,8,dt);
     const airborne = jumpHeight > 0.001;
     stride = THREE.MathUtils.damp(stride, airborne ? 0 : Math.min(speed / 7, 1.25), 14, dt);
     phase += speed * dt * 2.3;
