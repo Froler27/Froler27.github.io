@@ -4,9 +4,9 @@ export function createWaterMaterial({ lake = false } = {}) {
   return new ShaderMaterial({
     uniforms: {
       elapsed: { value: 0 },
-      shallowColor: { value: new Color(lake ? '#71cabf' : '#58abad') },
-      deepColor: { value: new Color(lake ? '#2f7c8d' : '#22537a') },
-      hazeColor: { value: new Color('#adc8ca') },
+      shallowColor: { value: new Color(lake ? '#65ffe5' : '#58abad') },
+      deepColor: { value: new Color(lake ? '#118bc6' : '#22537a') },
+      hazeColor: { value: new Color('#a8dcff') },
       sunDirection: { value: new Vector3(-20, 30, -7).normalize() },
       lake: { value: lake ? 1 : 0 },
     },
@@ -33,6 +33,7 @@ export function createWaterMaterial({ lake = false } = {}) {
         float phaseA = dot(point, waveA) - elapsed * 1.55;
         float phaseB = dot(point, waveB) + elapsed * 1.9;
         vec2 slope = waveA * 0.075 * cos(phaseA) + waveB * 0.038 * cos(phaseB);
+        slope += .065 * vec2(sin(point.y*34. + phaseA*4.),cos(point.x*17. + phaseB*5.));
         vec3 normal = normalize(vec3(-slope.x, 1.0, -slope.y));
         vec3 viewDirection = normalize(cameraPosition - worldPosition);
 
@@ -49,6 +50,7 @@ export function createWaterMaterial({ lake = false } = {}) {
 
         vec3 water = mix(deepColor, shallowColor, shallows * 0.82 + crest * 0.10);
         water = mix(water, hazeColor, fresnel * 0.40);
+        water += vec3(.63,.88,1.) * smoothstep(.27,.31,slope.x+slope.y);
         water += vec3(1.0, 0.86, 0.63) * sunlight * 0.52;
         water = mix(water, vec3(0.72, 0.92, 0.87), foam * 0.68);
         float fogDistance = distance(cameraPosition, worldPosition) * 0.034;
