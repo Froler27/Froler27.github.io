@@ -50,7 +50,9 @@ export function regionAt({ x, y }) {
 }
 
 // The map's y coordinate is the scene's z axis. Elevation is independent of both.
-export function elevationAt(x, y) {
+function cornerHeight(x, y) {
+  const adjacent = [tileAt(x,y),tileAt(x-1,y),tileAt(x,y-1),tileAt(x-1,y-1)];
+  if (adjacent.includes('sea') || (adjacent.includes('lake') && !adjacent.includes('bridge'))) return -.04;
   const shore = Math.hypot((x - 32) / 28, (y - 22) / 19)
     + 0.065 * Math.sin(x * 0.52) * Math.cos(y * 0.4);
   const lake = Math.hypot((x - 31) / 6.7, (y - 21) / 6.2);
@@ -58,4 +60,16 @@ export function elevationAt(x, y) {
   const hill = (cx, cy, width, height) => height * Math.exp(-((x - cx) ** 2 + (y - cy) ** 2) / width ** 2);
   return 0.16 + inland * (0.3 + hill(32, 9, 8, 3.8) + hill(51, 23, 7, 2.6)
     + hill(16, 23, 7, 1.7) + 0.15 * Math.sin(x * 0.65) * Math.cos(y * 0.5));
+}
+
+// Interpolate along the same diagonal as the terrain triangles.
+const heights = Array.from({ length: WORLD_HEIGHT + 1 }, (_, y) =>
+  Array.from({ length: WORLD_WIDTH + 1 }, (_, x) => cornerHeight(x, y)));
+
+export function elevationAt(x, y) {
+  const i = Math.floor(x), j = Math.floor(y);
+  if (i < 0 || i >= WORLD_WIDTH || j < 0 || j >= WORLD_HEIGHT) return -.04;
+  const u = x-i, v = y-j;
+  const middle = u > v ? heights[j][i+1] : heights[j+1][i];
+  return heights[j][i]*(1-Math.max(u,v)) + middle*Math.abs(u-v) + heights[j+1][i+1]*Math.min(u,v);
 }

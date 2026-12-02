@@ -22,7 +22,7 @@ function mount(root) {
     const style = root.querySelector('#island-style');
     style.disabled = false;
     islandScene.setStyle(style.value);
-    style.addEventListener('change', () => islandScene.setStyle(style.value));
+    style.addEventListener('change', () => { islandScene.setStyle(style.value); refresh(); });
     canvas.replaceWith(webglCanvas);
     canvas = webglCanvas;
   } catch {
@@ -39,7 +39,7 @@ function mount(root) {
   let frame;
   let previousTime;
   let state = game.snapshot();
-  const orbit = { yaw: 0, pitch: 0.38, facing: 0, distance: 6.2 };
+  const orbit = { yaw: 0, pitch: 0.035, facing: 0, distance: 4.25 };
   let drag;
   let evadePending = false;
 
@@ -74,8 +74,15 @@ function mount(root) {
     scheduleMovement();
   }
 
+  const journal = root.querySelector('.island-menu');
+  journal.addEventListener('toggle', () => {
+    if (journal.open) stopMovement();
+    else scheduleMovement();
+  });
+  canvas.addEventListener('pointerdown', () => { journal.open = false; });
+
   function scheduleMovement() {
-    if (document.hidden) {
+    if (document.hidden || journal.open) {
       previousTime = undefined;
       return;
     }
@@ -145,7 +152,7 @@ function mount(root) {
 
     function turnCamera(dx, dy) {
       orbit.yaw = (orbit.yaw - dx * 0.004) % (Math.PI * 2);
-      orbit.pitch = Math.max(0.08, Math.min(1.05, orbit.pitch + dy * 0.004));
+      orbit.pitch = Math.max(-0.16, Math.min(1.05, orbit.pitch + dy * 0.004));
     }
 
     function useDragFallback() {

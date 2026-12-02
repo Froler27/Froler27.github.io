@@ -1,3 +1,4 @@
+import { createLandscape } from './landscape.mjs';
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { createMaterialSystem } from './materials.mjs';
 import { createSurfaceMaps } from './textures.mjs';
@@ -7,7 +8,7 @@ import { createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
 
 const TERRAIN = {
-  sand: '#dcb887', grass: '#8dab76',
+  sand: '#dcb887', grass: '#82b85d',
   forest: '#6c9274', ruins: '#a69a85', wall: '#a69a85', bridge: '#af8358',
 };
 
@@ -26,7 +27,7 @@ const surfaceForTile = {
 function makeGround(scene, maps) {
   const batches = new Map();
   const repeatSize = { meadow: 3.7, sand: 2, stone: 1.5, planks: 1 };
-  const lakeVertices = [];
+
   const color = new THREE.Color();
   const palette = Object.fromEntries(Object.entries(TERRAIN).map(([kind, hex]) => [kind, new THREE.Color(hex)]));
   const natural = new Set(['grass', 'forest', 'sand']);
@@ -51,17 +52,14 @@ function makeGround(scene, maps) {
       const kind = tileAt(column, row);
       if (kind === 'sea') continue;
       const corners = [[0,0],[0,1],[1,1],[0,0],[1,1],[1,0]];
-      if (kind === 'lake') {
-        for (const [dx, dz] of corners) lakeVertices.push(column + dx, 0.04, row + dz);
-        continue;
-      }
+      if (kind === 'lake') continue;
       const surface = surfaceForTile[kind];
       if (!batches.has(surface)) batches.set(surface, { positions: [], colors: [], uv: [] });
       const { positions, colors, uv } = batches.get(surface);
       for (const [dx, dz] of corners) {
         const x = column + dx;
         const z = row + dz;
-        const height = elevationAt(x, z);
+        const height = elevationAt(x,z);
         const tint = 1 + .09 * Math.sin(x * .71 + z * .35) * Math.cos(z * .89);
         color.copy(groundColor(kind, x, z)).multiplyScalar(tint);
         uv.push(x / repeatSize[surface], z / repeatSize[surface]);
@@ -82,20 +80,15 @@ function makeGround(scene, maps) {
   const lakeMaterial = createWaterMaterial({ lake: true });
   const sea = mesh(scene, new THREE.PlaneGeometry(190, 190), seaMaterial, 32, 0, 22);
   sea.rotation.x = -Math.PI / 2;
-  const lakeGeometry = new THREE.BufferGeometry();
-  lakeGeometry.setAttribute('position', new THREE.Float32BufferAttribute(lakeVertices, 3));
-  mesh(scene, lakeGeometry, lakeMaterial, 0, 0, 0);
+  const lake = mesh(scene, new THREE.PlaneGeometry(16,16), lakeMaterial,31,.04,21);
+  lake.rotation.x = -Math.PI / 2;
   return [seaMaterial, lakeMaterial];
 }
 
 function makeLandmarks(scene, maps) {
   const stone = new THREE.MeshStandardMaterial({ color: '#eddbbc', ...maps.stone });
   const roof = new THREE.MeshStandardMaterial({ color: '#8d5149' });
-  const bark = new THREE.MeshStandardMaterial({ color: '#80634d' });
-  const leaves = new THREE.MeshStandardMaterial({ color: '#426c55' });
   const masonry = new THREE.MeshStandardMaterial({ color: '#998f83', ...maps.stone });
-  const trunkShape = new THREE.CylinderGeometry(0.085, 0.12, 0.72, 5);
-  const treeShape = new THREE.ConeGeometry(0.56, 1.55, 6);
   const wallShape = new THREE.BoxGeometry(1, 0.95, 1);
   for (let row = 0; row < WORLD_HEIGHT; row++) {
     for (let column = 0; column < WORLD_WIDTH; column++) {
@@ -104,17 +97,13 @@ function makeLandmarks(scene, maps) {
       const z = row + 0.5;
       const y = elevationAt(x, z);
       if (kind === 'wall') mesh(scene, wallShape, masonry, x, y + 0.39, z);
-      if (kind === 'forest' && (column * 17 + row * 41) % 11 < 3
-          && BEACONS.every(beacon => Math.hypot(x - beacon.x, z - beacon.y) > 1.4)) {
-        mesh(scene, trunkShape, bark, x, y + 0.31, z);
-        mesh(scene, treeShape, leaves, x, y + 1.2, z);
-      }
+
     }
   }
 
   const canvasCloth = new THREE.MeshStandardMaterial({ color: '#c86b44', ...maps.cloth });
   const tent = mesh(scene, new THREE.ConeGeometry(0.95, 1.1, 4), canvasCloth,
-    CAMP.x - 0.9, elevationAt(CAMP.x - 0.9, CAMP.y) + 0.55, CAMP.y);
+    CAMP.x - 2.7, elevationAt(CAMP.x - 2.7, CAMP.y + 2.55) + 0.55, CAMP.y + 2.55);
   tent.rotation.y = Math.PI / 4;
 
   return BEACONS.map(beacon => {
@@ -137,11 +126,11 @@ export function createScene(canvas) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#aecbd0');
-  scene.fog = new THREE.FogExp2('#adc8ca', 0.034);
-  scene.add(new THREE.HemisphereLight('#f4fbff', '#8e7956', 1.85));
-  const sun = new THREE.DirectionalLight('#ffe0aa', 2.35);
+  scene.fog = new THREE.FogExp2('#a8dcff', 0.024);
+  scene.add(new THREE.HemisphereLight('#f4fbff', '#8784b4', 1.85));
+  const sun = new THREE.DirectionalLight('#fff0cb', 2.35);
   sun.target.position.set(32, 0, 22);
-  sun.position.set(7, 46, 9);
+  sun.position.set(-3, 34, 28);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 34, bottom: -34, near: 1, far: 100 });
@@ -157,13 +146,14 @@ export function createScene(canvas) {
   const player = traveler.body;
   scene.add(player);
   const drawCombat = createCombatView(scene, player);
+  const landscape = createLandscape(scene);
   const setStyle = createMaterialSystem(scene);
   setStyle('toon');
   let lastPosition;
   let lastTime;
   let combatLift = 0;
 
-  const camera = new THREE.PerspectiveCamera(57, 5 / 3, 0.12, 105);
+  const camera = new THREE.PerspectiveCamera(49, 5 / 3, 0.12, 105);
   const focus = new THREE.Vector3();
   const desired = new THREE.Vector3();
 
@@ -179,10 +169,10 @@ export function createScene(canvas) {
     lastTime = time;
     player.position.set(x, elevation + state.jumpHeight, z);
     player.rotation.y = orbit.facing;
-    focus.set(x, elevation + 0.88 + state.jumpHeight * 0.55, z);
+    focus.set(x, elevation + 1.18 + state.jumpHeight * 0.55, z);
     const distance = orbit.distance;
     const engaged = state.combat.enemies.some(e => e.hp && Math.hypot(e.x - x, e.y - z) < 3);
-    combatLift = THREE.MathUtils.damp(combatLift, engaged ? .36 : 0, 5, Math.max(0, delta));
+    combatLift = THREE.MathUtils.damp(combatLift, engaged ? .56 : 0, 5, Math.max(0, delta));
     const pitch = Math.min(1.18, orbit.pitch + combatLift);
     const back = Math.cos(pitch) * distance;
     desired.set(x + Math.sin(orbit.yaw) * back, focus.y + Math.sin(pitch) * distance,
@@ -215,6 +205,7 @@ export function createScene(canvas) {
       lamp.material.color.set(lit ? '#ffdb8c' : '#677482');
       beaconLight.visible = lit;
     }
+    landscape(camera,time);
     drawCombat(state, camera, time);
     renderer.render(scene, camera);
   }

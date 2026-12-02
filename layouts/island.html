@@ -1,20 +1,28 @@
 {{ define "main" }}
 <link rel="stylesheet" href="{{ "play/island/game.css" | relURL }}">
 <section id="island-game" aria-labelledby="island-title">
-    <a class="island-back" href="{{ "games/" | relURL }}">返回游戏</a>
-    <h1 id="island-title">{{ .Title }}</h1>
-    <div class="island-hud">
+    <div class="island-hud"><h1 id="island-title">{{ .Title }}</h1><canvas id="island-map" width="192" height="132" role="img"
+                    aria-label="岛屿小地图，圆点是当前位置，菱形是灯塔，方形是营地"></canvas>
         <strong id="island-region">南湾</strong>
-        <label>画风 <select id="island-style" disabled><option value="toon">二次元</option><option value="pbr">PBR</option></select></label>
-        <span id="island-mode"></span>
         <span id="island-progress">0 / 3 座灯塔</span>
     </div>
+    <details class="island-menu">
+      <summary>☰ 航海日志</summary>
+      <p id="island-message" role="status">点亮三座灯塔，再返回营地交回航图。</p>
+      <label>画风 <select id="island-style" disabled><option value="toon">二次元</option><option value="pbr">PBR</option></select></label>
+      <p id="island-help">点击画面锁定鼠标，移动鼠标转镜头，滚轮缩放，Esc 释放鼠标。W/A/S/D 移动，Shift 冲刺，空格跳跃，F 互动或在营地回血。锁定后按住左键或 J 连续挥剑，右键或 K 闪避（移动时沿移动方向，站定时后撤）。小地图红点是怪物，红圈是攻击范围。触屏可拖动镜头并按住方向按钮移动。</p>
+      <p>白点为当前位置，菱形为灯塔，方形为营地。</p>
+      <a class="island-back" href="{{ "games/" | relURL }}">返回游戏</a>
+    </details>
+    <span id="island-mode"></span>
     <div class="island-stage">
     <canvas id="island-view" width="640" height="384" tabindex="0" aria-label="潮汐岛探索画面"
             aria-describedby="island-help">当前浏览器无法绘制游戏画面。</canvas>
     <div class="island-life"><span id="island-hp"></span><meter id="island-health" min="0" max="100" value="100" aria-label="生命值"></meter></div>
     <span id="island-notice" role="status"></span>
-    <div class="island-actions"><button id="island-attack">攻击 J</button><button id="island-dodge">闪避 K</button></div>
+    <div class="island-context"><button type="button" id="island-interact" disabled>F</button><p id="island-hint">靠近灯塔或营地可互动</p>
+      </div>
+    <div class="island-actions"><button id="island-attack"><b>⚔</b>攻击 J</button><button id="island-dodge"><b>»</b>闪避 K</button></div>
     </div>
     <div class="island-touch" aria-label="触屏移动">
         <button type="button" data-island-direction="north" aria-label="向北">↑</button>
@@ -22,21 +30,6 @@
         <button type="button" data-island-direction="south" aria-label="向南">↓</button>
         <button type="button" data-island-direction="east" aria-label="向东">→</button>
     </div>
-    <div class="island-details">
-        <figure>
-            <figcaption>岛屿地图</figcaption>
-            <canvas id="island-map" width="192" height="132" role="img"
-                    aria-label="岛屿小地图，圆点是当前位置，菱形是灯塔，方形是营地"></canvas>
-            <small>圆点 · 当前位置　菱形 · 灯塔　方形 · 营地</small>
-        </figure>
-        <div class="island-journal">
-            <h2>航海日志</h2>
-            <p id="island-message" role="status">点亮三座灯塔，再返回营地交回航图。</p>
-            <p id="island-hint">靠近灯塔或营地可互动</p>
-            <button type="button" id="island-interact" disabled>互动</button>
-        </div>
-    </div>
-    <p id="island-help">点击画面锁定鼠标，移动鼠标转镜头，滚轮缩放，Esc 释放鼠标。W/A/S/D 移动，Shift 冲刺，空格跳跃，F 互动或在营地回血。锁定后按住左键或 J 连续挥剑，右键或 K 闪避（移动时沿移动方向，站定时后撤）。小地图红点是怪物，红圈是攻击范围。触屏可拖动镜头并按住方向按钮移动。</p>
     <noscript>启用 JavaScript 后即可探索岛屿。</noscript>
 </section>
 <script type="module" src="{{ "play/island/main.mjs" | relURL }}"></script>

@@ -33,10 +33,30 @@ export function createTraveler() {
     if (surface !== geometry) surface.dispose();
     geometry.dispose();
   }
-  part(new THREE.CylinderGeometry(0.18, 0.23, 0.46, 10), 0, 0.78, 0, '#845774', spine);
+  part(new THREE.CylinderGeometry(0.18, 0.23, 0.46, 10), 0, 0.78, 0, '#153258', spine);
   part(new THREE.SphereGeometry(0.176, 12, 10), 0, 1.12, 0, '#e3b591', head);
-  part(new THREE.CylinderGeometry(0.15, 0.27, 0.10, 12), 0, 1.26, 0, '#eacf91', head);
-  part(new THREE.BoxGeometry(0.24, 0.24, 0.12), 0, 0.84, 0.17, '#755344', spine);
+  const blue = '#163263', gold = '#ffbf55', silk = '#23bdb6';
+  part(new THREE.SphereGeometry(.185,16,12),0,1.14,.038,'#453353',head);
+  for (const sign of [-1,1]) {
+    part(new THREE.SphereGeometry(.021).scale(.72,1.45,.55),sign*.06,1.12,-.164,blue,head);
+    part(new THREE.SphereGeometry(.005),sign*.06,1.135,-.176,'#ffffff',head);
+    part(new THREE.SphereGeometry(.048).scale(1,2.6,1),sign*.154,1.09,-.067,'#453353',head);
+  }
+  // Gold piping and nested diamonds identify the navigator from behind.
+  part(new THREE.CylinderGeometry(.36,.35,.032,32),0,1.245,0,gold,head);
+  part(new THREE.CylinderGeometry(.19,.36,.05,32),0,1.28,0,blue,head);
+  part(new THREE.ConeGeometry(.205,.34,20).rotateZ(.24),-.036,1.45,0,blue,head);
+  part(new THREE.CylinderGeometry(.168,.21,.064,20),0,1.325,0,silk,head);
+  part(new THREE.OctahedronGeometry(.052),-.078,1.62,0,gold,head);
+  part(new THREE.OctahedronGeometry(1).scale(.055,.23,.032).rotateZ(-.58),.225,1.46,.03,'#fff2c9',head);
+  part(new THREE.CylinderGeometry(.21,.32,.57,16).scale(1,1,.36).rotateX(-.25),0,.68,.22,blue,spine);
+  part(new THREE.CylinderGeometry(.31,.32,.03,16).scale(1,1,.37).rotateX(-.25),0,.43,.285,gold,spine);
+  part(new THREE.CylinderGeometry(.17,.32,.13,16),0,.94,0,silk,spine);
+  for (const [size,z,tint] of [[1,.34,gold],[.78,.351,blue],[.46,.363,silk]]) {
+    part(new THREE.OctahedronGeometry(size).scale(.106,.19,.015).rotateX(-.32),0,.65,z,tint,spine);
+  }
+  for (const sign of [-1,1])
+    part(new THREE.OctahedronGeometry(1).scale(.019,.044,.014),sign*.16,.65,.32,gold,spine);
 
   function limb(side) {
     const sign = side === 'left' ? -1 : 1;
@@ -45,9 +65,9 @@ export function createTraveler() {
     const elbow = joint(side + 'Elbow', arm, 0, -0.19);
     const thigh = joint(side + 'Hip', hips, legX, 0);
     const knee = joint(side + 'Knee', thigh, 0, -0.23);
-    part(new THREE.CylinderGeometry(0.073, 0.055, 0.37, 7, 8), armX, 0.745, 0, '#91667b', arm, elbow, 0.74);
+    part(new THREE.CylinderGeometry(0.073, 0.055, 0.37, 7, 8), armX, 0.745, 0, '#f5e9cf', arm, elbow, 0.74);
     part(new THREE.SphereGeometry(0.065, 8, 6), armX, 0.54, 0, '#e3b591', elbow);
-    part(new THREE.CylinderGeometry(0.095, 0.063, 0.45, 8, 10), legX, 0.305, 0, '#42465a', thigh, knee, 0.29);
+    part(new THREE.CylinderGeometry(0.095, 0.063, 0.45, 8, 10), legX, 0.305, 0, '#222443', thigh, knee, 0.29);
     part(new THREE.BoxGeometry(0.14, 0.12, 0.21), legX, 0.067, -0.035, '#61443e', knee);
     return { arm, elbow, thigh, knee, sign };
   }
