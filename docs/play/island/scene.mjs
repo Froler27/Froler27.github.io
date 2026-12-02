@@ -1,4 +1,6 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
+import { createMaterialSystem } from './materials.mjs';
+import { createTraveler } from './traveler.mjs';
 import { createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
 
@@ -88,34 +90,42 @@ function makeLandmarks(scene) {
     mesh(scene, new THREE.CylinderGeometry(0.36, 0.52, 2.2, 8), stone, x, y + 1.1, z);
     mesh(scene, new THREE.ConeGeometry(0.52, 0.62, 8), roof, x, y + 2.75, z);
     const lantern = new THREE.MeshStandardMaterial({ color: '#ffeeaa', emissive: '#ffbd62' });
-    mesh(scene, new THREE.CylinderGeometry(0.30, 0.30, 0.36, 8), lantern, x, y + 2.28, z);
+    const lamp = mesh(scene, new THREE.CylinderGeometry(0.30, 0.30, 0.36, 8), lantern, x, y + 2.28, z);
     const beaconLight = mesh(scene, new THREE.CylinderGeometry(0.10, 0.26, 3.5, 8, 1, true),
       new THREE.MeshBasicMaterial({ color: '#ffe0a3', transparent: true, opacity: 0.28, depthWrite: false }),
       x, y + 4.64, z);
-    return { id: beacon.id, lantern, beaconLight };
+    return { id: beacon.id, lamp, beaconLight };
   });
 }
 
 export function createScene(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#aecbd0');
   scene.fog = new THREE.FogExp2('#adc8ca', 0.034);
   scene.add(new THREE.HemisphereLight('#f4fbff', '#8e7956', 1.85));
   const sun = new THREE.DirectionalLight('#ffe0aa', 2.35);
-  sun.position.set(-20, 30, -7);
-  scene.add(sun);
+  sun.target.position.set(32, 0, 22);
+  sun.position.set(7, 46, 9);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -36, right: 36, top: 34, bottom: -34, near: 1, far: 100 });
+  sun.shadow.camera.updateProjectionMatrix();
+  sun.shadow.normalBias = 0.025;
+  sun.shadow.bias = -0.00015;
+  scene.add(sun, sun.target);
   const water = makeGround(scene);
   const beacons = makeLandmarks(scene);
 
-  const player = new THREE.Group();
+  const traveler = createTraveler();
+  const player = traveler.body;
   scene.add(player);
-  const coat = new THREE.MeshStandardMaterial({ color: '#693c61' });
-  const hat = new THREE.MeshStandardMaterial({ color: '#edc58a' });
-  mesh(player, new THREE.CylinderGeometry(0.29, 0.38, 0.67, 7), coat, 0, 0.39, 0);
-  mesh(player, new THREE.SphereGeometry(0.22, 10, 8), hat, 0, 0.89, 0);
-  mesh(player, new THREE.CylinderGeometry(0.34, 0.34, 0.055, 12), hat, 0, 1.02, 0);
-  mesh(player, new THREE.BoxGeometry(0.30, 0.35, 0.13), hat, 0, 0.49, 0.29);
+  const setStyle = createMaterialSystem(scene);
+  setStyle('toon');
+  let lastPosition;
+  let lastTime;
 
   const camera = new THREE.PerspectiveCamera(57, 5 / 3, 0.12, 105);
   const focus = new THREE.Vector3();
@@ -125,6 +135,12 @@ export function createScene(canvas) {
     for (const material of water) material.uniforms.elapsed.value = time;
     const { x, y: z } = state.player;
     const elevation = elevationAt(x, z);
+    const delta = time - (lastTime ?? time);
+    const speed = delta > 0.0001 && lastPosition
+      ? Math.hypot(x - lastPosition.x, z - lastPosition.y) / delta : 0;
+    traveler.animate(time, speed, state.jumpHeight);
+    lastPosition = state.player;
+    lastTime = time;
     player.position.set(x, elevation + state.jumpHeight, z);
     player.rotation.y = orbit.facing;
     focus.set(x, elevation + 0.88 + state.jumpHeight * 0.55, z);
@@ -154,14 +170,14 @@ export function createScene(canvas) {
     }
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
-    for (const { id, lantern, beaconLight } of beacons) {
+    for (const { id, lamp, beaconLight } of beacons) {
       const lit = state.lit.includes(id);
-      lantern.emissiveIntensity = lit ? 1.3 : 0;
-      lantern.color.set(lit ? '#ffdb8c' : '#677482');
+      lamp.material.emissiveIntensity = lit ? 1.3 : 0;
+      lamp.material.color.set(lit ? '#ffdb8c' : '#677482');
       beaconLight.visible = lit;
     }
     renderer.render(scene, camera);
   }
 
-  return render;
+  return { render, setStyle };
 }
