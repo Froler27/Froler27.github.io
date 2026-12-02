@@ -36,7 +36,11 @@ function meadowPatches(scene, geometry, material) {
       patches.get(key).add(x,y,z,...args);
     },
     finish(receiveShadow = false) {
-      for (const patch of patches.values()) patch.finish().receiveShadow = receiveShadow;
+      for (const patch of patches.values()) {
+        const mesh = patch.finish();
+        mesh.receiveShadow = receiveShadow;
+        mesh.layers.set(1);
+      }
     }
   };
 }
@@ -49,7 +53,7 @@ function skyDome(scene) {
       depthWrite: false,
       uniforms: { panorama: { value: null } },
       vertexShader: `varying vec3 ray;
-      void main(){ ray=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      void main(){ ray=position; gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.); }`,
       fragmentShader: `uniform sampler2D panorama;
       varying vec3 ray;
       void main(){
@@ -150,8 +154,25 @@ export function createLandscape(scene) {
       random() * 6,
     );
   }
-  branches.finish();
-  clusters.finish();
+  // Dither only foreground foliage in the sightline. Keep shadows and reflections intact.
+  const sightline = { value: 0 };
+  for (const mesh of [branches.finish(), clusters.finish()]) {
+    mesh.material.onBeforeCompile = shader => {
+      shader.uniforms.sightline = sightline;
+      shader.fragmentShader = 'uniform float sightline;\n' + shader.fragmentShader.replace(
+        '#include <clipping_planes_fragment>', `
+        #include <clipping_planes_fragment>
+        if (sightline > 0. && cameraPosition.y > .08) {
+          float depth = vViewPosition.z;
+          float radius = .55 + .31 * depth;
+          float fade = (1. - smoothstep(radius, radius + .38, length(vViewPosition.xy)))
+                     * (1. - smoothstep(sightline, sightline + .35, depth));
+          float noise = fract(52.982 * fract(dot(gl_FragCoord.xy, vec2(.06711,.00584))));
+          if (noise < fade) discard;
+        }`
+      );
+    };
+  }
 
   const clock = { value: 0 };
   const grassMaterial = new T.MeshLambertMaterial({
@@ -265,7 +286,8 @@ export function createLandscape(scene) {
       random() * 6,
     );
   const breeze = petals.finish();
-  return (camera, time, tilt) => {
+  return (camera, time, tilt, distance) => {
+    sightline.value = distance;
     sky.position.copy(camera.position);
     clock.value = time;
     halo.rotation.x = -Math.PI * .5 * tilt;

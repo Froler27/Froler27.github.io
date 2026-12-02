@@ -1,3 +1,4 @@
+import { createEffects } from './effects.mjs';
 import { createVoyageView, surfaceHeight } from './voyage-view.mjs';
 import { createLandscape } from './landscape.mjs';
 import * as THREE from './vendor/three-0.160.1.min.mjs';
@@ -5,7 +6,7 @@ import { createMaterialSystem } from './materials.mjs';
 import { createSurfaceMaps } from './textures.mjs';
 import { createCombatView } from './combat-view.mjs';
 import { createTraveler } from './traveler.mjs';
-import { createWaterMaterial } from './water.mjs';
+import { createReflection, createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
 
 const TERRAIN = {
@@ -83,7 +84,7 @@ function makeGround(scene, maps) {
   sea.rotation.x = -Math.PI / 2;
   const lake = mesh(scene, new THREE.PlaneGeometry(16,16), lakeMaterial,31,.04,21);
   lake.rotation.x = -Math.PI / 2;
-  return [seaMaterial, lakeMaterial];
+  return [sea, lake];
 }
 
 function makeLandmarks(scene, maps) {
@@ -149,6 +150,7 @@ export function createScene(canvas) {
   const player = traveler.body;
   scene.add(player);
   const drawCombat = createCombatView(scene, player);
+  const effects = createEffects(scene,player);
   const voyage = createVoyageView(scene);
   const landscape = createLandscape(scene);
   const setStyle = createMaterialSystem(scene);
@@ -158,11 +160,12 @@ export function createScene(canvas) {
   let combatLift = 0;
 
   const camera = new THREE.PerspectiveCamera(49, 5 / 3, 0.12, 105);
+  camera.layers.enable(1);
+  const reflect = createReflection(renderer,scene,water);
   const focus = new THREE.Vector3();
   const desired = new THREE.Vector3();
 
   function render(state, orbit, time) {
-    for (const material of water) material.uniforms.elapsed.value = time;
     const { x, y: z } = state.player;
     const elevation = surfaceHeight(x,z,state.lit.includes('forest'));
     const delta = time - (lastTime ?? time);
@@ -217,8 +220,10 @@ export function createScene(canvas) {
       beaconLight.visible = lit;
     }
     const tilt = voyage(state,camera,time,camera.aspect);
-    landscape(camera,time,tilt);
+    landscape(camera, time, tilt, state.reveal ? 0 : camera.position.distanceTo(focus));
     drawCombat(state, camera, time);
+    effects(state,delta,canvas.height);
+    reflect(camera,time,state);
     renderer.render(scene, camera);
   }
 
