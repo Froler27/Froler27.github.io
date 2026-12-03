@@ -68,8 +68,8 @@ const LAB_INFO = {
     links: { domestic: "https://www.deepseek.com/", international: "https://api-docs.deepseek.com/" },
   },
   qwen: {
-    summary: "阿里云通义千问 Qwen 系列，覆盖文本、多模态、代码和多种参数规模，开源与 API 并行。",
-    links: { domestic: "https://tongyi.aliyun.com/", international: "https://qwen.ai/" },
+    summary: "千问 Qwen 系列，覆盖文本、多模态、代码和多种参数规模，开源与 API 并行。",
+    links: { domestic: "https://www.qianwenai.com/", international: "https://qwen.ai/" },
   },
   moonshot: {
     summary: "月之暗面 Kimi 系列，长上下文、推理和 Agent 能力见长。",
@@ -111,7 +111,7 @@ const LAB_INFO = {
 
 const LAB_PRICE_URL = {
   deepseek: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
-  qwen: "https://help.aliyun.com/zh/model-studio/models",
+  qwen: "https://platform.qianwenai.com/pricing/api",
   moonshot: "https://platform.kimi.com/docs/pricing/chat",
   zhipu: "https://bigmodel.cn/pricing",
   minimax: "https://platform.minimax.cn/docs/pricing/overview",
@@ -134,12 +134,12 @@ function introZhFor(lab, name) {
     if (/r1/.test(n)) return pick("DeepSeek R1 是面向复杂推理的开源权重模型，强调思维链、数学与代码能力，适合研究和自部署。", "DeepSeek 开放平台");
   }
   if (lab === "qwen") {
-    if (/qwen4/.test(n)) return pick("Qwen4 Max 是阿里通义千问第四代旗舰，面向复杂推理、编程和多模态理解，支持文本、图像、视频输入与长上下文。", "阿里云百炼");
-    if (/qwen3\.8/.test(n)) return pick("Qwen3.8 系列是通义千问的高性能通用模型，覆盖 Max、Flash 等档位，兼顾推理、多模态与成本效率。", "阿里云百炼");
-    if (/qwen3\.7/.test(n)) return pick("Qwen3.7 系列面向复杂推理、编程和 Agent 场景，提供 Max、Plus 等不同性能与价格档位。", "阿里云百炼");
-    if (/qwen3\.6|qwen3\.5/.test(n)) return pick("Qwen3.5 / 3.6 系列是通义千问的通用模型家族，覆盖闭源 API 与多种开源权重尺寸，适合对话、代码和多模态任务。", "阿里云百炼");
-    if (/qwen2\.5/.test(n)) return pick("Qwen2.5 系列是通义千问的上一代开源模型家族，覆盖文本、代码、视觉和多种参数规模，适合本地部署与微调。", "阿里云百炼");
-    if (/qwen3/.test(n)) return pick("Qwen3 系列包含多种开源权重尺寸和闭源 API 型号，覆盖通用对话、推理、代码与多模态场景。", "阿里云百炼");
+    if (/qwen4/.test(n)) return pick("Qwen4 Max 是千问第四代旗舰，面向复杂推理、编程和多模态理解，支持文本、图像、视频输入与长上下文。", "千问AI平台");
+    if (/qwen3\.8/.test(n)) return pick("Qwen3.8 系列是千问的高性能通用模型，覆盖 Max、Flash 等档位，兼顾推理、多模态与成本效率。", "千问AI平台");
+    if (/qwen3\.7/.test(n)) return pick("Qwen3.7 系列面向复杂推理、编程和 Agent 场景，提供 Max、Plus 等不同性能与价格档位。", "千问AI平台");
+    if (/qwen3\.6|qwen3\.5/.test(n)) return pick("Qwen3.5 / 3.6 系列是千问的通用模型家族，覆盖闭源 API 与多种开源权重尺寸，适合对话、代码和多模态任务。", "千问AI平台");
+    if (/qwen2\.5/.test(n)) return pick("Qwen2.5 系列是千问的上一代开源模型家族，覆盖文本、代码、视觉和多种参数规模，适合本地部署与微调。", "千问AI平台");
+    if (/qwen3/.test(n)) return pick("Qwen3 系列包含多种开源权重尺寸和闭源 API 型号，覆盖通用对话、推理、代码与多模态场景。", "千问AI平台");
   }
   if (lab === "zhipu") {
     if (/glm[- ]?5\.4/.test(n)) return pick("GLM-5.4 是智谱新一代旗舰模型，原生支持视觉理解，采用 Loop Transformer 架构，重点提升推理、编程和 Agent 能力。", "智谱 bigmodel.cn");
