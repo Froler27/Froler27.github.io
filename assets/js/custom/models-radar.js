@@ -51,6 +51,7 @@
         xMode: "cost",
         currency: storedCurrency,
         showDominated: true,
+        showOldIndex: false,
         selected: new Set(),
         rankMetric: "aaIndex",
         hoverChart: null,
@@ -197,7 +198,11 @@
 
     function chartData() {
         return filteredModels().filter(
-            (model) => isNum(model.aaIndex) && isNum(chartXValue(model)) && Number(chartXValue(model)) > 0
+            (model) =>
+                isNum(model.aaIndex) &&
+                isNum(chartXValue(model)) &&
+                Number(chartXValue(model)) > 0 &&
+                (state.showOldIndex || model.aaEra === "current")
         );
     }
 
@@ -223,6 +228,7 @@
     function tooltipHtml(model) {
         const rows = [
             ["AA 指数", fmtNumber(model.aaIndex)],
+            ["指数口径", model.aaEra === "current" ? data.index_era?.current || "当前" : model.aaEraLabel || "旧口径"],
             ["单任务成本", fmtMoney(modelPrice(model, "costPerTask"))],
             ["混合价 /1M", fmtMoney(modelPrice(model, "blended"))],
             ["上下文", fmtContext(model.context)],
@@ -246,8 +252,9 @@
         if (empty) empty.hidden = points.length > 0;
         const countEl = $("#models-chart-count");
         if (countEl) {
+            const era = data.index_era?.current || "v5";
             countEl.textContent = points.length
-                ? `${points.length} 个模型进入图 · X 轴：${state.xMode === "cost" ? "单任务成本" : "混合价格"}`
+                ? `${points.length} 个模型进入图 · ${state.showOldIndex ? "含旧口径灰点" : `当前 ${era} 口径`} · X 轴：${state.xMode === "cost" ? "单任务成本" : "混合价格"}`
                 : "没有可用数据";
         }
         chartHit = [];
@@ -342,8 +349,10 @@
         ctx.textAlign = "right";
         ctx.fillText(state.xMode === "cost" ? `单任务成本 ${currencySymbol()}/task（对数）` : `混合价格 ${currencySymbol()}/1M（对数）`, width - pad.right, height - 5);
 
-        // Pareto 前沿
-        const sorted = points.slice().sort((a, b) => Number(chartXValue(a)) - Number(chartXValue(b)));
+        // Pareto 前沿只用当前口径；旧口径只作历史参考，不参与斩杀线
+        const currentPoints = points.filter((model) => model.aaEra === "current");
+        const frontierPoints = currentPoints.length ? currentPoints : points;
+        const sorted = frontierPoints.slice().sort((a, b) => Number(chartXValue(a)) - Number(chartXValue(b)));
         const frontier = [];
         let best = -Infinity;
         sorted.forEach((model) => {
@@ -396,12 +405,17 @@
         points.forEach((model) => {
             const x = sx(Number(chartXValue(model)));
             const y = sy(Number(model.aaIndex));
-            const color = labColor.get(model.lab) || accent;
-            const radius = selected.has(model.id) ? 5.2 : 4.1;
+            const oldEra = model.aaEra && model.aaEra !== "current";
+            const color = oldEra ? (dark ? "#64748b" : "#94a3b8") : labColor.get(model.lab) || accent;
+            const radius = selected.has(model.id) ? 5.2 : oldEra ? 3.4 : 4.1;
+            ctx.save();
+            ctx.globalAlpha = oldEra ? 0.55 : 1;
             ctx.beginPath();
             ctx.arc(x, y, radius, 0, Math.PI * 2);
-            if (model.open) {
-                ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.9)" : "rgba(255, 255, 255, 0.9)";
+            if (model.open || oldEra) {
+                ctx.fillStyle = oldEra
+                    ? dark ? "rgba(100, 116, 139, 0.7)" : "rgba(148, 163, 184, 0.8)"
+                    : dark ? "rgba(5, 8, 15, 0.9)" : "rgba(255, 255, 255, 0.9)";
                 ctx.fill();
                 ctx.strokeStyle = color;
                 ctx.lineWidth = 1.6;
@@ -420,6 +434,7 @@
                 ctx.arc(x, y, radius + 3, 0, Math.PI * 2);
                 ctx.stroke();
             }
+            ctx.restore();
             chartHit.push({ model, x, y, r: Math.max(9, radius + 5) });
         });
 
@@ -671,8 +686,9 @@
         const metric = state.rankMetric;
         const bench = benchmarks.find((b) => b.id === metric);
         if (!bench) return;
-        const list = filteredModels()
-            .filter((m) => isNum(m[metric]))
+        let list = filteredModels().filter((m) => isNum(m[metric]));
+        if (metric === "aaIndex") list = list.filter((m) => m.aaEra === "current");
+        list = list
             .sort((a, b) => {
                 const av = Number(a[metric]);
                 const bv = Number(b[metric]);
@@ -690,7 +706,8 @@
             .join("");
         if (noteEl) {
             const dir = bench.higher === false ? "越低越好" : "越高越好";
-            noteEl.innerHTML = `${esc(bench.note || "")} <span class="models-hint">${dir} · 当前筛选下前 8</span>`;
+            const eraNote = metric === "aaIndex" ? ` · 仅 ${data.index_era?.current || "当前"} 口径` : "";
+            noteEl.innerHTML = `${esc(bench.note || "")} <span class="models-hint">${dir}${eraNote} · 当前筛选下前 8</span>`;
         }
         listEl.querySelectorAll("li").forEach((li) => {
             li.addEventListener("click", () => openDrawer(li.dataset.id));
@@ -765,7 +782,7 @@
                 }).join("");
                 return `<article class="models-compare-card" data-id="${esc(model.id)}">
           <h3>${esc(model.name)}</h3>
-          <p class="meta">${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}</p>
+          <p class="meta">${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}${model.aaEra && model.aaEra !== "current" ? " · 旧指数口径" : ""}</p>
           <dl>${rows}</dl>
         </article>`;
             })
@@ -791,6 +808,7 @@
                 const checked = state.selected.has(model.id) ? "checked" : "";
                 const selected = state.selected.has(model.id) ? "is-selected" : "";
                 const retired = model.retired ? '<span class="models-retired">已退役</span>' : "";
+                const era = model.aaIndex != null && model.aaEra && model.aaEra !== "current" ? '<span class="models-era" title="AA 指数旧口径，不可与当前 v5 直接比较">旧指数</span>' : "";
                 return `<tr data-id="${esc(model.id)}" class="${selected}">
           <td><input type="checkbox" class="models-row-check" ${checked} aria-label="对比 ${esc(model.name)}"></td>
           <td>
@@ -800,7 +818,7 @@
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
           <td>${esc(fmtContext(model.context))}</td>
           <td class="models-price">${esc(fmtMoney(modelPrice(model, "blended")))}</td>
-          <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}</td>
+          <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}${era}</td>
           <td>${esc(fmtMoney(modelPrice(model, "costPerTask")))}</td>
           <td>${esc(isNum(model.elo) ? String(Math.round(model.elo)) : "—")}</td>
           <td>${esc(fmtPct(model.gpqa))}</td>
@@ -888,7 +906,8 @@
             ["状态", model.retired ? "已退役" : "当前"],
         ];
         const scores = [
-            ["AA 智能指数", fmtNumber(model.aaIndex, 1)],
+            ["AA 智能指数" + (model.aaEra && model.aaEra !== "current" ? "（旧口径）" : ""), fmtNumber(model.aaIndex, 1)],
+            ["指数口径", model.aaEra === "current" ? data.index_era?.current || "当前" : model.aaEraLabel || "—"],
             ["LMArena Elo", isNum(model.elo) ? String(Math.round(model.elo)) : "—"],
             ["GPQA Diamond", fmtPct(model.gpqa)],
             ["SWE-bench", fmtPct(model.swe)],
@@ -985,6 +1004,8 @@
         if (retired) retired.checked = state.includeRetired;
         const dominated = $("#models-dominated");
         if (dominated) dominated.checked = state.showDominated;
+        const oldIndex = $("#models-old-index");
+        if (oldIndex) oldIndex.checked = state.showOldIndex;
         syncSeriesUI();
         updateSortButtons();
     }
@@ -1078,6 +1099,14 @@
         });
     }
 
+    const oldIndex = $("#models-old-index");
+    if (oldIndex) {
+        oldIndex.addEventListener("change", () => {
+            state.showOldIndex = oldIndex.checked;
+            renderAll();
+        });
+    }
+
     $$(".models-table [data-sort]").forEach((button) => {
         button.addEventListener("click", () => {
             const key = button.dataset.sort;
@@ -1139,6 +1168,7 @@
                 page: 1,
                 xMode: "cost",
                 showDominated: true,
+                showOldIndex: false,
                 selected: new Set(),
                 rankMetric: "aaIndex",
             });

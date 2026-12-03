@@ -25,7 +25,7 @@ hugo --cleanDestinationDir
 ## 口径
 
 - **默认人民币**：页面价格默认显示 ¥，可切到 $。模型记录同时保存 USD 与 CNY（`cny`）字段；中国厂商手工维护的官方人民币价优先，其余按数据日 `fx.usd_cny` 折算。
-- **AA 智能指数**：Artificial Analysis Intelligence Index，综合 agentic、coding、long-context、knowledge 等评测；同一基础型号取最高推理档位。
+- **AA 智能指数**：Artificial Analysis Intelligence Index，综合 agentic、coding、long-context、knowledge 等评测；同一基础型号取最高推理档位。AA 在 2026-10-24 左右从 v4.3 重组为 v5，旧分数与当前分数不可直接比较；`aaEra` 标记 `current` / `v4.3` / `pre-v4.3`，页面默认只画当前口径，旧口径灰点可开关显示。
 - **单任务成本**：AA 评测套件完成一个任务的平均账单成本（含 reasoning token），不是聊天场景的固定单价；人民币值为美元值 × 数据日汇率。
 - **混合价格**：输入:输出 = 3:1 的每百万 token 加权价，即 `(3×输入 + 输出) ÷ 4`；缓存和 batch 另计。页面横轴为对数刻度（等距 = 倍数关系）。
 - **Arena Elo**：LMArena 匿名 A/B 人类投票的 Bradley–Terry/Elo 分数，偏好 ≠ 正确率。

@@ -363,12 +363,25 @@ async function loadFrontier() {
     const name = displayName(m[0], lab);
     if (!name) continue;
     const caps = m[8] || [];
+    const history = Array.isArray(m[7]) ? m[7] : [];
+    const lastObserved = history.length ? history[history.length - 1][0] : null;
+    const era =
+      !lastObserved
+        ? "unknown"
+        : lastObserved >= "2026-10-24"
+          ? "current"
+          : lastObserved >= "2026-09-05"
+            ? "v4.3"
+            : "pre-v4.3";
     const rec = {
       name,
       lab,
       release: parseDate(m[2]),
       aaIndex: num(m[3]),
       costPerTask: num(m[4]),
+      aaEra: era,
+      aaEraLabel: era === "current" ? "当前 v5" : era === "v4.3" ? "旧口径 v4.3" : era === "pre-v4.3" ? "旧口径 pre-v4.3" : null,
+      lastObserved,
       open: Boolean(m[5]),
       retired: Boolean(m[6]),
       effort: /\([^)]*(?:max|high|xhigh|medium|low|reasoning|effort)[^)]*\)/i.exec(m[0])?.[0]?.replace(/[()]/g, "") || null,
@@ -413,6 +426,8 @@ async function loadApiIndex() {
       speed: num(text(cells[10])),
       release: parseDate(text(cells[11])),
       releasePrecision: /^\d{4}-\d{2}$/.test(text(cells[11])) ? "month" : "day",
+      aaEra: num(text(cells[6])) != null ? "current" : null,
+      aaEraLabel: num(text(cells[6])) != null ? "当前 v5" : null,
       source: "AI API Index",
     });
   }
@@ -681,6 +696,12 @@ async function main() {
     generated_at: new Date().toISOString(),
     display_currency: "CNY",
     fx,
+    index_era: {
+      current: "v5.0.2",
+      boundary: "2026-10-24",
+      previous: "v4.3",
+      note: "Artificial Analysis 在 2026-10-24 左右把 Intelligence Index 从 v4.3 换成 v5，评测组成和权重变了，旧分数与当前分数不可直接比较。页面默认只画当前口径，旧口径模型可在图例开关中查看。",
+    },
     sources: [
       { name: "Artificial Analysis", url: "https://artificialanalysis.ai/", via: "llm-frontier", note: "智能指数、单任务成本、能力分" },
       { name: "AI API Index", url: "https://aiapiindex.com/", note: "官方价格、上下文、Arena Elo、GPQA、SWE-bench、速度" },
