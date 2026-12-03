@@ -45,6 +45,8 @@
         includeRetired: false,
         seriesMode: "all",
         seriesSel: new Set(),
+        dateFrom: "",
+        dateTo: "",
         sort: { key: "aaIndex", dir: "desc" },
         page: 1,
         pageSize: 25,
@@ -139,6 +141,11 @@
             if (state.seriesMode === "include" && !inSet) return false;
             if (state.seriesMode === "exclude" && inSet) return false;
         }
+        if (state.dateFrom || state.dateTo) {
+            if (!model.release) return false;
+            if (state.dateFrom && model.release < state.dateFrom) return false;
+            if (state.dateTo && model.release > state.dateTo) return false;
+        }
         if (state.q && !model._search.includes(state.q)) return false;
         return true;
     }
@@ -174,6 +181,9 @@
             }
             if (state.country !== "all") parts.push(state.country === "cn" ? "国内" : "海外");
             if (state.open !== "all") parts.push(state.open === "open" ? "开源" : "闭源");
+            if (state.dateFrom || state.dateTo) {
+                parts.push(`${state.dateFrom || "最早"} 至 ${state.dateTo || "最新"}`);
+            }
             el.textContent = parts.join(" · ");
         }
     }
@@ -732,6 +742,9 @@
     /* ---------------- 对比 ---------------- */
     const COMPARE_METRICS = [
         { key: "aaIndex", label: "AA 智能指数", higher: true, format: (v) => fmtNumber(v, 1) },
+        { key: "input", label: "输入价 /1M", higher: false, price: true, format: (v) => fmtMoney(v) },
+        { key: "output", label: "输出价 /1M", higher: false, price: true, format: (v) => fmtMoney(v) },
+        { key: "cached", label: "缓存输入 /1M", higher: false, price: true, format: (v) => fmtMoney(v) },
         { key: "costPerTask", label: "单任务成本", higher: false, price: true, format: (v) => fmtMoney(v) },
         { key: "blended", label: "混合价 /1M", higher: false, price: true, format: (v) => fmtMoney(v) },
         { key: "context", label: "上下文", higher: true, format: (v) => fmtContext(v) },
@@ -818,6 +831,9 @@
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
           <td>${esc(fmtContext(model.context))}</td>
+          <td>${esc(fmtMoney(modelPrice(model, "input")))}</td>
+          <td>${esc(fmtMoney(modelPrice(model, "output")))}</td>
+          <td>${esc(fmtMoney(modelPrice(model, "cached")))}</td>
           <td class="models-price">${esc(fmtMoney(modelPrice(model, "blended")))}</td>
           <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}${era}</td>
           <td>${esc(fmtMoney(modelPrice(model, "costPerTask")))}</td>
@@ -953,15 +969,15 @@
 
     /* ---------------- 系列筛选 ---------------- */
     function syncSeriesUI() {
-        const stateEl = $("#models-series-state");
-        if (stateEl) {
-            stateEl.textContent =
-                state.seriesMode === "all"
-                    ? "全部系列"
-                    : state.seriesMode === "include"
-                      ? `只看 ${state.seriesSel.size} 个系列`
-                      : `排除 ${state.seriesSel.size} 个系列`;
-        }
+        const stateText =
+            state.seriesMode === "all"
+                ? "全部系列"
+                : state.seriesMode === "include"
+                  ? `只看 ${state.seriesSel.size} 个系列`
+                  : `排除 ${state.seriesSel.size} 个系列`;
+        $$(".models-series-state").forEach((el) => {
+            el.textContent = stateText;
+        });
         const countEl = $("#models-series-count");
         if (countEl) {
             countEl.textContent =
@@ -969,7 +985,7 @@
                     ? `${series.length} 个系列`
                     : `已选 ${state.seriesSel.size} / ${series.length}`;
         }
-        $$("#models-series-list input").forEach((input) => {
+        $$(".models-series-list input").forEach((input) => {
             input.checked = state.seriesSel.has(input.value);
         });
         $$(".models-series-actions button[data-series-mode]").forEach((button) => {
@@ -1007,6 +1023,10 @@
         if (dominated) dominated.checked = state.showDominated;
         const oldIndex = $("#models-old-index");
         if (oldIndex) oldIndex.checked = state.showOldIndex;
+        const dateFrom = $("#models-date-from");
+        if (dateFrom) dateFrom.value = state.dateFrom;
+        const dateTo = $("#models-date-to");
+        if (dateTo) dateTo.value = state.dateTo;
         syncSeriesUI();
         updateSortButtons();
     }
@@ -1131,19 +1151,24 @@
     }
 
     const seriesPanel = $("#models-series-list");
-    if (seriesPanel) {
-        seriesPanel.addEventListener("change", (event) => {
-            const input = event.target.closest('input[type="checkbox"]');
-            if (!input) return;
-            if (input.checked) state.seriesSel.add(input.value);
-            else state.seriesSel.delete(input.value);
-            syncSeriesUI();
-            if (state.seriesMode !== "all") {
-                state.page = 1;
-                renderAll();
-            }
-        });
+    const tableSeriesList = $("#models-table-series-list");
+    if (seriesPanel && tableSeriesList) tableSeriesList.innerHTML = seriesPanel.innerHTML;
+
+    function onSeriesChange(event) {
+        const input = event.target.closest('input[type="checkbox"]');
+        if (!input) return;
+        if (input.checked) state.seriesSel.add(input.value);
+        else state.seriesSel.delete(input.value);
+        syncSeriesUI();
+        if (state.seriesMode !== "all") {
+            state.page = 1;
+            renderAll();
+        }
     }
+
+    [seriesPanel, tableSeriesList].forEach((panel) => {
+        if (panel) panel.addEventListener("change", onSeriesChange);
+    });
 
     $$(".models-series-actions button[data-series-mode]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -1155,6 +1180,28 @@
         });
     });
 
+    const dateFrom = $("#models-date-from");
+    const dateTo = $("#models-date-to");
+    const dateClear = $("#models-date-clear");
+    function onDateChange() {
+        state.dateFrom = dateFrom?.value || "";
+        state.dateTo = dateTo?.value || "";
+        state.page = 1;
+        renderAll();
+    }
+    if (dateFrom) dateFrom.addEventListener("change", onDateChange);
+    if (dateTo) dateTo.addEventListener("change", onDateChange);
+    if (dateClear) {
+        dateClear.addEventListener("click", () => {
+            state.dateFrom = "";
+            state.dateTo = "";
+            if (dateFrom) dateFrom.value = "";
+            if (dateTo) dateTo.value = "";
+            state.page = 1;
+            renderAll();
+        });
+    }
+
     const reset = $("#models-reset");
     if (reset) {
         reset.addEventListener("click", () => {
@@ -1165,6 +1212,8 @@
                 lab: "all",
                 includeRetired: false,
                 seriesMode: "all",
+                dateFrom: "",
+                dateTo: "",
                 sort: { key: "aaIndex", dir: "desc" },
                 page: 1,
                 xMode: "cost",
@@ -1175,6 +1224,8 @@
             });
             state.seriesSel.clear();
             if (query) query.value = "";
+            if (dateFrom) dateFrom.value = "";
+            if (dateTo) dateTo.value = "";
             syncControls();
             closeDrawer();
             renderAll();

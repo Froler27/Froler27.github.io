@@ -28,6 +28,8 @@ hugo --cleanDestinationDir
 - **AA 智能指数**：Artificial Analysis Intelligence Index，综合 agentic、coding、long-context、knowledge 等评测；同一基础型号取最高推理档位。AA 在 2026-10-24 左右从 v4.3 重组为 v5，旧分数与当前分数不可直接比较；`aaEra` 标记 `current` / `v4.3` / `pre-v4.3`，页面默认只画当前口径，旧口径灰点可开关显示。
 - **单任务成本**：AA 评测套件完成一个任务的平均账单成本（含 reasoning token），不是聊天场景的固定单价；人民币值为美元值 × 数据日汇率。
 - **混合价格**：输入:输出 = 3:1 的每百万 token 加权价，即 `(3×输入 + 输出) ÷ 4`；缓存和 batch 另计。页面横轴为对数刻度（等距 = 倍数关系）。
+- **表格价格列**：输入价、输出价、缓存输入价、混合价全部展示；默认人民币，可切美元。
+- **筛选**：全部模型表内可按系列「只看选中 / 排除选中」，也可用发布日期起止筛选；系列/日期筛选会同步到图表、榜单和时间线。
 - **Arena Elo**：LMArena 匿名 A/B 人类投票的 Bradley–Terry/Elo 分数，偏好 ≠ 正确率。
 - **GPQA / SWE-bench / HLE / LiveCodeBench / AIME**：各自榜单的原始分数，缺失显示 —；Agent 类分数受 scaffold 影响。
 - 发布时间优先保留具体到日的来源（OpenRouter / AA）；只有月份数据的型号会显示「（月）」，不会伪造具体日期。

@@ -758,6 +758,86 @@
 }
 
 /* ---------- 表格 ---------- */
+.models-table-tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.models-series-inline {
+    position: relative;
+    margin: 0;
+    padding: 0;
+    border-top: 0;
+}
+
+.models-series-inline .models-series-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    width: min(680px, 86vw);
+    max-height: min(430px, 72vh);
+    overflow: auto;
+    background: color-mix(in srgb, var(--theme) 97%, transparent);
+    box-shadow: var(--shadow-lift);
+    backdrop-filter: blur(18px);
+}
+
+.models-series-inline summary {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--glass);
+    font-size: 10px;
+    color: var(--secondary);
+}
+
+.models-series-inline .models-series-panel {
+    min-width: min(620px, 80vw);
+}
+
+.models-date {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--secondary);
+}
+
+.models-date input {
+    height: 32px;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--glass);
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color-scheme: light dark;
+}
+
+.models-date-clear {
+    height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.models-date-clear:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
 .models-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
@@ -766,7 +846,7 @@
 
 .models-table {
     width: 100%;
-    min-width: 940px;
+    min-width: 1280px;
     border-collapse: collapse;
     font-size: 11.5px;
 }
@@ -1176,7 +1256,7 @@ html:not(.models-ready) .models-controls {
     }
 
     .models-table {
-        min-width: 860px;
+        min-width: 1180px;
     }
 
     .models-table th,
