@@ -78,5 +78,29 @@
     "output": 8,
     "cached": 0.04,
     "source": "DeepSeek / 阿里云百炼"
+  },
+  {
+    "lab": "xiaomi",
+    "name": "MiMo-V2.6-Pro",
+    "input": 3,
+    "output": 6,
+    "cached": 0.025,
+    "source": "小米 MiMo 开放平台"
+  },
+  {
+    "lab": "xiaomi",
+    "name": "MiMo-V2.6-Flash",
+    "input": 1,
+    "output": 2,
+    "cached": 0.02,
+    "source": "小米 MiMo 开放平台"
+  },
+  {
+    "lab": "xiaomi",
+    "name": "MiMo-V2.6-Pro-UltraSpeed",
+    "input": 30,
+    "output": 60,
+    "cached": 0.25,
+    "source": "小米 MiMo 开放平台"
   }
 ]
