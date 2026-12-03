@@ -16,6 +16,20 @@
       <description>移动、旋转并堆叠落下的方块。连续消行可获得连击加分。</description>
     </item>
     <item>
+      <title>棱镜回廊</title>
+      <link>https://quanpu.wang/games/prism/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/games/prism/</guid>
+      <description>在第一人称迷宫中找到并命中 7 个发光靶球，挑战通关时间。</description>
+    </item>
+    <item>
+      <title>潮汐岛</title>
+      <link>https://quanpu.wang/games/island/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/games/island/</guid>
+      <description>自由探索一座无缝岛屿，寻找三座灯塔，把航路重新连起来。</description>
+    </item>
+    <item>
       <title>透明的顺序问题：OIT 三代方案与各自的代价</title>
       <link>https://quanpu.wang/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/</link>
       <pubDate>Tue, 20 Oct 2026 00:00:00 +0800</pubDate>
@@ -71,25 +85,18 @@
       <description>从 n·t = 0 这个约束出发推导法线变换矩阵，说清它唯一到什么程度、什么时候可以省掉、以及矩阵奇异时该怎么办。</description>
     </item>
     <item>
+      <title>模型雷达</title>
+      <link>https://quanpu.wang/models/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/models/</guid>
+      <description>主流厂商与国内模型的成本、智能指数、榜单排名和发布时间对比：可切换单任务成本 / 混合价格，支持国内海外、开源闭源、厂商与系列筛选。</description>
+    </item>
+    <item>
       <title>知识图谱</title>
       <link>https://quanpu.wang/knowledge/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://quanpu.wang/knowledge/</guid>
       <description>把已发布的笔记连成一张可点击的知识地图：每个名词背后都是一篇文章。</description>
     </item>
-  <item>
-      <title>棱镜回廊</title>
-      <link>https://quanpu.wang/games/prism/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://quanpu.wang/games/prism/</guid>
-      <description>在第一人称迷宫中找到并命中 7 个发光靶球，挑战通关时间。</description>
-    </item>
-<item>
-      <title>潮汐岛</title>
-      <link>https://quanpu.wang/games/island/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://quanpu.wang/games/island/</guid>
-      <description>自由探索一座无缝岛屿，寻找三座灯塔，把航路重新连起来。</description>
-    </item>
-</channel>
+  </channel>
 </rss>

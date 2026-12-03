@@ -1,0 +1,655 @@
+#!/usr/bin/env node
+/* 生成 data/models.json
+   数据来源：
+   - llm-frontier（Artificial Analysis 智能指数 / 单任务成本 / 能力分）
+   - aiapiindex（官方价格、上下文、Arena Elo、GPQA、SWE-bench、速度）
+   - OpenRouter（在售型号、上下文、modalities、价格）
+   - 手工补充：字节豆包、讯飞星火、阶跃 Step 等不在上述目录中的型号
+   用法：node scripts/models/build-models.mjs
+*/
+
+import fs from "node:fs/promises";
+import path from "node:path";
+
+const ROOT = path.resolve(import.meta.dirname, "..", "..");
+const CACHE = path.join(ROOT, ".preview", "model-data");
+const OUT = path.join(ROOT, "data", "models.json");
+const EXTRA = path.join(ROOT, "data", "models-extra.json");
+const UA = "Mozilla/5.0 (compatible; quanpu-models/1.0)";
+
+const LABS = {
+  openai: { label: "OpenAI", product: "ChatGPT", country: "US", featured: true },
+  anthropic: { label: "Anthropic", product: "Claude", country: "US", featured: true },
+  google: { label: "Google", product: "Gemini", country: "US", featured: true },
+  meta: { label: "Meta", product: "Llama", country: "US", featured: false },
+  xai: { label: "xAI", product: "Grok", country: "US", featured: false },
+  mistral: { label: "Mistral", product: "Mistral", country: "FR", featured: false },
+  deepseek: { label: "DeepSeek", product: "DeepSeek", country: "CN", featured: true },
+  qwen: { label: "阿里云", product: "Qwen", country: "CN", featured: true },
+  moonshot: { label: "月之暗面", product: "Kimi", country: "CN", featured: true },
+  zhipu: { label: "智谱", product: "GLM", country: "CN", featured: true },
+  minimax: { label: "MiniMax", product: "MiniMax", country: "CN", featured: true },
+  bytedance: { label: "字节跳动", product: "豆包 / Seed", country: "CN", featured: true },
+  tencent: { label: "腾讯", product: "混元", country: "CN", featured: false },
+  baidu: { label: "百度", product: "文心", country: "CN", featured: false },
+  iflytek: { label: "科大讯飞", product: "星火", country: "CN", featured: false },
+  stepfun: { label: "阶跃星辰", product: "Step", country: "CN", featured: false },
+  xiaomi: { label: "小米", product: "MiMo", country: "CN", featured: false },
+};
+
+const OR_PREFIX = {
+  openai: "openai",
+  anthropic: "anthropic",
+  google: "google",
+  meta: "meta-llama",
+  xai: "x-ai",
+  mistral: "mistralai",
+  deepseek: "deepseek",
+  qwen: "qwen",
+  moonshot: "moonshotai",
+  zhipu: "z-ai",
+  minimax: "minimax",
+  bytedance: "bytedance-seed",
+  tencent: "tencent",
+  baidu: "baidu",
+  iflytek: "iflytek",
+  stepfun: "stepfun",
+  xiaomi: "xiaomi",
+};
+const PREFIX_LAB = Object.fromEntries(Object.entries(OR_PREFIX).map(([lab, prefix]) => [prefix, lab]));
+PREFIX_LAB["meta-llama"] = "meta";
+PREFIX_LAB["bytedance"] = "bytedance";
+
+const API_LAB = {
+  OpenAI: "openai",
+  Anthropic: "anthropic",
+  Google: "google",
+  Meta: "meta",
+  xAI: "xai",
+  "Mistral AI": "mistral",
+  DeepSeek: "deepseek",
+  "Alibaba Qwen": "qwen",
+  "Moonshot AI": "moonshot",
+  "Zhipu AI (Z.ai)": "zhipu",
+  MiniMax: "minimax",
+  Baidu: "baidu",
+  Upstage: null,
+  Cohere: null,
+  Amazon: null,
+  Naver: null,
+};
+
+const FRONTIER_LAB = {
+  OpenAI: "openai",
+  Anthropic: "anthropic",
+  Google: "google",
+  Meta: "meta",
+  SpaceXAI: "xai",
+  Mistral: "mistral",
+  DeepSeek: "deepseek",
+  Alibaba: "qwen",
+  Kimi: "moonshot",
+  "Z AI": "zhipu",
+  MiniMax: "minimax",
+  StepFun: "stepfun",
+  Tencent: "tencent",
+  Baidu: "baidu",
+  Xiaomi: "xiaomi",
+  LongCat: null,
+  NVIDIA: null,
+  Inception: null,
+  "Arcee AI": null,
+  Upstage: null,
+  InclusionAI: null,
+  "Multiverse Computing": null,
+  "Thinking Machines": null,
+  Celeris: null,
+  IBM: null,
+  "Sapiens AI": null,
+  Apodex: null,
+  Reflection: null,
+  "Liquid AI": null,
+  Amazon: null,
+};
+
+const CAP_KEYS = [
+  "terminalBench",
+  "agenticIndex",
+  "aaLcr",
+  "ifbench",
+  "omniscience",
+  "gpqa",
+  "gdpval",
+  "mmmuPro",
+];
+
+function log(...args) {
+  console.log(...args);
+}
+
+function num(value) {
+  if (value === null || value === undefined || value === "" || value === "—" || value === "-") return null;
+  const n = Number(String(value).replace(/[%,$]/g, "").replace(/[^\d.-]/g, ""));
+  return Number.isFinite(n) ? n : null;
+}
+
+function parseMoney(value) {
+  const n = num(value);
+  return n;
+}
+
+function parseContext(value) {
+  if (value === null || value === undefined) return null;
+  if (typeof value === "number") return value;
+  const s = String(value).trim().toUpperCase().replace(/,/g, "");
+  const m = s.match(/([\d.]+)\s*([KM])?/);
+  if (!m) return null;
+  let n = Number(m[1]);
+  if (!Number.isFinite(n)) return null;
+  if (m[2] === "M") n *= 1e6;
+  if (m[2] === "K") n *= 1e3;
+  return Math.round(n);
+}
+
+function parseDate(value) {
+  if (!value) return null;
+  const s = String(value).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{4}-\d{2}$/.test(s)) return `${s}-01`;
+  if (/^\d{4}$/.test(s)) return `${s}-01-01`;
+  const d = new Date(s);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString().slice(0, 10);
+}
+
+function displayName(raw, lab) {
+  let s = String(raw || "").trim();
+  s = s.replace(
+    /^(OpenAI|Anthropic|Google|Meta|Meta Llama|Meta-LLaMA|xAI|SpaceXAI|SpaceXSI|SpaceX|Mistral|MistralAI|DeepSeek|Alibaba|Alibaba Cloud|Qwen|Moonshot AI|MoonshotAI|Kimi|Zhipu AI|Z\.ai|Z AI|MiniMax|ByteDance|ByteDance Seed|Bytedance|Doubao|Tencent|Baidu|iFlytek|StepFun|Xiaomi)\s*[:：]\s*/i,
+    ""
+  );
+  s = s.replace(/\s*\((?:[^()]*?(?:max|high|xhigh|medium|low|reasoning|non-reasoning|default fallback|adaptive|effort)[^()]*?)\)\s*$/gi, "");
+  s = s.replace(/\s*\((?:Dec|Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov) '\d{2}\)\s*$/gi, "");
+  s = s.replace(/\s+/g, " ").trim();
+  return s || String(raw || "").trim();
+}
+
+function cleanKey(raw) {
+  return String(raw || "")
+    .toLowerCase()
+    .replace(/[’']/g, "")
+    .replace(/[^a-z0-9.]+/g, " ")
+    .split(/\s+/)
+    .filter(Boolean)
+    .filter((t) => !/^(max|high|xhigh|medium|low|reasoning|non|default|fallback|adaptive|effort|preview|exp|experimental|latest|batch|free|thinking|instruct|chat)$/.test(t))
+    .sort()
+    .join("");
+}
+
+function key(lab, name) {
+  return `${lab}|${cleanKey(name)}`;
+}
+
+function slugify(lab, name) {
+  const base = String(name || "")
+    .toLowerCase()
+    .replace(/[^a-z0-9.]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 70);
+  return `${lab}-${base}`;
+}
+
+function seriesOf(lab, name) {
+  const n = String(name || "").toLowerCase();
+  const rules = {
+    openai: [
+      [/gpt-6/, "GPT-6"],
+      [/gpt-5/, "GPT-5"],
+      [/gpt-4/, "GPT-4"],
+      [/gpt-3/, "GPT-3"],
+      [/gpt-oss/, "GPT-OSS"],
+      [/codex/, "Codex"],
+      [/^o[134]/, "o 系列"],
+    ],
+    anthropic: [
+      [/fable/, "Claude Fable"],
+      [/opus/, "Claude Opus"],
+      [/sonnet/, "Claude Sonnet"],
+      [/haiku/, "Claude Haiku"],
+      [/^claude/, "Claude 早期"],
+    ],
+    google: [
+      [/gemini.*4/, "Gemini 4"],
+      [/gemini.*3\.5/, "Gemini 3.5"],
+      [/gemini.*3\.1/, "Gemini 3.1"],
+      [/gemini.*3/, "Gemini 3"],
+      [/gemini.*2\.5/, "Gemini 2.5"],
+      [/gemma/, "Gemma"],
+      [/gemini/, "Gemini 早期"],
+    ],
+    deepseek: [
+      [/v4\.1/, "DeepSeek V4.1"],
+      [/v4/, "DeepSeek V4"],
+      [/v3\.2/, "DeepSeek V3.2"],
+      [/v3\.1/, "DeepSeek V3.1"],
+      [/r1/, "DeepSeek R1"],
+      [/v3/, "DeepSeek V3"],
+      [/v2/, "DeepSeek V2"],
+    ],
+    qwen: [
+      [/qwen\s*4|qwen4/, "Qwen 4"],
+      [/qwen\s*3\.8|qwen3\.8/, "Qwen 3.8"],
+      [/qwen\s*3\.7|qwen3\.7/, "Qwen 3.7"],
+      [/qwen\s*3\.6|qwen3\.6/, "Qwen 3.6"],
+      [/qwen\s*3\.5|qwen3\.5/, "Qwen 3.5"],
+      [/qwen\s*3|qwen3/, "Qwen 3"],
+      [/qwen\s*2\.5|qwen2\.5/, "Qwen 2.5"],
+      [/qwq/, "QwQ"],
+      [/qwen/, "Qwen 早期"],
+    ],
+    moonshot: [
+      [/kimi.*k3\.1|k3\.1/, "Kimi K3.1"],
+      [/kimi.*k3|k3/, "Kimi K3"],
+      [/k2\.7/, "Kimi K2.7"],
+      [/k2\.6/, "Kimi K2.6"],
+      [/k2\.5/, "Kimi K2.5"],
+      [/k2/, "Kimi K2"],
+      [/k1/, "Kimi K1"],
+    ],
+    zhipu: [
+      [/glm-5\.4/, "GLM-5.4"],
+      [/glm-5\.3/, "GLM-5.3"],
+      [/glm-5\.2/, "GLM-5.2"],
+      [/glm-5\.1/, "GLM-5.1"],
+      [/glm-5/, "GLM-5"],
+      [/glm-4/, "GLM-4"],
+      [/glm-v/, "GLM-V"],
+    ],
+    minimax: [
+      [/m3\.1/, "MiniMax M3.1"],
+      [/m3/, "MiniMax M3"],
+      [/m2\.7/, "MiniMax M2.7"],
+      [/m2\.5/, "MiniMax M2.5"],
+      [/m2/, "MiniMax M2"],
+      [/m1/, "MiniMax M1"],
+    ],
+    bytedance: [
+      [/seed-?2\.1|2\.1/, "Seed 2.1"],
+      [/seed-?2\.0|2\.0/, "Seed 2.0"],
+      [/seed-?1\.6/, "Seed 1.6"],
+      [/doubao/, "豆包"],
+    ],
+    tencent: [
+      [/hy4/, "混元 4"],
+      [/hy3/, "混元 3"],
+      [/hunyuan/, "混元"],
+    ],
+    meta: [
+      [/llama-?4|llama 4/, "Llama 4"],
+      [/llama-?3\.3|llama 3\.3/, "Llama 3.3"],
+      [/llama-?3\.2/, "Llama 3.2"],
+      [/llama-?3\.1/, "Llama 3.1"],
+      [/llama/, "Llama 3"],
+    ],
+    xai: [
+      [/grok-?4\.7/, "Grok 4.7"],
+      [/grok-?4\.6/, "Grok 4.6"],
+      [/grok-?4\.5/, "Grok 4.5"],
+      [/grok-?4\.3/, "Grok 4.3"],
+      [/grok-?4\.2/, "Grok 4.2"],
+      [/grok-?4/, "Grok 4"],
+      [/grok-?3/, "Grok 3"],
+    ],
+    mistral: [
+      [/large/, "Mistral Large"],
+      [/medium/, "Mistral Medium"],
+      [/small/, "Mistral Small"],
+      [/devstral/, "Devstral"],
+      [/magistral/, "Magistral"],
+      [/codestral/, "Codestral"],
+      [/ministral/, "Ministral"],
+    ],
+    baidu: [
+      [/5\.5/, "ERNIE 5.5"],
+      [/5\.1/, "ERNIE 5.1"],
+      [/5/, "ERNIE 5"],
+      [/4/, "ERNIE 4"],
+    ],
+    iflytek: [
+      [/x2\.6/, "Spark X2.6"],
+      [/x2/, "Spark X2"],
+      [/x1/, "Spark X1"],
+      [/spark/, "Spark"],
+    ],
+    stepfun: [
+      [/step[\s-]?5/, "Step 5"],
+      [/step[\s-]?3/, "Step 3"],
+      [/step/, "Step"],
+    ],
+    xiaomi: [
+      [/mimo-?v2\.6/, "MiMo V2.6"],
+      [/mimo-?v2/, "MiMo V2"],
+      [/mimo/, "MiMo"],
+    ],
+  };
+  const list = rules[lab] || [];
+  for (const [re, label] of list) if (re.test(n)) return label;
+  return displayName(name, lab).split(/[\s(]/)[0] || "其他";
+}
+
+function normalizeRecord(rec) {
+  const blended = rec.blended ?? (rec.input != null && rec.output != null ? (3 * rec.input + rec.output) / 4 : null);
+  return {
+    ...rec,
+    blended: blended == null ? null : Math.round(blended * 1000) / 1000,
+    country: rec.country || (rec.lab && LABS[rec.lab] ? LABS[rec.lab].country : null),
+  };
+}
+
+async function fetchText(url) {
+  const res = await fetch(url, { headers: { "user-agent": UA }, signal: AbortSignal.timeout(90000) });
+  if (!res.ok) throw new Error(`${res.status} ${url}`);
+  return await res.text();
+}
+
+async function loadFrontier() {
+  const text = await fetchText("https://cdn.jsdelivr.net/gh/catalystneuro/llm-frontier@main/build/llm-frontier.json");
+  const data = JSON.parse(text);
+  const rows = [];
+  for (const m of data.models || []) {
+    const lab = FRONTIER_LAB[m[1]];
+    if (!lab) continue;
+    const name = displayName(m[0], lab);
+    if (!name) continue;
+    const caps = m[8] || [];
+    const rec = {
+      name,
+      lab,
+      release: parseDate(m[2]),
+      aaIndex: num(m[3]),
+      costPerTask: num(m[4]),
+      open: Boolean(m[5]),
+      retired: Boolean(m[6]),
+      effort: /\([^)]*(?:max|high|xhigh|medium|low|reasoning|effort)[^)]*\)/i.exec(m[0])?.[0]?.replace(/[()]/g, "") || null,
+      source: "llm-frontier",
+    };
+    CAP_KEYS.forEach((k, i) => {
+      if (caps[i] != null) rec[k] = num(caps[i]);
+    });
+    rows.push(rec);
+  }
+  return { rows, updated: data.updated || data.updated_at || null };
+}
+
+async function loadApiIndex() {
+  const html = await fetchText("https://aiapiindex.com/");
+  const table = html.match(/<table[^>]*id="cmp-table"[\s\S]*?<\/table>/);
+  if (!table) throw new Error("aiapiindex table not found");
+  const rows = [...table[0].matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)].map((x) => x[1]).slice(1);
+  const out = [];
+  for (const row of rows) {
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((c) => c[1]);
+    if (cells.length < 11) continue;
+    const nameMatch = cells[0].match(/<a[^>]*>([\s\S]*?)<\/a>/);
+    const labMatch = cells[0].match(/<span[^>]*class="pv"[^>]*>([\s\S]*?)<\/span>/);
+    const text = (s) => String(s || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const lab = API_LAB[text(labMatch ? labMatch[1] : "")];
+    if (!lab) continue;
+    const name = text(nameMatch ? nameMatch[1] : "");
+    if (!name) continue;
+    out.push({
+      name,
+      lab,
+      input: parseMoney(text(cells[1])),
+      output: parseMoney(text(cells[2])),
+      blended: parseMoney(text(cells[3])),
+      cached: parseMoney(text(cells[4])),
+      context: parseContext(text(cells[5])),
+      aaIndex: num(text(cells[6])),
+      elo: num(text(cells[7])),
+      gpqa: num(text(cells[8])),
+      swe: num(text(cells[9])),
+      speed: num(text(cells[10])),
+      release: parseDate(text(cells[11])),
+      releasePrecision: /^\d{4}-\d{2}$/.test(text(cells[11])) ? "month" : "day",
+      source: "AI API Index",
+    });
+  }
+  return { rows: out, updated: null };
+}
+
+async function loadOpenRouter() {
+  const data = JSON.parse(await fetchText("https://openrouter.ai/api/v1/models"));
+  const rows = [];
+  for (const m of data.data || []) {
+    const prefix = String(m.id || "").split("/")[0];
+    const lab = PREFIX_LAB[prefix];
+    if (!lab) continue;
+    if (/:(free|batch|tee|extended|thinking)$/i.test(m.id)) continue;
+    if (/^~/.test(m.id)) continue;
+    const created = m.created ? new Date(m.created * 1000).toISOString().slice(0, 10) : null;
+    const outputModalities = m.architecture?.output_modalities || [];
+    // 只看纯文本输出的语言模型：图像 / 音乐 / 视频生成模型不进入对比页
+    if (outputModalities.length && outputModalities.some((mod) => mod !== "text")) continue;
+    if (/lyria|nano banana|imagen|veo|sora|seedance|dall-e|flux|stable diffusion/i.test(m.name || "")) continue;
+    const inputRaw = m.pricing?.prompt;
+    const outputRaw = m.pricing?.completion;
+    const input = inputRaw != null && Number(inputRaw) >= 0 ? Number(inputRaw) * 1e6 : null;
+    const output = outputRaw != null && Number(outputRaw) >= 0 ? Number(outputRaw) * 1e6 : null;
+    rows.push({
+      name: displayName(m.name, lab),
+      id: m.id,
+      lab,
+      release: created,
+      context: m.context_length || m.top_provider?.context_length || null,
+      input,
+      output,
+      cached: m.pricing?.input_cache_read != null && Number(m.pricing.input_cache_read) >= 0 ? Number(m.pricing.input_cache_read) * 1e6 : null,
+      modalities: m.architecture?.input_modalities || null,
+      open: Boolean(m.hugging_face_id),
+      source: "OpenRouter",
+    });
+  }
+  return { rows, updated: null };
+}
+
+async function loadBenchmarkTop() {
+  const files = ["gpqa", "hle", "livecodebench", "aime"];
+  const out = {};
+  for (const f of files) {
+    try {
+      const data = JSON.parse(await fetchText(`https://cdn.jsdelivr.net/gh/EvanZhouDev/ai-model-index@main/data/llm/${f}.json`));
+      for (const m of data.models || []) out[`${m.slug}|${cleanKey(m.name)}`] = { [f]: num(m.score) };
+    } catch (error) {
+      log(`  ! benchmark ${f}: ${error.message}`);
+    }
+  }
+  return out;
+}
+
+function mergeInto(map, rec) {
+  const k = key(rec.lab, rec.name);
+  const prev = map.get(k);
+  if (!prev) {
+    map.set(k, normalizeRecord(rec));
+    return;
+  }
+  const merged = { ...prev };
+  for (const [field, value] of Object.entries(rec)) {
+    if (value === null || value === undefined || value === "") continue;
+    if (field === "source") {
+      merged.source = prev.source === value ? value : `${prev.source} + ${value}`;
+      continue;
+    }
+    if (field === "release") {
+      const a = prev.release ? new Date(prev.release).getTime() : Infinity;
+      const b = new Date(value).getTime();
+      if (b < a) merged.release = value;
+      continue;
+    }
+    if (merged[field] === null || merged[field] === undefined) merged[field] = value;
+  }
+  if (prev.open || rec.open) merged.open = true;
+  if (prev.retired && rec.retired === false) merged.retired = false;
+  map.set(k, normalizeRecord(merged));
+}
+
+async function main() {
+  log("→ 拉取 llm-frontier …");
+  const frontier = await loadFrontier();
+  log(`  ${frontier.rows.length} 行`);
+  log("→ 拉取 AI API Index …");
+  const api = await loadApiIndex();
+  log(`  ${api.rows.length} 行`);
+  log("→ 拉取 OpenRouter …");
+  const or = await loadOpenRouter();
+  log(`  ${or.rows.length} 行`);
+  log("→ 拉取 AA 分项榜 …");
+  const bench = await loadBenchmarkTop();
+
+  const map = new Map();
+  // llm-frontier 同一基础型号会按推理档位出现多行：保留智能指数最高的那行，避免低档位覆盖高档位。
+  const frontierBest = new Map();
+  for (const row of frontier.rows) {
+    const k = key(row.lab, row.name);
+    const prev = frontierBest.get(k);
+    const rank = (x) => (x.retired ? -1000 : 0) + (x.aaIndex ?? -1) + (x.costPerTask != null ? 0.01 : 0);
+    if (!prev || rank(row) > rank(prev)) frontierBest.set(k, row);
+  }
+  frontierBest.forEach((row) => mergeInto(map, row));
+  api.rows.forEach((r) => mergeInto(map, r));
+
+  // OpenRouter：7 家指定厂商收录全部在售型号；其余厂商收入最新代表型号
+  const orByLab = new Map();
+  for (const r of or.rows) {
+    if (!r.release) continue;
+    orByLab.set(r.lab, [...(orByLab.get(r.lab) || []), r]);
+  }
+  for (const [lab, rows] of orByLab) {
+    const cfg = LABS[lab];
+    if (!cfg) continue;
+    const sorted = rows.slice().sort((a, b) => String(b.release).localeCompare(String(a.release)));
+    const keep = cfg.featured ? sorted : sorted.slice(0, 6);
+    keep.forEach((r) => mergeInto(map, r));
+  }
+
+  // 手工补充（字节豆包、讯飞等）
+  try {
+    const extra = JSON.parse(await fs.readFile(EXTRA, "utf8"));
+    for (const r of extra) {
+      if (!r.lab || !LABS[r.lab]) continue;
+      r.source = r.source || "手工整理";
+      mergeInto(map, r);
+    }
+  } catch (error) {
+    log(`  ! models-extra.json: ${error.message}`);
+  }
+
+  // AA 分项榜并入
+  for (const rec of map.values()) {
+    const candidates = Object.entries(bench).filter(([k]) => k.endsWith(`|${cleanKey(rec.name)}`));
+    for (const [, scores] of candidates) {
+      for (const [field, value] of Object.entries(scores)) {
+        if (rec[field] == null && value != null) rec[field] = value;
+      }
+    }
+  }
+
+  const models = [];
+  for (const rec of map.values()) {
+    if (!rec.lab || !LABS[rec.lab]) continue;
+    if (!rec.name) continue;
+    if (rec.release && rec.release < "2023-01-01") continue;
+    const series = seriesOf(rec.lab, rec.name);
+    const seriesId = `${rec.lab}-${cleanKey(series) || "other"}`;
+    const model = normalizeRecord({
+      ...rec,
+      id: slugify(rec.lab, rec.name),
+      series,
+      seriesId,
+      labLabel: LABS[rec.lab].label,
+      product: LABS[rec.lab].product,
+      country: LABS[rec.lab].country,
+      released: rec.release || null,
+      release: rec.release || null,
+    });
+    model.blended =
+      model.blended ??
+      (model.input != null && model.output != null ? Math.round(((3 * model.input + model.output) / 4) * 1000) / 1000 : null);
+    model.context = model.context || null;
+    models.push(model);
+  }
+
+  // 去重：同 lab + 同显示名，保留数据更完整的
+  const byId = new Map();
+  for (const m of models) {
+    const k = `${m.lab}|${cleanKey(m.name)}`;
+    const prev = byId.get(k);
+    if (!prev) {
+      byId.set(k, m);
+      continue;
+    }
+    const score = (x) => (x.aaIndex != null ? 4 : 0) + (x.costPerTask != null ? 2 : 0) + (x.input != null ? 1 : 0) + (x.elo != null ? 1 : 0);
+    byId.set(k, score(m) > score(prev) ? { ...prev, ...m, retired: prev.retired && m.retired } : { ...m, ...prev, retired: prev.retired && m.retired });
+  }
+  const finalModels = [...byId.values()].sort((a, b) => {
+    if (a.retired !== b.retired) return a.retired ? 1 : -1;
+    return String(b.release || "").localeCompare(String(a.release || ""));
+  });
+
+  const labs = Object.entries(LABS)
+    .map(([id, cfg]) => ({ id, ...cfg }))
+    .filter((lab) => finalModels.some((m) => m.lab === lab.id));
+  const seriesMap = new Map();
+  for (const m of finalModels) {
+    const id = m.seriesId;
+    if (!seriesMap.has(id)) seriesMap.set(id, { id, label: m.series, lab: m.lab, count: 0 });
+    seriesMap.get(id).count += 1;
+  }
+  const series = [...seriesMap.values()].sort((a, b) => a.label.localeCompare(b.label, "zh"));
+
+  const payload = {
+    as_of: new Date().toISOString().slice(0, 10),
+    generated_at: new Date().toISOString(),
+    sources: [
+      { name: "Artificial Analysis", url: "https://artificialanalysis.ai/", via: "llm-frontier", note: "智能指数、单任务成本、能力分" },
+      { name: "AI API Index", url: "https://aiapiindex.com/", note: "官方价格、上下文、Arena Elo、GPQA、SWE-bench、速度" },
+      { name: "OpenRouter", url: "https://openrouter.ai/models", note: "在售型号、上下文、模态、价格" },
+      { name: "LMArena", url: "https://lmarena.ai/", note: "Arena Elo 来源" },
+    ],
+    labs,
+    series,
+    benchmarks: [
+      { id: "aaIndex", label: "AA 智能指数", unit: "", higher: true, note: "Artificial Analysis Intelligence Index；综合 agentic、coding、long-context、knowledge 等评测" },
+      { id: "costPerTask", label: "单任务成本", unit: "USD/task", higher: false, note: "AA 评测套件里完成一个任务的平均账单成本，含 reasoning token" },
+      { id: "blended", label: "混合价格", unit: "USD/1M", higher: false, note: "输入:输出 = 3:1 的混合价；缓存、batch 另计" },
+      { id: "elo", label: "LMArena Elo", unit: "", higher: true, note: "匿名 A/B 人类投票，Bradley-Terry/Elo 拟合；偏好不等同正确率" },
+      { id: "gpqa", label: "GPQA Diamond", unit: "%", higher: true, note: "博士级理科选择题；接近饱和" },
+      { id: "swe", label: "SWE-bench", unit: "%", higher: true, note: "真实 GitHub issue 修复率；受 agent scaffold 影响" },
+      { id: "terminalBench", label: "Terminal-Bench", unit: "%", higher: true, note: "终端多步任务成功率；模型 + agent 框架" },
+      { id: "hle", label: "HLE", unit: "%", higher: true, note: "专家级闭卷题；困难且易受污染影响" },
+      { id: "livecodebench", label: "LiveCodeBench", unit: "%", higher: true, note: "持续更新的编程题，抗污染" },
+      { id: "aime", label: "AIME", unit: "%", higher: true, note: "竞赛数学；题量小，方差大" },
+      { id: "aaLcr", label: "AA-LCR", unit: "", higher: true, note: "长上下文推理" },
+      { id: "agenticIndex", label: "Agentic Index", unit: "", higher: true, note: "工具调用与多步任务" },
+      { id: "context", label: "上下文", unit: "tokens", higher: true, note: "API 最大上下文窗口" },
+      { id: "speed", label: "输出速度", unit: "tok/s", higher: true, note: "观测到的生成速度，随负载波动" },
+    ],
+    models: finalModels,
+  };
+
+  await fs.mkdir(path.dirname(OUT), { recursive: true });
+  await fs.writeFile(OUT, JSON.stringify(payload));
+  log(`\n✓ 写入 ${OUT}`);
+  log(`  ${finalModels.length} 个模型 / ${labs.length} 家厂商 / ${series.length} 个系列`);
+  const withAA = finalModels.filter((m) => m.aaIndex != null && m.costPerTask != null).length;
+  log(`  有 AA 智能指数 + 单任务成本：${withAA}`);
+  const byLab = {};
+  finalModels.forEach((m) => (byLab[m.lab] = (byLab[m.lab] || 0) + 1));
+  log(`  各厂数量：${JSON.stringify(byLab)}`);
+  log(`  文件大小：${(JSON.stringify(payload).length / 1024).toFixed(0)} KB`);
+}
+
+main().catch((error) => {
+  console.error("BUILD FAILED:", error);
+  process.exit(1);
+});

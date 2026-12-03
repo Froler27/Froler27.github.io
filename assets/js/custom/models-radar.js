@@ -1,0 +1,1155 @@
+/* 模型雷达：斩杀线、榜单、发布时间线、对比表
+   纯 Canvas / DOM，无外部依赖。数据来自 data/models.json（由 build-models.mjs 生成）。 */
+(() => {
+    const dataEl = document.getElementById("models-data");
+    if (!dataEl) return;
+    let data;
+    try {
+        data = JSON.parse(dataEl.textContent);
+    } catch (error) {
+        return;
+    }
+    const models = (data.models || []).map((model) => ({
+        ...model,
+        seriesId: model.seriesId || `${model.lab}-other`,
+        _search: `${model.name} ${model.labLabel || ""} ${model.product || ""} ${model.series || ""} ${model.country === "CN" ? "国内" : "海外"}`.toLowerCase(),
+    }));
+    if (!models.length) return;
+    const byId = new Map(models.map((model) => [model.id, model]));
+    const labs = data.labs || [];
+    const labById = new Map(labs.map((lab) => [lab.id, lab]));
+    const series = data.series || [];
+    const benchmarks = (data.benchmarks || []).filter((bench) => bench.id !== "blended" || true);
+
+    const PALETTE = [
+        "#38bdf8", "#a78bfa", "#34d399", "#fbbf24", "#f472b6", "#60a5fa",
+        "#fb923c", "#2dd4bf", "#c084fc", "#fb7185", "#a3e635", "#22d3ee",
+        "#94a3b8", "#e879f9", "#facc15", "#4ade80", "#f59e0b",
+    ];
+    const labColor = new Map(labs.map((lab, index) => [lab.id, PALETTE[index % PALETTE.length]]));
+
+    const root = document.documentElement;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const state = {
+        q: "",
+        country: "all",
+        open: "all",
+        lab: "all",
+        includeRetired: false,
+        seriesMode: "all",
+        seriesSel: new Set(),
+        sort: { key: "aaIndex", dir: "desc" },
+        page: 1,
+        pageSize: 25,
+        xMode: "cost",
+        showDominated: true,
+        selected: new Set(),
+        rankMetric: "aaIndex",
+        hoverChart: null,
+        hoverTimeline: null,
+        detailId: null,
+    };
+
+    const $ = (selector) => document.querySelector(selector);
+    const $$ = (selector) => [...document.querySelectorAll(selector)];
+    const esc = (value) =>
+        String(value == null ? "" : value).replace(/[&<>"']/g, (ch) => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+        }[ch]));
+
+    function cssVar(name, fallback) {
+        const value = getComputedStyle(root).getPropertyValue(name).trim();
+        return value || fallback;
+    }
+    function isDark() {
+        const attr = root.dataset.theme;
+        if (attr === "dark") return true;
+        if (attr === "light") return false;
+        return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    }
+
+    function fmtNumber(value, digits = 1) {
+        if (value == null || !Number.isFinite(Number(value))) return "—";
+        return Number(value).toFixed(digits).replace(/\.0$/, "");
+    }
+    function fmtPrice(value) {
+        if (value == null || !Number.isFinite(Number(value))) return "—";
+        const n = Number(value);
+        if (n === 0) return "$0";
+        if (n < 0.01) return `$${n.toFixed(3)}`;
+        if (n < 1) return `$${n.toFixed(2)}`;
+        return `$${n.toFixed(1)}`;
+    }
+    function fmtContext(value) {
+        if (!value) return "—";
+        const n = Number(value);
+        if (n >= 1e6) return `${(n / 1e6).toFixed(n % 1e6 ? 1 : 0)}M`;
+        if (n >= 1e3) return `${Math.round(n / 1e3)}K`;
+        return String(n);
+    }
+    function fmtPct(value) {
+        if (value == null || !Number.isFinite(Number(value))) return "—";
+        return `${Number(value).toFixed(1)}%`;
+    }
+    function fmtDate(value, precision) {
+        if (!value) return "—";
+        return precision === "month" ? String(value).slice(0, 7) : String(value);
+    }
+    function isNum(value) {
+        return value != null && Number.isFinite(Number(value));
+    }
+    function lowerBetter(metric) {
+        return ["costPerTask", "blended"].includes(metric);
+    }
+    function metricLabel(metric) {
+        return (benchmarks.find((b) => b.id === metric) || {}).label || metric;
+    }
+    function metricUnit(metric) {
+        return (benchmarks.find((b) => b.id === metric) || {}).unit || "";
+    }
+
+    /* ---------------- 筛选 ---------------- */
+    function matches(model) {
+        if (model.retired && !state.includeRetired) return false;
+        if (state.country === "cn" && model.country !== "CN") return false;
+        if (state.country === "overseas" && model.country === "CN") return false;
+        if (state.open === "open" && !model.open) return false;
+        if (state.open === "closed" && model.open) return false;
+        if (state.lab !== "all" && model.lab !== state.lab) return false;
+        if (state.seriesMode !== "all") {
+            const inSet = state.seriesSel.has(model.seriesId);
+            if (state.seriesMode === "include" && !inSet) return false;
+            if (state.seriesMode === "exclude" && inSet) return false;
+        }
+        if (state.q && !model._search.includes(state.q)) return false;
+        return true;
+    }
+
+    function filteredModels() {
+        return models.filter(matches);
+    }
+
+    function sortModels(list) {
+        const { key, dir } = state.sort;
+        return list.slice().sort((a, b) => {
+            const av = a[key];
+            const bv = b[key];
+            if (av == null && bv == null) return 0;
+            if (av == null) return 1;
+            if (bv == null) return -1;
+            let cmp;
+            if (typeof av === "string") cmp = av.localeCompare(bv, "zh");
+            else cmp = Number(av) - Number(bv);
+            return dir === "asc" ? cmp : -cmp;
+        });
+    }
+
+    /* ---------------- 结果摘要 ---------------- */
+    function updateResult() {
+        const list = filteredModels();
+        const show = list.filter((m) => !m.retired).length;
+        const el = $("#models-result");
+        if (el) {
+            const parts = [`当前显示 ${show} 个模型`];
+            if (state.seriesMode !== "all" && state.seriesSel.size) {
+                parts.push(state.seriesMode === "include" ? `只看 ${state.seriesSel.size} 个系列` : `排除 ${state.seriesSel.size} 个系列`);
+            }
+            if (state.country !== "all") parts.push(state.country === "cn" ? "国内" : "海外");
+            if (state.open !== "all") parts.push(state.open === "open" ? "开源" : "闭源");
+            el.textContent = parts.join(" · ");
+        }
+    }
+
+    /* ---------------- Canvas 基础 ---------------- */
+    function fitCanvas(canvas) {
+        const box = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(2, window.devicePixelRatio || 1);
+        const width = Math.max(280, box.width);
+        const height = Math.max(180, box.height);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        canvas.style.width = `${width}px`;
+        canvas.style.height = `${height}px`;
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        return { ctx, width, height, dpr };
+    }
+
+    function chartXValue(model) {
+        return state.xMode === "cost" ? model.costPerTask : model.blended;
+    }
+
+    function chartData() {
+        return filteredModels().filter(
+            (model) => !model.retired && isNum(model.aaIndex) && isNum(chartXValue(model)) && Number(chartXValue(model)) > 0
+        );
+    }
+
+    function showTooltip(el, html, x, y) {
+        if (!el) return;
+        el.innerHTML = html;
+        el.hidden = false;
+        const wrap = el.parentElement;
+        const width = el.offsetWidth;
+        const height = el.offsetHeight;
+        const maxX = wrap.clientWidth - width - 12;
+        const maxY = wrap.clientHeight - height - 12;
+        el.style.left = `${Math.max(12, Math.min(x + 14, maxX))}px`;
+        el.style.top = `${Math.max(12, Math.min(y + 14, maxY))}px`;
+    }
+
+    function hideTooltip(el) {
+        if (!el) return;
+        el.hidden = true;
+        el.innerHTML = "";
+    }
+
+    function tooltipHtml(model) {
+        const rows = [
+            ["AA 指数", fmtNumber(model.aaIndex)],
+            ["单任务成本", fmtPrice(model.costPerTask)],
+            ["混合价 /1M", fmtPrice(model.blended)],
+            ["上下文", fmtContext(model.context)],
+            ["发布", fmtDate(model.release, model.releasePrecision)],
+        ];
+        return `<strong>${esc(model.name)}</strong><small>${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"}</small><ul>${rows
+            .map(([k, v]) => `<li>${esc(k)} <b>${esc(v)}</b></li>`)
+            .join("")}</ul>`;
+    }
+
+    /* ---------------- 斩杀线图 ---------------- */
+    const chartCanvas = $("#models-chart");
+    let chartHit = [];
+    let chartGeom = null;
+
+    function drawChart() {
+        if (!chartCanvas) return;
+        const { ctx, width, height } = fitCanvas(chartCanvas);
+        const points = chartData();
+        const empty = $("#models-chart-empty");
+        if (empty) empty.hidden = points.length > 0;
+        const countEl = $("#models-chart-count");
+        if (countEl) {
+            countEl.textContent = points.length
+                ? `${points.length} 个模型进入图 · X 轴：${state.xMode === "cost" ? "单任务成本" : "混合价格"}`
+                : "没有可用数据";
+        }
+        chartHit = [];
+        if (!points.length) {
+            chartGeom = null;
+            return;
+        }
+
+        const pad = { top: 20, right: 18, bottom: 40, left: 58 };
+        const plotW = Math.max(60, width - pad.left - pad.right);
+        const plotH = Math.max(60, height - pad.top - pad.bottom);
+        const dark = isDark();
+        const gridColor = dark ? "rgba(126, 160, 200, 0.13)" : "rgba(11, 18, 32, 0.09)";
+        const axisColor = dark ? "rgba(160, 184, 216, 0.72)" : "rgba(71, 85, 105, 0.85)";
+        const textColor = dark ? "#9fb2cc" : "#52627a";
+        const accent = cssVar("--accent", "#38bdf8");
+        const mono = cssVar("--font-mono", "monospace");
+
+        const xs = points.map((p) => Math.log10(Number(chartXValue(p))));
+        const ys = points.map((p) => Number(p.aaIndex));
+        let xMin = Math.min(...xs);
+        let xMax = Math.max(...xs);
+        if (xMax - xMin < 0.3) {
+            xMin -= 0.3;
+            xMax += 0.3;
+        }
+        const xPad = (xMax - xMin) * 0.07;
+        xMin -= xPad;
+        xMax += xPad;
+        let yMin = Math.min(...ys);
+        let yMax = Math.max(...ys);
+        if (yMax - yMin < 2) {
+            yMin -= 1;
+            yMax += 1;
+        }
+        const yPad = (yMax - yMin) * 0.1;
+        yMin = Math.max(0, yMin - yPad);
+        yMax += yPad;
+        const sx = (value) => pad.left + ((Math.log10(value) - xMin) / (xMax - xMin)) * plotW;
+        const sy = (value) => pad.top + plotH - ((value - yMin) / (yMax - yMin)) * plotH;
+
+        chartGeom = { xMin, xMax, yMin, yMax, sx, sy, pad, plotW, plotH, width, height };
+        ctx.clearRect(0, 0, width, height);
+
+        // 水平网格 / Y 轴
+        const ySteps = 5;
+        ctx.font = `10px ${mono}`;
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        for (let i = 0; i <= ySteps; i += 1) {
+            const value = yMin + ((yMax - yMin) * i) / ySteps;
+            const y = sy(value);
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, y);
+            ctx.lineTo(width - pad.right, y);
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.fillText(fmtNumber(value, value >= 10 ? 0 : 1), pad.left - 9, y);
+        }
+
+        // X 轴（对数刻度）
+        const ticks = [];
+        for (let exp = Math.floor(xMin) - 1; exp <= Math.ceil(xMax) + 1; exp += 1) {
+            for (const mult of [1, 2, 5]) {
+                const value = mult * Math.pow(10, exp);
+                const pos = Math.log10(value);
+                if (pos >= xMin && pos <= xMax) ticks.push(value);
+            }
+        }
+        const tickStep = Math.ceil(ticks.length / 7);
+        ticks.filter((_, i) => i % tickStep === 0).forEach((value) => {
+            const x = sx(value);
+            ctx.strokeStyle = gridColor;
+            ctx.beginPath();
+            ctx.moveTo(x, pad.top);
+            ctx.lineTo(x, height - pad.bottom);
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(fmtPrice(value), x, height - pad.bottom + 8);
+        });
+
+        // 轴标题
+        ctx.fillStyle = axisColor;
+        ctx.font = `10px ${mono}`;
+        ctx.textAlign = "left";
+        ctx.textBaseline = "bottom";
+        ctx.fillText(`AA 智能指数`, pad.left, pad.top - 7);
+        ctx.textAlign = "right";
+        ctx.fillText(state.xMode === "cost" ? "单任务成本 USD（对数）" : "混合价格 USD/1M（对数）", width - pad.right, height - 5);
+
+        // Pareto 前沿
+        const sorted = points.slice().sort((a, b) => Number(chartXValue(a)) - Number(chartXValue(b)));
+        const frontier = [];
+        let best = -Infinity;
+        sorted.forEach((model) => {
+            const value = Number(model.aaIndex);
+            if (value > best) {
+                best = value;
+                frontier.push({ model, x: Number(chartXValue(model)), y: value });
+            }
+        });
+
+        if (state.showDominated && frontier.length) {
+            ctx.save();
+            ctx.beginPath();
+            const first = frontier[0];
+            ctx.moveTo(sx(first.x), sy(yMin));
+            ctx.lineTo(sx(first.x), sy(first.y));
+            for (let i = 1; i < frontier.length; i += 1) {
+                const prev = frontier[i - 1];
+                const next = frontier[i];
+                ctx.lineTo(sx(next.x), sy(prev.y));
+                ctx.lineTo(sx(next.x), sy(next.y));
+            }
+            ctx.lineTo(sx(frontier[frontier.length - 1].x), sy(yMin));
+            ctx.closePath();
+            ctx.fillStyle = dark ? "rgba(120, 140, 170, 0.16)" : "rgba(100, 116, 139, 0.12)";
+            ctx.fill();
+            ctx.restore();
+        }
+
+        // 前沿线
+        if (frontier.length) {
+            ctx.save();
+            ctx.strokeStyle = dark ? "rgba(226, 239, 255, 0.65)" : "rgba(30, 41, 59, 0.55)";
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 4]);
+            ctx.beginPath();
+            ctx.moveTo(sx(frontier[0].x), sy(frontier[0].y));
+            for (let i = 1; i < frontier.length; i += 1) {
+                const prev = frontier[i - 1];
+                const next = frontier[i];
+                ctx.lineTo(sx(next.x), sy(prev.y));
+                ctx.lineTo(sx(next.x), sy(next.y));
+            }
+            ctx.stroke();
+            ctx.restore();
+        }
+
+        // 点
+        const selected = state.selected;
+        points.forEach((model) => {
+            const x = sx(Number(chartXValue(model)));
+            const y = sy(Number(model.aaIndex));
+            const color = labColor.get(model.lab) || accent;
+            const radius = selected.has(model.id) ? 5.2 : 4.1;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            if (model.open) {
+                ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.9)" : "rgba(255, 255, 255, 0.9)";
+                ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+            } else {
+                ctx.fillStyle = color;
+                ctx.fill();
+                ctx.strokeStyle = dark ? "rgba(255,255,255,0.32)" : "rgba(255,255,255,0.7)";
+                ctx.lineWidth = 0.7;
+                ctx.stroke();
+            }
+            if (selected.has(model.id)) {
+                ctx.strokeStyle = dark ? "#f4f9ff" : "#0b1220";
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.arc(x, y, radius + 3, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+            chartHit.push({ model, x, y, r: Math.max(9, radius + 5) });
+        });
+
+        // 前沿标签 + 选中标签（做简单碰撞检测，移动端少画几个）
+        const maxLabels = width < 600 ? 6 : 12;
+        const placed = [];
+        const intersects = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+        frontier.forEach(({ model, x, y }) => {
+            if (placed.length >= maxLabels) return;
+            const px = sx(x);
+            const py = sy(y);
+            if (px < pad.left + 4 || px > width - pad.right - 4) return;
+            const text = model.name.replace(/\s*\([^)]*\)$/, "");
+            ctx.font = `${width < 600 ? 8 : 9}px ${mono}`;
+            const tw = ctx.measureText(text).width;
+            const lx = Math.min(Math.max(px - tw / 2, pad.left + 2), width - pad.right - tw - 2);
+            const ly = Math.max(pad.top + 10, py - 8);
+            const rect = { x: lx - 3, y: ly - 9, w: tw + 6, h: 12 };
+            if (placed.some((other) => intersects(rect, other))) return;
+            placed.push(rect);
+            ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.72)" : "rgba(255, 255, 255, 0.78)";
+            ctx.fillRect(lx - 3, ly - 8, tw + 6, 11);
+            ctx.fillStyle = dark ? "rgba(226, 239, 255, 0.8)" : "rgba(30, 41, 59, 0.8)";
+            ctx.textAlign = "left";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(text, lx, ly + 1);
+        });
+        selected.forEach((id) => {
+            const model = byId.get(id);
+            if (!model || !isNum(model.aaIndex) || !isNum(chartXValue(model))) return;
+            if (frontier.some((f) => f.model.id === id)) return;
+            const x = sx(Number(chartXValue(model)));
+            const y = sy(Number(model.aaIndex));
+            ctx.font = `${width < 600 ? 8 : 9}px ${mono}`;
+            const text = model.name.replace(/\s*\([^)]*\)$/, "");
+            const tw = ctx.measureText(text).width;
+            const rect = { x: x - tw / 2 - 3, y: y - 20, w: tw + 6, h: 12 };
+            if (placed.some((other) => intersects(rect, other))) return;
+            placed.push(rect);
+            ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.72)" : "rgba(255, 255, 255, 0.78)";
+            ctx.fillRect(x - tw / 2 - 3, y - 18, tw + 6, 11);
+            ctx.fillStyle = accent;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "bottom";
+            ctx.fillText(text, x, y - 9);
+        });
+    }
+
+    function chartPointer(event) {
+        const rect = chartCanvas.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function nearestChart(point) {
+        let best = null;
+        let dist = Infinity;
+        chartHit.forEach((hit) => {
+            const d = Math.hypot(hit.x - point.x, hit.y - point.y);
+            if (d <= hit.r && d < dist) {
+                best = hit.model;
+                dist = d;
+            }
+        });
+        return best;
+    }
+
+    if (chartCanvas) {
+        chartCanvas.addEventListener("pointermove", (event) => {
+            const point = chartPointer(event);
+            const model = nearestChart(point);
+            const tooltip = $("#models-tooltip");
+            if (model) {
+                chartCanvas.style.cursor = "pointer";
+                if (state.hoverChart !== model.id) {
+                    state.hoverChart = model.id;
+                    drawChart();
+                }
+                showTooltip(tooltip, tooltipHtml(model), point.x, point.y);
+            } else {
+                chartCanvas.style.cursor = "crosshair";
+                state.hoverChart = null;
+                hideTooltip(tooltip);
+            }
+        });
+        chartCanvas.addEventListener("pointerleave", () => {
+            state.hoverChart = null;
+            hideTooltip($("#models-tooltip"));
+            drawChart();
+        });
+        chartCanvas.addEventListener("click", (event) => {
+            const model = nearestChart(chartPointer(event));
+            if (model) toggleCompare(model.id);
+        });
+    }
+
+    /* ---------------- 时间线 ---------------- */
+    const timelineCanvas = $("#models-timeline");
+    let timelineHit = [];
+
+    function drawTimeline() {
+        if (!timelineCanvas) return;
+        const { ctx, width, height } = fitCanvas(timelineCanvas);
+        timelineHit = [];
+        const list = filteredModels().filter((m) => m.release && !Number.isNaN(new Date(`${m.release}T00:00:00Z`).getTime()));
+        const laneIds = labs.map((l) => l.id).filter((id) => list.some((m) => m.lab === id));
+        const empty = !list.length || !laneIds.length;
+        if (empty) {
+            ctx.clearRect(0, 0, width, height);
+            return;
+        }
+        const dark = isDark();
+        const gridColor = dark ? "rgba(126, 160, 200, 0.13)" : "rgba(11, 18, 32, 0.09)";
+        const textColor = dark ? "#9fb2cc" : "#52627a";
+        const mono = cssVar("--font-mono", "monospace");
+        const pad = { top: 18, right: 18, bottom: 26, left: width < 560 ? 48 : 72 };
+        const plotW = Math.max(40, width - pad.left - pad.right);
+        const laneH = Math.max(10, (height - pad.top - pad.bottom) / laneIds.length);
+        const times = list.map((m) => new Date(`${m.release}T00:00:00Z`).getTime());
+        let min = Math.min(...times);
+        let max = Math.max(...times);
+        const span = Math.max(1000 * 60 * 60 * 24 * 30, max - min);
+        min -= span * 0.04;
+        max += span * 0.04;
+        const sx = (time) => pad.left + ((time - min) / (max - min)) * plotW;
+
+        ctx.clearRect(0, 0, width, height);
+        ctx.font = `9px ${mono}`;
+        ctx.textBaseline = "middle";
+
+        // 年份刻度
+        const startYear = new Date(min).getUTCFullYear();
+        const endYear = new Date(max).getUTCFullYear();
+        for (let year = startYear; year <= endYear; year += 1) {
+            const t = Date.UTC(year, 0, 1);
+            if (t < min || t > max) continue;
+            const x = sx(t);
+            ctx.strokeStyle = gridColor;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(x, pad.top);
+            ctx.lineTo(x, height - pad.bottom);
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "top";
+            ctx.fillText(String(year), x, height - pad.bottom + 6);
+        }
+
+        laneIds.forEach((labId, lane) => {
+            const lab = labById.get(labId) || { label: labId };
+            const y = pad.top + laneH * (lane + 0.5);
+            ctx.strokeStyle = dark ? "rgba(126, 160, 200, 0.09)" : "rgba(11, 18, 32, 0.06)";
+            ctx.beginPath();
+            ctx.moveTo(pad.left, y);
+            ctx.lineTo(width - pad.right, y);
+            ctx.stroke();
+            ctx.fillStyle = textColor;
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.font = `${width < 560 ? 8 : 9}px ${mono}`;
+            const label = width < 560 ? lab.label.slice(0, 4) : lab.label;
+            ctx.fillText(label, pad.left - 7, y);
+
+            const laneModels = list.filter((m) => m.lab === labId);
+            laneModels.forEach((model) => {
+                const x = sx(new Date(`${model.release}T00:00:00Z`).getTime());
+                const color = labColor.get(labId) || "#38bdf8";
+                const selected = state.selected.has(model.id);
+                const radius = selected ? 4.4 : 3.2;
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                if (model.open) {
+                    ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.9)" : "rgba(255, 255, 255, 0.9)";
+                    ctx.fill();
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.3;
+                    ctx.stroke();
+                } else {
+                    ctx.fillStyle = color;
+                    ctx.fill();
+                }
+                if (selected) {
+                    ctx.strokeStyle = dark ? "#f4f9ff" : "#0b1220";
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius + 2.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+                timelineHit.push({ model, x, y, r: Math.max(7, radius + 3) });
+            });
+        });
+    }
+
+    function timelinePointer(event) {
+        const rect = timelineCanvas.getBoundingClientRect();
+        return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    function nearestTimeline(point) {
+        let best = null;
+        let dist = Infinity;
+        timelineHit.forEach((hit) => {
+            const d = Math.hypot(hit.x - point.x, hit.y - point.y);
+            if (d <= hit.r && d < dist) {
+                best = hit.model;
+                dist = d;
+            }
+        });
+        return best;
+    }
+
+    if (timelineCanvas) {
+        timelineCanvas.addEventListener("pointermove", (event) => {
+            const point = timelinePointer(event);
+            const model = nearestTimeline(point);
+            const tooltip = $("#models-timeline-tooltip");
+            if (model) {
+                timelineCanvas.style.cursor = "pointer";
+                showTooltip(tooltip, tooltipHtml(model), point.x, point.y);
+            } else {
+                timelineCanvas.style.cursor = "default";
+                hideTooltip(tooltip);
+            }
+        });
+        timelineCanvas.addEventListener("pointerleave", () => hideTooltip($("#models-timeline-tooltip")));
+        timelineCanvas.addEventListener("click", (event) => {
+            const model = nearestTimeline(timelinePointer(event));
+            if (model) openDrawer(model.id);
+        });
+    }
+
+    /* ---------------- 榜单 ---------------- */
+    function renderRankTabs() {
+        const tabs = $("#models-rank-tabs");
+        if (!tabs) return;
+        tabs.innerHTML = benchmarks
+            .filter((bench) => models.some((m) => isNum(m[bench.id])))
+            .map(
+                (bench) =>
+                    `<button type="button" role="tab" data-metric="${esc(bench.id)}" aria-selected="${bench.id === state.rankMetric}" class="${bench.id === state.rankMetric ? "is-active" : ""}">${esc(bench.label)}</button>`
+            )
+            .join("");
+    }
+
+    function renderRankList() {
+        const listEl = $("#models-rank-list");
+        const noteEl = $("#models-rank-note");
+        if (!listEl) return;
+        const metric = state.rankMetric;
+        const bench = benchmarks.find((b) => b.id === metric);
+        if (!bench) return;
+        const list = filteredModels()
+            .filter((m) => isNum(m[metric]))
+            .sort((a, b) => {
+                const av = Number(a[metric]);
+                const bv = Number(b[metric]);
+                return bench.higher === false ? av - bv : bv - av;
+            })
+            .slice(0, 8);
+        listEl.innerHTML = list
+            .map(
+                (model, index) => `<li data-id="${esc(model.id)}">
+          <span class="rank">${String(index + 1).padStart(2, "0")}</span>
+          <span class="name">${esc(model.name)}<small>${esc(model.labLabel)}</small></span>
+          <span class="value">${esc(formatMetric(model, metric))}</span>
+        </li>`
+            )
+            .join("");
+        if (noteEl) {
+            const dir = bench.higher === false ? "越低越好" : "越高越好";
+            noteEl.innerHTML = `${esc(bench.note || "")} <span class="models-hint">${dir} · 当前筛选下前 8</span>`;
+        }
+        listEl.querySelectorAll("li").forEach((li) => {
+            li.addEventListener("click", () => openDrawer(li.dataset.id));
+        });
+    }
+
+    function formatMetric(model, metric) {
+        const bench = benchmarks.find((b) => b.id === metric);
+        const value = model[metric];
+        if (!isNum(value)) return "—";
+        const unit = bench && bench.unit ? bench.unit : "";
+        if (metric === "context") return fmtContext(value);
+        if (metric === "costPerTask" || metric === "blended") return fmtPrice(value);
+        if (unit === "%") return `${Number(value).toFixed(1)}%`;
+        if (metric === "elo") return String(Math.round(value));
+        if (metric === "speed") return `${Math.round(value)} tok/s`;
+        if (metric === "aaIndex") return fmtNumber(value, 1);
+        return fmtNumber(value, 1);
+    }
+
+    /* ---------------- 对比 ---------------- */
+    const COMPARE_METRICS = [
+        { key: "aaIndex", label: "AA 智能指数", higher: true, format: (v) => fmtNumber(v, 1) },
+        { key: "costPerTask", label: "单任务成本", higher: false, format: (v) => fmtPrice(v) },
+        { key: "blended", label: "混合价 /1M", higher: false, format: (v) => fmtPrice(v) },
+        { key: "context", label: "上下文", higher: true, format: (v) => fmtContext(v) },
+        { key: "elo", label: "Arena Elo", higher: true, format: (v) => String(Math.round(v)) },
+        { key: "gpqa", label: "GPQA Diamond", higher: true, format: (v) => `${Number(v).toFixed(1)}%` },
+        { key: "swe", label: "SWE-bench", higher: true, format: (v) => `${Number(v).toFixed(1)}%` },
+    ];
+
+    function toggleCompare(id) {
+        const model = byId.get(id);
+        if (!model) return;
+        if (state.selected.has(id)) {
+            state.selected.delete(id);
+        } else if (state.selected.size >= 4) {
+            const result = $("#models-result");
+            if (result) result.textContent = "最多同时对比 4 个模型，先取消一个再选。";
+            return;
+        } else {
+            state.selected.add(id);
+        }
+        renderCompare();
+        drawChart();
+        renderTable();
+    }
+
+    function renderCompare() {
+        const body = $("#models-compare-body");
+        if (!body) return;
+        const selected = [...state.selected].map((id) => byId.get(id)).filter(Boolean);
+        if (!selected.length) {
+            body.innerHTML = '<p class="models-compare-empty">在下方表格勾选 2–4 个模型，或直接点击图表里的点。</p>';
+            return;
+        }
+        const bestMap = {};
+        COMPARE_METRICS.forEach((metric) => {
+            const values = selected.map((m) => m[metric.key]).filter(isNum).map(Number);
+            if (!values.length) return;
+            bestMap[metric.key] = metric.higher ? Math.max(...values) : Math.min(...values);
+        });
+        body.innerHTML = selected
+            .map((model) => {
+                const rows = COMPARE_METRICS.map((metric) => {
+                    const value = model[metric.key];
+                    const isBest = isNum(value) && Number(value) === bestMap[metric.key];
+                    return `<dt>${esc(metric.label)}</dt><dd class="${isBest ? "best" : ""}">${esc(isNum(value) ? metric.format(value) : "—")}</dd>`;
+                }).join("");
+                return `<article class="models-compare-card" data-id="${esc(model.id)}">
+          <h3>${esc(model.name)}</h3>
+          <p class="meta">${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}</p>
+          <dl>${rows}</dl>
+        </article>`;
+            })
+            .join("");
+        body.querySelectorAll(".models-compare-card").forEach((card) => {
+            card.addEventListener("click", () => openDrawer(card.dataset.id));
+        });
+    }
+
+    /* ---------------- 表格 ---------------- */
+    function renderTable() {
+        const tbody = $("#models-tbody");
+        if (!tbody) return;
+        const list = sortModels(filteredModels());
+        const total = list.length;
+        const pages = Math.max(1, Math.ceil(total / state.pageSize));
+        if (state.page > pages) state.page = pages;
+        const start = (state.page - 1) * state.pageSize;
+        const pageList = list.slice(start, start + state.pageSize);
+
+        tbody.innerHTML = pageList
+            .map((model) => {
+                const checked = state.selected.has(model.id) ? "checked" : "";
+                const selected = state.selected.has(model.id) ? "is-selected" : "";
+                const retired = model.retired ? '<span class="models-retired">已退役</span>' : "";
+                return `<tr data-id="${esc(model.id)}" class="${selected}">
+          <td><input type="checkbox" class="models-row-check" ${checked} aria-label="对比 ${esc(model.name)}"></td>
+          <td>
+            <span class="model-name">${esc(model.name)}${retired}</span>
+            <span class="model-sub">${esc(model.labLabel)} · ${esc(model.series)} · <em>${model.open ? "开源" : "闭源"}</em> · ${model.country === "CN" ? "国内" : "海外"}</span>
+          </td>
+          <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
+          <td>${esc(fmtContext(model.context))}</td>
+          <td class="models-price">${esc(fmtPrice(model.blended))}</td>
+          <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}</td>
+          <td>${esc(fmtPrice(model.costPerTask))}</td>
+          <td>${esc(isNum(model.elo) ? String(Math.round(model.elo)) : "—")}</td>
+          <td>${esc(fmtPct(model.gpqa))}</td>
+          <td>${esc(fmtPct(model.swe))}</td>
+          <td>${esc(isNum(model.speed) ? `${Math.round(model.speed)} tok/s` : "—")}</td>
+        </tr>`;
+            })
+            .join("");
+
+        tbody.querySelectorAll("tr").forEach((tr) => {
+            const id = tr.dataset.id;
+            tr.addEventListener("click", (event) => {
+                if (event.target.matches('input[type="checkbox"]')) return;
+                openDrawer(id);
+            });
+            const checkbox = tr.querySelector('input[type="checkbox"]');
+            checkbox.addEventListener("change", () => toggleCompare(id));
+        });
+
+        const countEl = $("#models-table-count");
+        if (countEl) countEl.textContent = `${total} 个模型`;
+
+        const pager = $("#models-pager");
+        if (pager) {
+            pager.innerHTML = `<span>第 ${state.page} / ${pages} 页 · 共 ${total} 个</span>
+        <span>
+          <button type="button" data-page="prev" ${state.page <= 1 ? "disabled" : ""}>上一页</button>
+          <button type="button" data-page="next" ${state.page >= pages ? "disabled" : ""}>下一页</button>
+        </span>`;
+            pager.querySelectorAll("button[data-page]").forEach((button) => {
+                button.addEventListener("click", () => {
+                    state.page += button.dataset.page === "next" ? 1 : -1;
+                    renderTable();
+                });
+            });
+        }
+    }
+
+    function updateSortButtons() {
+        $$(".models-table [data-sort]").forEach((button) => {
+            button.classList.toggle("is-active", button.dataset.sort === state.sort.key);
+            const base = button.textContent.replace(/[ ▲▼]$/, "");
+            button.textContent = `${base}${button.dataset.sort === state.sort.key ? (state.sort.dir === "asc" ? " ▲" : " ▼") : ""}`;
+        });
+    }
+
+    /* ---------------- 抽屉 ---------------- */
+    const drawer = $("#models-drawer");
+    const backdrop = $("#models-drawer-backdrop");
+    let lastFocus = null;
+
+    function drawerSection(title, rows) {
+        const visible = rows.filter(([, value]) => value != null && value !== "—" && value !== "");
+        if (!visible.length) return "";
+        return `<section class="models-drawer-section"><h3>${esc(title)}</h3><dl>${visible
+            .map(([label, value]) => `<dt>${esc(label)}</dt><dd>${esc(value)}</dd>`)
+            .join("")}</dl></section>`;
+    }
+
+    function openDrawer(id) {
+        const model = byId.get(id);
+        if (!model || !drawer) return;
+        state.detailId = id;
+        lastFocus = document.activeElement;
+        $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
+        $("#models-drawer-title").textContent = model.name;
+        $("#models-drawer-meta").textContent = `${model.series} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}`;
+        const body = $("#models-drawer-body");
+        const price = [
+            ["输入 / 1M", fmtPrice(model.input)],
+            ["输出 / 1M", fmtPrice(model.output)],
+            ["缓存输入 / 1M", fmtPrice(model.cached)],
+            ["混合价 / 1M", fmtPrice(model.blended)],
+            ["单任务成本", fmtPrice(model.costPerTask)],
+        ];
+        const basic = [
+            ["厂商", model.labLabel],
+            ["产品线", model.product],
+            ["系列", model.series],
+            ["发布", fmtDate(model.release, model.releasePrecision)],
+            ["上下文", fmtContext(model.context)],
+            ["模态", Array.isArray(model.modalities) ? model.modalities.join(" / ") : model.modalities || "—"],
+            ["参数", model.paramsTotal || "未公开"],
+            ["许可证", model.license || (model.open ? "开源（详见来源）" : "闭源")],
+            ["状态", model.retired ? "已退役" : "当前"],
+        ];
+        const scores = [
+            ["AA 智能指数", fmtNumber(model.aaIndex, 1)],
+            ["LMArena Elo", isNum(model.elo) ? String(Math.round(model.elo)) : "—"],
+            ["GPQA Diamond", fmtPct(model.gpqa)],
+            ["SWE-bench", fmtPct(model.swe)],
+            ["Terminal-Bench", fmtPct(model.terminalBench)],
+            ["HLE", fmtPct(model.hle)],
+            ["LiveCodeBench", fmtPct(model.livecodebench)],
+            ["AIME", fmtPct(model.aime)],
+            ["AA-LCR", fmtNumber(model.aaLcr, 1)],
+            ["Agentic Index", fmtNumber(model.agenticIndex, 1)],
+            ["IFBench", fmtNumber(model.ifbench, 1)],
+            ["Omniscience", fmtNumber(model.omniscience, 1)],
+            ["GDPval-AA", fmtNumber(model.gdpval, 1)],
+            ["MMMU-Pro", fmtNumber(model.mmmuPro, 1)],
+            ["输出速度", isNum(model.speed) ? `${Math.round(model.speed)} tok/s` : "—"],
+        ];
+        body.innerHTML = [
+            drawerSection("基础信息", basic),
+            drawerSection("价格", price),
+            drawerSection("能力 / 榜单", scores),
+            model.note ? `<p class="models-drawer-note">${esc(model.note)}</p>` : "",
+            model.source ? `<p class="models-drawer-note">来源：${esc(model.source)}</p>` : "",
+        ].join("");
+        drawer.classList.add("is-open");
+        drawer.setAttribute("aria-hidden", "false");
+        drawer.inert = false;
+        if (backdrop) backdrop.hidden = false;
+        document.body.style.overflow = "hidden";
+        $("#models-drawer-close")?.focus();
+    }
+
+    function closeDrawer() {
+        if (!drawer) return;
+        drawer.classList.remove("is-open");
+        drawer.setAttribute("aria-hidden", "true");
+        drawer.inert = true;
+        if (backdrop) backdrop.hidden = true;
+        document.body.style.overflow = "";
+        state.detailId = null;
+        if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+    }
+
+    /* ---------------- 系列筛选 ---------------- */
+    function syncSeriesUI() {
+        const stateEl = $("#models-series-state");
+        if (stateEl) {
+            stateEl.textContent =
+                state.seriesMode === "all"
+                    ? "全部系列"
+                    : state.seriesMode === "include"
+                      ? `只看 ${state.seriesSel.size} 个系列`
+                      : `排除 ${state.seriesSel.size} 个系列`;
+        }
+        const countEl = $("#models-series-count");
+        if (countEl) {
+            countEl.textContent =
+                state.seriesMode === "all" || !state.seriesSel.size
+                    ? `${series.length} 个系列`
+                    : `已选 ${state.seriesSel.size} / ${series.length}`;
+        }
+        $$("#models-series-list input").forEach((input) => {
+            input.checked = state.seriesSel.has(input.value);
+        });
+        $$(".models-series-actions button[data-series-mode]").forEach((button) => {
+            button.classList.toggle("is-active", button.dataset.seriesMode === state.seriesMode);
+        });
+    }
+
+    /* ---------------- 控件同步 ---------------- */
+    function syncControls() {
+        $$(".models-seg [data-country]").forEach((button) => {
+            const active = button.dataset.country === state.country;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        $$(".models-seg [data-open]").forEach((button) => {
+            const active = button.dataset.open === state.open;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        $$(".models-seg [data-x]").forEach((button) => {
+            const active = button.dataset.x === state.xMode;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        const labSelect = $("#models-lab");
+        if (labSelect) labSelect.value = state.lab;
+        const retired = $("#models-retired");
+        if (retired) retired.checked = state.includeRetired;
+        const dominated = $("#models-dominated");
+        if (dominated) dominated.checked = state.showDominated;
+        syncSeriesUI();
+        updateSortButtons();
+    }
+
+    /* ---------------- 总渲染 ---------------- */
+    function renderAll() {
+        updateResult();
+        updateSortButtons();
+        drawChart();
+        drawTimeline();
+        renderRankTabs();
+        renderRankList();
+        renderCompare();
+        renderTable();
+    }
+
+    /* ---------------- 事件绑定 ---------------- */
+    const query = $("#models-query");
+    if (query) {
+        let timer = 0;
+        query.addEventListener("input", () => {
+            window.clearTimeout(timer);
+            timer = window.setTimeout(() => {
+                state.q = query.value.trim().toLowerCase();
+                state.page = 1;
+                renderAll();
+            }, 120);
+        });
+    }
+
+    $$(".models-seg [data-country]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.country = button.dataset.country;
+            state.page = 1;
+            syncControls();
+            renderAll();
+        });
+    });
+    $$(".models-seg [data-open]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.open = button.dataset.open;
+            state.page = 1;
+            syncControls();
+            renderAll();
+        });
+    });
+    $$(".models-seg [data-x]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.xMode = button.dataset.x;
+            syncControls();
+            renderAll();
+        });
+    });
+
+    const labSelect = $("#models-lab");
+    if (labSelect) {
+        labSelect.addEventListener("change", () => {
+            state.lab = labSelect.value;
+            state.page = 1;
+            renderAll();
+        });
+    }
+
+    const retired = $("#models-retired");
+    if (retired) {
+        retired.addEventListener("change", () => {
+            state.includeRetired = retired.checked;
+            state.page = 1;
+            renderAll();
+        });
+    }
+
+    const dominated = $("#models-dominated");
+    if (dominated) {
+        dominated.addEventListener("change", () => {
+            state.showDominated = dominated.checked;
+            drawChart();
+        });
+    }
+
+    $$(".models-table [data-sort]").forEach((button) => {
+        button.addEventListener("click", () => {
+            const key = button.dataset.sort;
+            if (state.sort.key === key) state.sort.dir = state.sort.dir === "asc" ? "desc" : "asc";
+            else state.sort = { key, dir: key === "name" || key === "release" ? "asc" : "desc" };
+            state.page = 1;
+            renderTable();
+            updateSortButtons();
+        });
+    });
+
+    const tabs = $("#models-rank-tabs");
+    if (tabs) {
+        tabs.addEventListener("click", (event) => {
+            const button = event.target.closest("button[data-metric]");
+            if (!button) return;
+            state.rankMetric = button.dataset.metric;
+            renderRankTabs();
+            renderRankList();
+        });
+    }
+
+    const seriesPanel = $("#models-series-list");
+    if (seriesPanel) {
+        seriesPanel.addEventListener("change", (event) => {
+            const input = event.target.closest('input[type="checkbox"]');
+            if (!input) return;
+            if (input.checked) state.seriesSel.add(input.value);
+            else state.seriesSel.delete(input.value);
+            syncSeriesUI();
+            if (state.seriesMode !== "all") {
+                state.page = 1;
+                renderAll();
+            }
+        });
+    }
+
+    $$(".models-series-actions button[data-series-mode]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.seriesMode = button.dataset.seriesMode;
+            if (state.seriesMode === "all") state.seriesSel.clear();
+            state.page = 1;
+            syncControls();
+            renderAll();
+        });
+    });
+
+    const reset = $("#models-reset");
+    if (reset) {
+        reset.addEventListener("click", () => {
+            Object.assign(state, {
+                q: "",
+                country: "all",
+                open: "all",
+                lab: "all",
+                includeRetired: false,
+                seriesMode: "all",
+                sort: { key: "aaIndex", dir: "desc" },
+                page: 1,
+                xMode: "cost",
+                showDominated: true,
+                selected: new Set(),
+                rankMetric: "aaIndex",
+            });
+            state.seriesSel.clear();
+            if (query) query.value = "";
+            syncControls();
+            closeDrawer();
+            renderAll();
+        });
+    }
+
+    const clearCompare = $("#models-compare-clear");
+    if (clearCompare) {
+        clearCompare.addEventListener("click", () => {
+            state.selected.clear();
+            renderCompare();
+            drawChart();
+            renderTable();
+        });
+    }
+
+    $("#models-drawer-close")?.addEventListener("click", closeDrawer);
+    backdrop?.addEventListener("click", closeDrawer);
+    document.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && state.detailId) closeDrawer();
+    });
+
+    let resizeTimer = 0;
+    const onResize = () => {
+        window.clearTimeout(resizeTimer);
+        resizeTimer = window.setTimeout(() => {
+            drawChart();
+            drawTimeline();
+        }, 120);
+    };
+    window.addEventListener("resize", onResize);
+    if ("ResizeObserver" in window) {
+        const observer = new ResizeObserver(onResize);
+        if (chartCanvas) observer.observe(chartCanvas.parentElement);
+        if (timelineCanvas) observer.observe(timelineCanvas.parentElement);
+    }
+
+    new MutationObserver(() => {
+        drawChart();
+        drawTimeline();
+    }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
+
+    /* ---------------- 启动 ---------------- */
+    root.classList.add("models-ready");
+    syncControls();
+    renderAll();
+})();

@@ -20,3 +20,10 @@
 <script defer src="{{ $graph.RelPermalink }}"></script>
 {{- end }}
 {{- end }}
+
+{{- if eq .Layout "models" }}
+{{- with resources.Get "js/custom/models-radar.js" }}
+{{- $models := . | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
+<script defer src="{{ $models.RelPermalink }}"></script>
+{{- end }}
+{{- end }}

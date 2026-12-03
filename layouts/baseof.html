@@ -18,7 +18,7 @@
 {{- $bodyClass = "home list wide" }}
 {{- else if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
 {{- $bodyClass = "list wide" }}
-{{- else if eq .Layout `knowledge` }}
+{{- else if (or (eq .Layout `knowledge`) (eq .Layout `models`)) }}
 {{- $bodyClass = "wide" }}
 {{- end }}
 

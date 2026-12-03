@@ -11,19 +11,22 @@
 | `assets/css/extended/custom-home.css` | 首页 Hero、关键词跑马灯、笔记卡片流、交互实验卡、关于条、响应式 |
 | `assets/css/extended/custom-article.css` | 文章页 / 列表页 / 标签 / 搜索 / 404 的排版与组件 |
 | `assets/css/extended/custom-graph.css` | 知识图谱页：舞台、工具栏、悬浮卡、领域/文章索引 |
+| `assets/css/extended/custom-models.css` | 模型雷达页：斩杀线画布、筛选栏、榜单、时间线、对比表、详情抽屉 |
 | `assets/js/custom/site.js` | 滚动进度、导航态、入场动画、数字滚动、卡片光斑、主题切换过渡、外链安全属性 |
 | `assets/js/custom/hero-init.js` | 读取主题色并初始化 Hero 背景、跟随明暗主题重绘 |
 | `assets/js/custom/hero-gl.js` | Hero 的 WebGL 场景（线框立方体 + 透视地面 + 浮尘），含降级与性能保护 |
 | `assets/js/custom/knowledge-graph.js` | 知识图谱的力导向布局、缩放/平移/拖拽、悬停详情、筛选搜索、点击跳文章 |
+| `assets/js/custom/models-radar.js` | 模型雷达：斩杀线、榜单、发布时间线、筛选、对比与详情抽屉 |
 | `layouts/index.html` | 自定义首页结构（替代主题的 home 列表） |
 | `layouts/knowledge.html` | 知识图谱页：读取 `data/knowledge.yaml`，渲染画布数据 JSON + 无 JS 索引 |
+| `layouts/models.html` | 模型雷达页：读取 `data/models.json`，渲染图表容器 / 无 JS 表格 |
 | `layouts/_partials/post_card.html` | 首页笔记卡片 |
 | `layouts/baseof.html` | 仅加 body 类型类名、滚动进度条、跳到正文链接 |
 | `layouts/_partials/extend_head.html` | js 标记、KaTeX（沿用）、theme-color |
-| `layouts/_partials/extend_footer.html` | 交互脚本打包加载（Hero / 图谱脚本按页面条件加载） |
+| `layouts/_partials/extend_footer.html` | 交互脚本打包加载（Hero / 图谱 / 模型雷达脚本按页面条件加载） |
 
 > 注意：`resources.Match "css/extended/*.css"` 按文件名升序拼接，实际顺序是
-> `custom-article` → `custom-base` → `custom-graph` → `custom-header` → `custom-home`。
+> `custom-article` → `custom-base` → `custom-graph` → `custom-header` → `custom-home` → `custom-models`。
 > 文章页规则因此统一用 `.post-single` / `.main` 前缀提高优先级；基础、导航、首页
 > 在其后加载，可直接覆盖基础样式。新增 CSS 文件时请沿用这个约定。
 
@@ -58,10 +61,24 @@
 - 默认开启轻量动态：3D 相机缓慢环绕、鼠标视差、节点漂浮、连线能量流动、入场推镜；2D 下保留节点漂浮和能量流动。工具栏「动态」按钮可暂停（偏好会记在 localStorage）。`prefers-reduced-motion` 时默认暂停，仍可手动开启
 - 宽屏与窄屏使用两套锚点布局；无 JS 时画布隐藏，露出「按领域 / 按文章」的完整链接索引
 
+## 模型雷达
+
+页面入口 `/models/`（导航「模型」），数据由脚本生成在 `data/models.json`：
+
+- 收录 15 家主力厂商 + 2 家扩展（阶跃、小米）；其中 OpenAI / Anthropic / DeepSeek / 字节 / 智谱 / MiniMax / Kimi 尽量收全在售语言模型，其余厂商收代表型号
+- 核心图「斩杀线」：横轴可切换 **AA 单任务成本** / **混合价格（3:1）**，纵轴为 AA 智能指数；灰区是存在更便宜且更聪明模型的帕累托被支配区
+- 筛选：国内 / 海外、开源 / 闭源、厂商、搜索、含已退役；系列支持多选后「只看选中」或「排除选中」
+- 榜单速览：AA 指数、单任务成本、混合价、Arena Elo、GPQA、SWE-bench、Terminal-Bench、HLE、LiveCodeBench、AIME、AA-LCR、Agentic Index、上下文、速度
+- 时间线：按厂商泳道展示发布日期；表格支持排序、分页、最多 4 个模型并排对比、详情抽屉
+- 数据来源：Artificial Analysis（经 llm-frontier 的每日快照）、AI API Index、OpenRouter；手工补充的型号在 `data/models-extra.json`
+- 刷新数据：`node scripts/models/build-models.mjs` → `hugo --cleanDestinationDir`；脚本说明见 `scripts/models/README.md`
+- 定时任务每周一 09:00（Asia/Shanghai）刷新数据、重建并推送；失败时不要提交空数据
+
 ## 交互与性能
 
 - WebGL 背景只在首页加载；`prefers-reduced-motion` 时只画一帧静态画面；页面不可见时自动暂停；DPR 上限 1.75；WebGL 不可用时静默降级为 CSS 光晕背景
 - 知识图谱只在 `/knowledge/` 加载，布局在首屏同步算完；3D 渲染限制在 ~60fps、页面不可见或滚出视口时自动暂停，DPR 上限 2；2D/3D 切换用 520ms 的投影过渡
+- 模型雷达只在 `/models/` 加载；Canvas 随容器尺寸重绘，数据 JSON 内嵌在页面，不额外请求；无 JS 时展示静态完整表格
 - 所有动画在 `prefers-reduced-motion: reduce` 下关闭；无 JS 时内容默认可见（`.reveal` 只在 `html.js` 下隐藏）
 - 卡片光斑、数字滚动均做 IntersectionObserver / rAF 节流
 - 不引入任何外部字体、CDN、框架；新增体积只有 CSS 与自托管脚本

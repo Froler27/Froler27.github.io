@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Doubao-Seed-2.1-pro",
+    "lab": "bytedance",
+    "series": "Seed 2.1",
+    "release": "2026-09-15",
+    "open": false,
+    "context": 262144,
+    "pricing": null,
+    "input": 0.83,
+    "output": 4.17,
+    "cached": null,
+    "modalities": ["text", "image"],
+    "paramsTotal": "未公开",
+    "note": "火山引擎官方定价 ¥6 / ¥30 每百万 token，按 1 USD≈7.2 CNY 折算；上下文 256K。",
+    "source": "火山引擎模型广场"
+  },
+  {
+    "name": "Spark-X2.6",
+    "lab": "iflytek",
+    "series": "Spark X2.6",
+    "release": "2026-10-01",
+    "releasePrecision": "month",
+    "open": false,
+    "context": 1048576,
+    "input": 0.125,
+    "output": 0.5,
+    "cached": 0.011,
+    "modalities": ["text"],
+    "paramsTotal": "293B (30B active)",
+    "note": "讯飞星火 X2.6，293B-A30B MoE，1M 上下文；官方价 ¥0.9 / ¥3.6 每百万 token，按 1 USD≈7.2 CNY 折算。",
+    "source": "讯飞星火 API 定价页"
+  },
+  {
+    "name": "Step-5-Preview",
+    "lab": "stepfun",
+    "series": "Step 5",
+    "release": "2026-10-15",
+    "open": true,
+    "license": "StepFun 开源许可（含署名/商用条件）",
+    "context": 1048576,
+    "input": 1,
+    "output": 2.7,
+    "cached": 0.05,
+    "modalities": ["text", "image"],
+    "paramsTotal": "600B (27B active)",
+    "note": "600B-A27B MoE，1M 上下文，权重已开放；BenchGecko 定价 $1 / $2.70。",
+    "source": "StepFun / BenchGecko"
+  }
+]

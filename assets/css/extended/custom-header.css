@@ -280,8 +280,8 @@ body.is-scrolled .header::after {
     }
 }
 
-/* 超窄屏：导航折成两行，避免菜单被挤出屏幕 */
-@media screen and (max-width: 380px) {
+/* 窄屏：导航折成两行，避免菜单被挤出屏幕 */
+@media screen and (max-width: 700px) {
     .header-nav {
         flex-wrap: wrap;
         row-gap: 0;

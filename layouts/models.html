@@ -1,0 +1,251 @@
+{{- /* 模型对比：数据来自 scripts/models/build-models.mjs 生成的 data/models.json */ -}}
+{{- define "main" }}
+{{- $data := hugo.Data.models }}
+{{- $models := $data.models }}
+{{- $labs := $data.labs }}
+{{- $series := $data.series }}
+
+<section class="models-page">
+  <header class="models-head">
+    <p class="eyebrow"><span class="chip-dot"></span> MODEL RADAR · 模型对比</p>
+    <h1>模型<span class="gradient-text">雷达</span></h1>
+    <p class="models-lead">
+      把主流厂商的模型放在同一张「成本 × 智能」图上：<strong>斩杀线</strong>上的模型用更少的钱买到更高的智能，灰色区域则是被前沿完全压制的选择。
+      支持按国内 / 海外、开源 / 闭源、厂商和系列筛选，选中的模型可以并排对比。
+    </p>
+    <ul class="models-kpis" aria-label="数据统计">
+      <li><span class="models-kpi-num">{{ len $models }}</span><span class="models-kpi-label">模型</span></li>
+      <li><span class="models-kpi-num">{{ len $labs }}</span><span class="models-kpi-label">厂商</span></li>
+      <li><span class="models-kpi-num">{{ len $series }}</span><span class="models-kpi-label">系列</span></li>
+      <li><span class="models-kpi-num models-kpi-date">{{ $data.as_of }}</span><span class="models-kpi-label">数据截至</span></li>
+    </ul>
+  </header>
+
+  <noscript>
+    <div class="models-nojs-note">图表和筛选需要 JavaScript；下面保留了完整的静态模型表，可直接查看。</div>
+  </noscript>
+
+  <section class="models-card models-controls" aria-label="筛选条件">
+    <div class="models-control-row">
+      <div class="models-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <label class="visually-hidden" for="models-query">搜索模型、厂商或系列</label>
+        <input id="models-query" type="search" placeholder="搜索模型 / 厂商 / 系列…" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="models-seg" role="group" aria-label="国内 / 海外">
+        <button type="button" data-country="all" class="is-active" aria-pressed="true">全部</button>
+        <button type="button" data-country="cn" aria-pressed="false">国内</button>
+        <button type="button" data-country="overseas" aria-pressed="false">海外</button>
+      </div>
+
+      <div class="models-seg" role="group" aria-label="开源 / 闭源">
+        <button type="button" data-open="all" class="is-active" aria-pressed="true">全部</button>
+        <button type="button" data-open="open" aria-pressed="false">开源</button>
+        <button type="button" data-open="closed" aria-pressed="false">闭源</button>
+      </div>
+
+      <label class="models-select-wrap">
+        <span class="visually-hidden">厂商</span>
+        <select id="models-lab">
+          <option value="all">全部厂商</option>
+          {{- range $labs }}
+          <option value="{{ .id }}">{{ .label }}</option>
+          {{- end }}
+        </select>
+      </label>
+
+      <label class="models-check">
+        <input type="checkbox" id="models-retired">
+        <span>含已退役</span>
+      </label>
+
+      <button type="button" class="models-reset" id="models-reset">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+        重置
+      </button>
+    </div>
+
+    <details class="models-series" id="models-series">
+      <summary>
+        <span>系列筛选</span>
+        <span class="models-series-state" id="models-series-state">全部系列</span>
+      </summary>
+      <div class="models-series-panel">
+        <div class="models-series-actions">
+          <button type="button" data-series-mode="include">只看选中</button>
+          <button type="button" data-series-mode="exclude">排除选中</button>
+          <button type="button" data-series-mode="all">清除</button>
+          <span id="models-series-count"></span>
+        </div>
+        <div class="models-series-list" id="models-series-list">
+          {{- range $series }}
+          <label>
+            <input type="checkbox" value="{{ .id }}" data-lab="{{ .lab }}">
+            <span>{{ .label }}</span>
+            <em>{{ .count }}</em>
+          </label>
+          {{- end }}
+        </div>
+      </div>
+    </details>
+
+    <p class="models-result" id="models-result"></p>
+  </section>
+
+  <section class="models-card models-chart-card" aria-labelledby="models-chart-title">
+    <div class="models-card-head">
+      <div>
+        <p class="models-eyebrow">01 / KILL LINE</p>
+        <h2 id="models-chart-title">斩杀线：成本 × 智能</h2>
+      </div>
+      <div class="models-chart-tools">
+        <div class="models-seg" role="group" aria-label="横轴">
+          <button type="button" data-x="cost" class="is-active" aria-pressed="true">单任务成本</button>
+          <button type="button" data-x="price" aria-pressed="false">混合价格</button>
+        </div>
+        <label class="models-check">
+          <input type="checkbox" id="models-dominated" checked>
+          <span>显示斩杀区</span>
+        </label>
+      </div>
+    </div>
+    <div class="models-chart-wrap">
+      <canvas id="models-chart" role="img" aria-label="模型成本与智能指数散点图，灰色区域为被 Pareto 前沿支配的模型"></canvas>
+      <div class="models-tooltip" id="models-tooltip" hidden></div>
+      <div class="models-chart-empty" id="models-chart-empty" hidden>当前筛选下没有同时具备智能指数和价格数据的模型</div>
+    </div>
+    <div class="models-chart-foot">
+      <div class="models-legend" aria-hidden="true">
+        <span><i class="models-dot-fill"></i>闭源</span>
+        <span><i class="models-dot-ring"></i>开源</span>
+        <span><i class="models-dot-dom"></i>被前沿支配</span>
+      </div>
+      <p class="models-chart-note">纵轴为 AA 智能指数；横轴取对数。灰色 = 存在更便宜且更聪明的模型。仅显示有对应数据的型号。</p>
+      <p class="models-chart-count" id="models-chart-count"></p>
+    </div>
+  </section>
+
+  <div class="models-grid">
+    <section class="models-card models-rank-card" aria-labelledby="models-rank-title">
+      <div class="models-card-head">
+        <div>
+          <p class="models-eyebrow">02 / LEADERBOARDS</p>
+          <h2 id="models-rank-title">榜单速览</h2>
+        </div>
+      </div>
+      <div class="models-tabs" id="models-rank-tabs" role="tablist" aria-label="选择榜单"></div>
+      <ol class="models-rank-list" id="models-rank-list"></ol>
+      <p class="models-rank-note" id="models-rank-note"></p>
+    </section>
+
+    <section class="models-card models-timeline-card" aria-labelledby="models-timeline-title">
+      <div class="models-card-head">
+        <div>
+          <p class="models-eyebrow">03 / TIMELINE</p>
+          <h2 id="models-timeline-title">发布时间线</h2>
+        </div>
+        <span class="models-hint">点按圆点查看详情</span>
+      </div>
+      <div class="models-timeline-wrap">
+        <canvas id="models-timeline" role="img" aria-label="按厂商分泳道的模型发布时间线"></canvas>
+        <div class="models-tooltip" id="models-timeline-tooltip" hidden></div>
+      </div>
+      <p class="models-chart-note">横轴为发布日期；每条泳道对应一家厂商。系列筛选会同步作用于时间线。</p>
+    </section>
+  </div>
+
+  <section class="models-card models-compare-card" aria-labelledby="models-compare-title">
+    <div class="models-card-head">
+      <div>
+        <p class="models-eyebrow">04 / COMPARE</p>
+        <h2 id="models-compare-title">并排对比</h2>
+      </div>
+      <button type="button" class="models-clear" id="models-compare-clear">清空</button>
+    </div>
+    <div class="models-compare-body" id="models-compare-body">
+      <p class="models-compare-empty">在下方表格勾选 2–4 个模型，或直接点击图表里的点。</p>
+    </div>
+  </section>
+
+  <section class="models-card models-table-card" aria-labelledby="models-table-title">
+    <div class="models-card-head">
+      <div>
+        <p class="models-eyebrow">05 / ALL MODELS</p>
+        <h2 id="models-table-title">全部模型</h2>
+      </div>
+      <span class="models-hint" id="models-table-count"></span>
+    </div>
+    <div class="models-table-wrap">
+      <table class="models-table">
+        <thead>
+          <tr>
+            <th class="models-col-check"><span class="visually-hidden">对比</span></th>
+            <th><button type="button" data-sort="name">模型</button></th>
+            <th><button type="button" data-sort="release">发布</button></th>
+            <th><button type="button" data-sort="context">上下文</button></th>
+            <th><button type="button" data-sort="blended">混合价</button></th>
+            <th><button type="button" data-sort="aaIndex">AA 指数</button></th>
+            <th><button type="button" data-sort="costPerTask">单任务成本</button></th>
+            <th><button type="button" data-sort="elo">Arena Elo</button></th>
+            <th><button type="button" data-sort="gpqa">GPQA</button></th>
+            <th><button type="button" data-sort="swe">SWE-bench</button></th>
+            <th><button type="button" data-sort="speed">速度</button></th>
+          </tr>
+        </thead>
+        <tbody id="models-tbody"></tbody>
+      </table>
+    </div>
+    <div class="models-pager" id="models-pager"></div>
+  </section>
+
+  <div class="models-nojs">
+    <h2>全部模型（静态列表）</h2>
+    <div class="models-table-wrap">
+      <table class="models-table">
+        <thead>
+          <tr><th>模型</th><th>厂商</th><th>系列</th><th>发布</th><th>AA 指数</th><th>单任务成本</th><th>混合价</th><th>上下文</th></tr>
+        </thead>
+        <tbody>
+          {{- range $models }}
+          <tr>
+            <td>{{ .name }}{{ if .retired }} <span class="models-retired">已退役</span>{{ end }}</td>
+            <td>{{ .labLabel }}</td>
+            <td>{{ .series }}</td>
+            <td>{{ with .release }}{{ . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .aaIndex }}{{ . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .costPerTask }}${{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .blended }}${{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .context }}{{ printf "%.0f" . }}{{ else }}—{{ end }}</td>
+          </tr>
+          {{- end }}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <footer class="models-source">
+    <p>数据来源：
+      <a href="https://artificialanalysis.ai/" target="_blank" rel="noopener">Artificial Analysis</a>（智能指数、单任务成本、能力分）、
+      <a href="https://aiapiindex.com/" target="_blank" rel="noopener">AI API Index</a>（官方价格、上下文、Arena Elo、GPQA、SWE-bench）、
+      <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>（在售型号、上下文、模态）。
+    </p>
+    <p>榜单口径不同，排名不能直接互换；单任务成本来自 AA 的评测套件，和聊天场景的实际账单会有差异。数据日期：{{ $data.as_of }}。</p>
+  </footer>
+</section>
+
+<div class="models-drawer-backdrop" id="models-drawer-backdrop" hidden></div>
+<aside class="models-drawer" id="models-drawer" aria-hidden="true" aria-labelledby="models-drawer-title" inert>
+  <div class="models-drawer-head">
+    <div>
+      <p class="models-eyebrow" id="models-drawer-lab"></p>
+      <h2 id="models-drawer-title"></h2>
+      <p class="models-drawer-meta" id="models-drawer-meta"></p>
+    </div>
+    <button type="button" class="models-drawer-close" id="models-drawer-close" aria-label="关闭详情">×</button>
+  </div>
+  <div id="models-drawer-body"></div>
+</aside>
+
+<script type="application/json" id="models-data">{{ os.ReadFile "data/models.json" | safeJS }}</script>
+{{- end }}

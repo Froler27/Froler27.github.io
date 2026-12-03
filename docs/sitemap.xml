@@ -4,6 +4,10 @@
   <url>
     <loc>https://quanpu.wang/games/blocks/</loc>
   </url><url>
+    <loc>https://quanpu.wang/games/prism/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/games/island/</loc>
+  </url><url>
     <loc>https://quanpu.wang/tags/oit/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>
   </url><url>
@@ -51,16 +55,12 @@
   </url><url>
     <loc>https://quanpu.wang/categories/</loc>
   </url><url>
+    <loc>https://quanpu.wang/models/</loc>
+  </url><url>
     <loc>https://quanpu.wang/search/</loc>
   </url><url>
     <loc>https://quanpu.wang/games/</loc>
   </url><url>
     <loc>https://quanpu.wang/knowledge/</loc>
-  </url>
-<url>
-    <loc>https://quanpu.wang/games/prism/</loc>
-  </url>
-<url>
-    <loc>https://quanpu.wang/games/island/</loc>
   </url>
 </urlset>
