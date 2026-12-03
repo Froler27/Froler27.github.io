@@ -123,6 +123,93 @@ const LAB_PRICE_URL = {
   xiaomi: "https://mimo.mi.com/docs/zh-CN/price/pay-as-you-go",
 };
 
+function introZhFor(lab, name) {
+  const n = String(name || "").toLowerCase();
+  const pick = (zh, source) => ({ zh, source });
+  if (lab === "deepseek") {
+    if (/v4\.1/.test(n)) return pick("DeepSeek V4.1 系列是 DeepSeek 的旗舰混合推理模型，支持思考/非思考模式、1M 上下文和图像理解，主打推理、代码与高性价比 API。", "DeepSeek 开放平台");
+    if (/v4 pro/.test(n)) return pick("DeepSeek V4 Pro 是 V4 系列的高性能旗舰，面向复杂推理、长上下文和 Agent 工作流，按峰谷时段计费。", "DeepSeek 开放平台");
+    if (/v4 flash/.test(n)) return pick("DeepSeek V4 Flash 系列主打快速响应和低成本推理，适合高并发对话、代码补全与轻量 Agent 任务。", "DeepSeek 开放平台");
+    if (/v3\.2/.test(n)) return pick("DeepSeek V3.2 是 V3 系列的推理增强版本，兼顾通用对话、代码和工具调用，支持开源权重部署。", "DeepSeek 开放平台");
+    if (/r1/.test(n)) return pick("DeepSeek R1 是面向复杂推理的开源权重模型，强调思维链、数学与代码能力，适合研究和自部署。", "DeepSeek 开放平台");
+  }
+  if (lab === "qwen") {
+    if (/qwen4/.test(n)) return pick("Qwen4 Max 是阿里通义千问第四代旗舰，面向复杂推理、编程和多模态理解，支持文本、图像、视频输入与长上下文。", "阿里云百炼");
+    if (/qwen3\.8/.test(n)) return pick("Qwen3.8 系列是通义千问的高性能通用模型，覆盖 Max、Flash 等档位，兼顾推理、多模态与成本效率。", "阿里云百炼");
+    if (/qwen3\.7/.test(n)) return pick("Qwen3.7 系列面向复杂推理、编程和 Agent 场景，提供 Max、Plus 等不同性能与价格档位。", "阿里云百炼");
+    if (/qwen3\.6|qwen3\.5/.test(n)) return pick("Qwen3.5 / 3.6 系列是通义千问的通用模型家族，覆盖闭源 API 与多种开源权重尺寸，适合对话、代码和多模态任务。", "阿里云百炼");
+    if (/qwen2\.5/.test(n)) return pick("Qwen2.5 系列是通义千问的上一代开源模型家族，覆盖文本、代码、视觉和多种参数规模，适合本地部署与微调。", "阿里云百炼");
+    if (/qwen3/.test(n)) return pick("Qwen3 系列包含多种开源权重尺寸和闭源 API 型号，覆盖通用对话、推理、代码与多模态场景。", "阿里云百炼");
+  }
+  if (lab === "zhipu") {
+    if (/glm[- ]?5\.4/.test(n)) return pick("GLM-5.4 是智谱新一代旗舰模型，原生支持视觉理解，采用 Loop Transformer 架构，重点提升推理、编程和 Agent 能力。", "智谱 bigmodel.cn");
+    if (/glm[- ]?5\.3/.test(n)) return pick("GLM-5.3 系列是智谱的旗舰通用模型，覆盖 1M 上下文、视觉理解和多种推理档位，适合复杂任务与 Agent 工作流。", "智谱 bigmodel.cn");
+    if (/glm[- ]?5/.test(n)) return pick("GLM-5 系列是智谱的旗舰模型家族，强调推理、编程和工具调用，提供 Turbo、V 等多条产品线。", "智谱 bigmodel.cn");
+    if (/glm[- ]?4\.7/.test(n)) return pick("GLM-4.7 系列是智谱上一代通用模型，覆盖对话、视觉和免费/低价 Flash 档位，适合日常任务与成本敏感场景。", "智谱 bigmodel.cn");
+    if (/glm[- ]?4\.[56]/.test(n)) return pick("GLM-4.5 / 4.6 系列是智谱的开源与 API 模型家族，覆盖通用对话、代码、视觉和轻量部署。", "智谱 bigmodel.cn");
+  }
+  if (lab === "moonshot") {
+    if (/k3\.1/.test(n)) return pick("Kimi K3.1 Pro 是月之暗面的旗舰模型，面向编程、复杂推理和 Agent 工作流，支持 1M 上下文与多模态输入。", "Kimi 开放平台");
+    if (/k3/.test(n)) return pick("Kimi K3 是月之暗面的旗舰模型，强调长上下文、推理和 Agent 能力，支持文本与视觉输入。", "Kimi 开放平台");
+    if (/k2\.7/.test(n)) return pick("Kimi K2.7 Code 面向编程与代码 Agent 场景，支持长上下文和工具调用，强调代码任务的稳定性。", "Kimi 开放平台");
+    if (/k2\.6/.test(n)) return pick("Kimi K2.6 是 K2 系列的推理与 Agent 增强版本，兼顾长上下文、代码和工具调用。", "Kimi 开放平台");
+    if (/k2\.5/.test(n)) return pick("Kimi K2.5 是 K2 系列的通用模型，主打长上下文、中文对话和性价比。", "Kimi 开放平台");
+  }
+  if (lab === "minimax") {
+    if (/m4/.test(n)) return pick("MiniMax M4 是 MiniMax 的旗舰开源权重多模态推理模型，面向 Agent、长上下文和复杂任务，强调成本效率。", "MiniMax 开放平台");
+    if (/m3\.1/.test(n)) return pick("MiniMax M3.1 Flash 是面向 Agent 场景的高性价比模型，降低了综合使用成本，适合高频工具调用。", "MiniMax 开放平台");
+    if (/m3/.test(n)) return pick("MiniMax M3 是 MiniMax 的通用旗舰模型，支持长上下文、推理和 Agent 工作流。", "MiniMax 开放平台");
+    if (/m2/.test(n)) return pick("MiniMax M2 系列是 MiniMax 的上一代通用模型，覆盖对话、代码和 Agent 场景。", "MiniMax 开放平台");
+  }
+  if (lab === "bytedance") {
+    if (/2\.1/.test(n)) return pick("豆包 Seed 2.1 系列是字节跳动的新一代旗舰模型，覆盖 Pro、Turbo 等档位，面向复杂推理、多模态和 Agent 任务。", "火山方舟");
+    if (/2\.0/.test(n)) return pick("豆包 Seed 2.0 系列是字节跳动的旗舰模型家族，提供 Pro、Code、Lite 等版本，覆盖通用、编程和多模态场景。", "火山方舟");
+    if (/1\.6/.test(n)) return pick("豆包 Seed 1.6 系列是字节跳动的通用模型，提供标准版和 Flash 版，适合对话、代码和高性价比推理。", "火山方舟");
+    if (/1\.5/.test(n)) return pick("豆包 1.5 系列是字节跳动的上一代通用模型，覆盖 Pro、Lite、Vision 和长上下文版本。", "火山方舟");
+  }
+  if (lab === "tencent") {
+    if (/hy4/.test(n)) return pick("腾讯混元 Hy4 系列面向 Agent 与复杂任务，提供标准版和 Flash 版，支持长上下文、工具调用和多模态理解。", "腾讯云混元");
+    if (/hy3/.test(n)) return pick("腾讯混元 Hy3 是面向日常高频场景的通用模型，兼顾推理、工具调用和成本效率。", "腾讯云混元");
+    if (/hy-mt/.test(n)) return pick("混元 Hy-MT 系列是腾讯的翻译专用模型，面向多语言互译和低延迟场景。", "腾讯云混元");
+  }
+  if (lab === "baidu") {
+    if (/ernie[- ]?5\.5/.test(n)) return pick("文心 ERNIE 5.5 系列是百度新一代旗舰模型，面向中文知识、推理、搜索和产业场景。", "百度千帆");
+    if (/ernie[- ]?5/.test(n)) return pick("文心 ERNIE 5 系列是百度的通用大模型，覆盖中文对话、知识问答、推理和工具调用。", "百度千帆");
+    return pick("文心 ERNIE 系列是百度的中文大模型产品线，面向知识、搜索、办公和产业应用。", "百度千帆");
+  }
+  if (lab === "iflytek") return pick("星火 Spark 系列是科大讯飞的中文大模型，面向对话、办公、教育、翻译和企业场景。", "讯飞开放平台");
+  if (lab === "stepfun") {
+    if (/step[- ]?5/.test(n)) return pick("Step 5 是阶跃星辰面向 Agentic Work 的旗舰模型，原生支持文本、图片和视频输入，强调低 Token 消耗与复杂任务执行。", "阶跃星辰开放平台");
+    if (/3\.7/.test(n)) return pick("Step 3.7 Flash 是阶跃星辰的多模态推理模型，支持图片/视频理解和多档推理强度。", "阶跃星辰开放平台");
+    return pick("Step 系列是阶跃星辰的多模态与 Agent 模型产品线。", "阶跃星辰开放平台");
+  }
+  if (lab === "xiaomi") {
+    if (/v2\.6/.test(n)) return pick("小米 MiMo-V2.6 系列面向推理、Agent 和高性价比场景，提供 Pro、Flash、UltraSpeed 等版本。", "小米 MiMo 开放平台");
+    if (/v2\.5/.test(n)) return pick("小米 MiMo-V2.5 是面向端侧和通用推理的模型，强调成本效率。", "小米 MiMo 开放平台");
+  }
+  if (lab === "openai") {
+    if (/gpt-oss/.test(n)) return pick("GPT-OSS 是 OpenAI 的开源权重模型系列，适合本地部署、研究和二次开发。", "OpenAI 官网");
+    if (/(^|[\s-])o[134]($|[\s-])/.test(n)) return pick("OpenAI o 系列是面向复杂推理的模型，强调数学、代码和深度思考能力。", "OpenAI 官网");
+    if (/gpt-6/.test(n)) return pick("GPT-6 系列是 OpenAI 的旗舰通用模型，面向复杂推理、编程、多模态和 Agent 工作流。", "OpenAI 官网");
+    if (/gpt-5/.test(n)) return pick("GPT-5 系列是 OpenAI 的上一代旗舰通用模型，覆盖推理、编程和多模态任务。", "OpenAI 官网");
+    if (/gpt-4/.test(n)) return pick("GPT-4 系列是 OpenAI 的通用大模型产品线，覆盖文本、视觉和工具调用。", "OpenAI 官网");
+    return pick("OpenAI 的 GPT 系列通用大模型，覆盖推理、编程、多模态和工具调用。", "OpenAI 官网");
+  }
+  if (lab === "anthropic") {
+    if (/fable/.test(n)) return pick("Claude Fable 是 Anthropic 的独立产品线，面向长上下文、复杂推理和持续 Agent 任务。", "Anthropic 官网");
+    return pick("Claude 系列是 Anthropic 的通用大模型，强调长上下文、编程、复杂推理和安全性。", "Anthropic 官网");
+  }
+  if (lab === "google") {
+    if (/gemma/.test(n)) return pick("Gemma 是 Google 的开源权重模型系列，适合本地部署、研究和二次微调。", "Google 官网");
+    return pick("Gemini 系列是 Google 的原生多模态模型，覆盖文本、图像、音频和视频理解。", "Google 官网");
+  }
+  if (lab === "meta") return pick("Llama 系列是 Meta 的开源权重模型，覆盖多种参数规模，适合自部署、研究和微调。", "Meta 官网");
+  if (lab === "xai") return pick("Grok 系列是 xAI 的通用模型，强调实时信息、推理和工具调用。", "xAI 官网");
+  if (lab === "mistral") return pick("Mistral 系列是法国 Mistral 的模型家族，覆盖轻量、旗舰、代码和开源权重。", "Mistral 官网");
+  const fallback = LAB_INFO[lab]?.summary || "该模型暂无简介。";
+  return pick(fallback, LABS[lab]?.country === "CN" ? "国内官网" : "厂商官网");
+}
+
 const OR_PREFIX = {
   openai: "openai",
   anthropic: "anthropic",
@@ -772,6 +859,7 @@ async function main() {
     const seriesId = `${rec.lab}-${cleanKey(series) || "other"}`;
     const subseriesId = `${rec.lab}-${cleanKey(subseries) || "other"}`;
     const labInfo = LAB_INFO[rec.lab] || {};
+    const intro = introZhFor(rec.lab, rec.name);
     const model = normalizeRecord({
       ...rec,
       id: slugify(rec.lab, rec.name),
@@ -779,7 +867,11 @@ async function main() {
       subseries,
       seriesId,
       subseriesId,
-      summary: rec.summary || labInfo.summary || "",
+      summary: intro.zh,
+      introZh: intro.zh,
+      introZhSource: intro.source,
+      introEn: rec.description || null,
+      introEnSource: rec.description ? "OpenRouter / 厂商英文简介" : null,
       description: rec.description || null,
       links: labInfo.links || null,
       labLabel: LABS[rec.lab].label,

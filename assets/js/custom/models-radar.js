@@ -59,6 +59,7 @@
         hoverChart: null,
         hoverTimeline: null,
         detailId: null,
+        introLang: "zh",
     };
 
     const $ = (selector) => document.querySelector(selector);
@@ -963,10 +964,21 @@
             ? [["domestic", "国内官网"], ["international", "国际官网"]]
             : [["domestic", "中文官网"], ["international", "国际官网"]];
         const about = `<section class="models-drawer-section models-drawer-about">
-            <h3>模型简介</h3>
-            <p class="models-drawer-summary">${esc(model.summary || "")}</p>
-            ${model.description ? `<p class="models-drawer-desc-preview">${esc(model.description.length > 260 ? `${model.description.slice(0, 260)}…` : model.description)}</p>` : ""}
-            ${model.description ? `<details class="models-drawer-desc"><summary>展开完整官方简介（英文）</summary><p>${esc(model.description)}</p></details>` : ""}
+            <div class="models-intro-head">
+                <h3>模型简介</h3>
+                <div class="models-intro-switch" role="group" aria-label="简介语言">
+                    <button type="button" data-intro-lang="zh" class="${state.introLang === "zh" ? "is-active" : ""}" aria-pressed="${state.introLang === "zh"}">中文</button>
+                    <button type="button" data-intro-lang="en" class="${state.introLang === "en" ? "is-active" : ""}" aria-pressed="${state.introLang === "en"}">English</button>
+                </div>
+            </div>
+            <div class="models-intro-panel" data-intro-panel="zh" ${state.introLang === "zh" ? "" : "hidden"}>
+                <p>${esc(model.introZh || model.summary || "暂无中文简介。")}</p>
+                <p class="models-intro-source">中文来源：${links.domestic ? `<a href="${esc(links.domestic)}" target="_blank" rel="noopener noreferrer">${model.country === "CN" ? "国内官网" : "中文官网"} ↗</a>` : "厂商官网"}${model.introZhSource ? ` · ${esc(model.introZhSource)}` : ""}</p>
+            </div>
+            <div class="models-intro-panel" data-intro-panel="en" ${state.introLang === "en" ? "" : "hidden"}>
+                ${model.introEn ? `<p>${esc(model.introEn)}</p>` : `<p class="models-intro-empty">暂无英文简介。</p>`}
+                <p class="models-intro-source">英文来源：${links.international ? `<a href="${esc(links.international)}" target="_blank" rel="noopener noreferrer">国际官网 ↗</a>` : "厂商官网"}${model.introEnSource ? ` · ${esc(model.introEnSource)}` : ""}</p>
+            </div>
             <div class="models-drawer-links">
                 ${linkLabels.filter(([key]) => links[key]).map(([key, label]) => `<a href="${esc(links[key])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join("")}
             </div>
@@ -1010,6 +1022,19 @@
             model.note ? `<p class="models-drawer-note">${esc(model.note)}</p>` : "",
             model.source ? `<p class="models-drawer-note">来源：${esc(model.source)}</p>` : "",
         ].join("");
+        body.querySelectorAll("[data-intro-lang]").forEach((button) => {
+            button.addEventListener("click", () => {
+                state.introLang = button.dataset.introLang;
+                body.querySelectorAll("[data-intro-lang]").forEach((item) => {
+                    const active = item.dataset.introLang === state.introLang;
+                    item.classList.toggle("is-active", active);
+                    item.setAttribute("aria-pressed", String(active));
+                });
+                body.querySelectorAll("[data-intro-panel]").forEach((panel) => {
+                    panel.hidden = panel.dataset.introPanel !== state.introLang;
+                });
+            });
+        });
         drawer.classList.add("is-open");
         drawer.setAttribute("aria-hidden", "false");
         drawer.inert = false;
