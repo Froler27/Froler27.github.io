@@ -133,6 +133,7 @@
         <span><i class="models-dot-latest"></i>系列最新</span>
       </div>
       <p class="models-chart-note"><strong>混合价格</strong> =（3 × 输入价 + 1 × 输出价）÷ 4，单位是每百万 tokens；输入:输出按 3:1 计。横轴用<strong>对数刻度</strong>：等距代表倍数关系（10×），方便同时看清几毛钱和几十块的模型。灰色 = 存在更便宜且更聪明的模型。仅显示有 AA 数据的型号；未上 AA 榜的型号（如部分豆包/文心）只出现在表格与时间线。</p>
+      <p class="models-chart-note">价格默认人民币：国内厂商优先展示中国区官方人民币价；没有官方人民币价的型号标 <span class="models-approx">≈</span>（按数据日汇率换算）。切到美元显示海外美元价。</p>
       <p class="models-chart-note models-era-note">AA 在 {{ $data.index_era.boundary }} 左右把 Intelligence Index 从 {{ $data.index_era.previous }} 换成 {{ $data.index_era.current }}，评测组成和权重变了，旧分数与当前分数<strong>不可直接比较</strong>。默认只画当前口径；勾选「含旧指数口径」仅作历史参考。</p>
       <p class="models-chart-count" id="models-chart-count"></p>
     </div>
@@ -188,7 +189,7 @@
       </div>
       <span class="models-hint" id="models-table-count"></span>
     </div>
-    <p class="models-table-legend"><span class="models-latest"><i></i>最新</span> 标记表示该系列最新一批发布的型号</p>
+    <p class="models-table-legend"><span class="models-latest"><i></i>最新</span> 标记表示该系列最新一批发布的型号 · <span class="models-approx">≈</span> 表示人民币为汇率换算（非国内官方价）</p>
     <div class="models-table-tools">
       <details class="models-series models-series-inline" id="models-table-series">
         <summary>
@@ -249,10 +250,10 @@
             <td>{{ .series }}</td>
             <td>{{ if .release }}{{ if eq .releasePrecision "month" }}{{ substr .release 0 7 }}（月）{{ else }}{{ .release }}{{ end }}{{ else }}—{{ end }}</td>
             <td>{{ with .aaIndex }}{{ . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .cny.input }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .cny.output }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .cny.cached }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .cny.blended }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
+            <td>{{ if .cny.input }}{{ if ne .cnySource "official" }}≈{{ end }}¥{{ printf "%.2f" .cny.input }}{{ else }}—{{ end }}</td>
+            <td>{{ if .cny.output }}{{ if ne .cnySource "official" }}≈{{ end }}¥{{ printf "%.2f" .cny.output }}{{ else }}—{{ end }}</td>
+            <td>{{ if .cny.cached }}{{ if ne .cnySource "official" }}≈{{ end }}¥{{ printf "%.2f" .cny.cached }}{{ else }}—{{ end }}</td>
+            <td>{{ if .cny.blended }}{{ if ne .cnySource "official" }}≈{{ end }}¥{{ printf "%.2f" .cny.blended }}{{ else }}—{{ end }}</td>
             <td>{{ with .context }}{{ printf "%.0f" . }}{{ else }}—{{ end }}</td>
           </tr>
           {{- end }}
@@ -267,7 +268,7 @@
       <a href="https://aiapiindex.com/" target="_blank" rel="noopener">AI API Index</a>（官方价格、上下文、Arena Elo、GPQA、SWE-bench）、
       <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>（在售型号、上下文、模态）。
     </p>
-    <p>榜单口径不同，排名不能直接互换；单任务成本来自 AA 的评测套件，和聊天场景的实际账单会有差异。价格默认人民币：美元价格按 {{ $data.fx.date }} 的 1 USD = {{ $data.fx.usd_cny }} CNY 折算；中国厂商官方人民币价保留原价。数据日期：{{ $data.as_of }}。</p>
+    <p>榜单口径不同，排名不能直接互换；单任务成本来自 AA 的评测套件，和聊天场景的实际账单会有差异。价格默认人民币：国内厂商优先使用官方人民币价，没有官方价或海外模型用 ≈ 按 {{ $data.fx.date }} 的 1 USD = {{ $data.fx.usd_cny }} CNY 折算；美元显示海外价。数据日期：{{ $data.as_of }}。</p>
   </footer>
 </section>
 

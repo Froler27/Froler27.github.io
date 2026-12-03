@@ -20,11 +20,13 @@ hugo --cleanDestinationDir
 | [OpenRouter](https://openrouter.ai/models) | 在售型号、上下文、模态、价格 | 公开 API |
 | [EvanZhouDev/ai-model-index](https://github.com/EvanZhouDev/ai-model-index) | AA 的 GPQA / HLE / LiveCodeBench / AIME Top 30 | 每日更新，读取 jsDelivr JSON |
 | [open.er-api.com](https://open.er-api.com/v6/latest/USD) | 数据日 USD/CNY 汇率 | 构建时拉取；失败沿用上次汇率 |
+| `data/models-cny.json` | 国内厂商中国区官方人民币价 | 手工维护，优先于汇率换算 |
 | `data/models-extra.json` | 不在上述目录中的型号（豆包、星火、Step 等） | 手工维护，中国厂商优先记录官方人民币价 |
 
 ## 口径
 
-- **默认人民币**：页面价格默认显示 ¥，可切到 $。模型记录同时保存 USD 与 CNY（`cny`）字段；中国厂商手工维护的官方人民币价优先，其余按数据日 `fx.usd_cny` 折算。
+- **默认人民币**：页面价格默认显示 ¥，可切到 $。国内厂商优先使用中国区官方人民币价（`data/models-cny.json`）；没有官方人民币价的型号显示 `≈`（按数据日 `fx.usd_cny` 汇率换算）。海外美元价单独保留，切到美元时显示。
+- **双区域价格**：同一模型在中国区与海外可能定价不同，页面不再简单把美元价乘汇率当作国内价；详情抽屉会同时列出国内人民币价与海外美元价。
 - **AA 智能指数**：Artificial Analysis Intelligence Index，综合 agentic、coding、long-context、knowledge 等评测；同一基础型号取最高推理档位。AA 在 2026-10-24 左右从 v4.3 重组为 v5，旧分数与当前分数不可直接比较；`aaEra` 标记 `current` / `v4.3` / `pre-v4.3`，页面默认只画当前口径，旧口径灰点可开关显示。
 - **单任务成本**：AA 评测套件完成一个任务的平均账单成本（含 reasoning token），不是聊天场景的固定单价；人民币值为美元值 × 数据日汇率。
 - **混合价格**：输入:输出 = 3:1 的每百万 token 加权价，即 `(3×输入 + 输出) ÷ 4`；缓存和 batch 另计。页面横轴为对数刻度（等距 = 倍数关系）。

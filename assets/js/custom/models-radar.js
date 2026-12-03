@@ -92,12 +92,26 @@
         if (model.cny && isNum(model.cny[field])) return Number(model.cny[field]);
         return Number(model[field]) * fx;
     }
-    function fmtMoney(value) {
+    function fmtCurrency(value, symbol, approx = false) {
         if (value == null || !Number.isFinite(Number(value))) return "—";
         const n = Number(value);
-        if (n === 0) return `${currencySymbol()}0`;
+        if (n === 0) return `${approx ? "≈" : ""}${symbol}0`;
         const digits = n < 0.01 ? 3 : n < 100 ? 2 : 1;
-        return `${currencySymbol()}${n.toFixed(digits)}`;
+        return `${approx ? "≈" : ""}${symbol}${n.toFixed(digits)}`;
+    }
+    function fmtMoney(value) {
+        return fmtCurrency(value, currencySymbol());
+    }
+    function fmtCnyValue(value, approx = false) {
+        return fmtCurrency(value, "¥", approx);
+    }
+    function fmtUsdValue(value) {
+        return fmtCurrency(value, "$");
+    }
+    function fmtModelPrice(model, field) {
+        const value = modelPrice(model, field);
+        const approx = state.currency === "CNY" && model.cnySource !== "official";
+        return fmtCurrency(value, currencySymbol(), approx);
     }
     function fmtContext(value) {
         if (!value) return "—";
@@ -240,8 +254,8 @@
         const rows = [
             ["AA 指数", fmtNumber(model.aaIndex)],
             ["指数口径", model.aaEra === "current" ? data.index_era?.current || "当前" : model.aaEraLabel || "旧口径"],
-            ["单任务成本", fmtMoney(modelPrice(model, "costPerTask"))],
-            ["混合价 /1M", fmtMoney(modelPrice(model, "blended"))],
+            ["单任务成本", fmtModelPrice(model, "costPerTask")],
+            ["混合价 /1M", fmtModelPrice(model, "blended")],
             ["上下文", fmtContext(model.context)],
             ["发布", fmtDate(model.release, model.releasePrecision)],
         ];
@@ -755,7 +769,7 @@
         if (!isNum(value)) return "—";
         const unit = bench && bench.unit ? bench.unit : "";
         if (metric === "context") return fmtContext(value);
-        if (metric === "costPerTask" || metric === "blended") return fmtMoney(modelPrice(model, metric));
+        if (metric === "costPerTask" || metric === "blended") return fmtModelPrice(model, metric);
         if (unit === "%") return `${Number(value).toFixed(1)}%`;
         if (metric === "elo") return String(Math.round(value));
         if (metric === "speed") return `${Math.round(value)} tok/s`;
@@ -816,7 +830,8 @@
                 const rows = COMPARE_METRICS.map((metric) => {
                     const value = metric.price ? modelPrice(model, metric.key) : model[metric.key];
                     const isBest = isNum(value) && Number(value) === bestMap[metric.key];
-                    return `<dt>${esc(metric.label)}</dt><dd class="${isBest ? "best" : ""}">${esc(isNum(value) ? metric.format(value) : "—")}</dd>`;
+                    const display = metric.price ? fmtModelPrice(model, metric.key) : isNum(value) ? metric.format(value) : "—";
+                    return `<dt>${esc(metric.label)}</dt><dd class="${isBest ? "best" : ""}">${esc(display)}</dd>`;
                 }).join("");
                 return `<article class="models-compare-card" data-id="${esc(model.id)}">
           <h3>${esc(model.name)}${model.seriesLatest ? ' <span class="models-latest"><i></i>最新</span>' : ""}</h3>
@@ -856,12 +871,12 @@
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
           <td>${esc(fmtContext(model.context))}</td>
-          <td>${esc(fmtMoney(modelPrice(model, "input")))}</td>
-          <td>${esc(fmtMoney(modelPrice(model, "output")))}</td>
-          <td>${esc(fmtMoney(modelPrice(model, "cached")))}</td>
-          <td class="models-price">${esc(fmtMoney(modelPrice(model, "blended")))}</td>
+          <td>${esc(fmtModelPrice(model, "input"))}</td>
+          <td>${esc(fmtModelPrice(model, "output"))}</td>
+          <td>${esc(fmtModelPrice(model, "cached"))}</td>
+          <td class="models-price">${esc(fmtModelPrice(model, "blended"))}</td>
           <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}${era}</td>
-          <td>${esc(fmtMoney(modelPrice(model, "costPerTask")))}</td>
+          <td>${esc(fmtModelPrice(model, "costPerTask"))}</td>
           <td>${esc(isNum(model.elo) ? String(Math.round(model.elo)) : "—")}</td>
           <td>${esc(fmtPct(model.gpqa))}</td>
           <td>${esc(fmtPct(model.swe))}</td>
@@ -930,11 +945,14 @@
         $("#models-drawer-meta").textContent = `${model.series}${model.subseries && model.subseries !== model.series ? ` / ${model.subseries}` : ""} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}`;
         const body = $("#models-drawer-body");
         const price = [
-            ["输入 / 1M", fmtMoney(modelPrice(model, "input"))],
-            ["输出 / 1M", fmtMoney(modelPrice(model, "output"))],
-            ["缓存输入 / 1M", fmtMoney(modelPrice(model, "cached"))],
-            ["混合价 / 1M", fmtMoney(modelPrice(model, "blended"))],
-            ["单任务成本", fmtMoney(modelPrice(model, "costPerTask"))],
+            ["国内输入（¥）", fmtCnyValue(model.cny?.input, model.cnySource !== "official")],
+            ["国内输出（¥）", fmtCnyValue(model.cny?.output, model.cnySource !== "official")],
+            ["国内缓存（¥）", fmtCnyValue(model.cny?.cached, model.cnySource !== "official")],
+            ["国内混合价（¥）", fmtCnyValue(model.cny?.blended, model.cnySource !== "official")],
+            ["海外输入（$）", fmtUsdValue(model.input)],
+            ["海外输出（$）", fmtUsdValue(model.output)],
+            ["海外缓存（$）", fmtUsdValue(model.cached)],
+            ["单任务成本", fmtModelPrice(model, "costPerTask")],
         ];
         const basic = [
             ["厂商", model.labLabel],
@@ -968,9 +986,9 @@
         ];
         body.innerHTML = [
             drawerSection("基础信息", basic),
-            drawerSection("价格", price),
+            drawerSection("价格（国内 / 海外）", price),
             drawerSection("能力 / 榜单", scores),
-            `<p class="models-drawer-note">价格单位：${state.currency === "CNY" ? "人民币 ¥" : "美元 $"}；默认人民币。美元价格按 ${esc(data.fx?.date || "数据日")} 的 1 USD = ¥${esc(fx)} 折算，中国厂商官方人民币价保留原价。</p>`,
+            `<p class="models-drawer-note">国内价优先使用厂商官方人民币价${model.cnySource === "official" ? `（来源：${esc(model.cnySourceLabel || "官方")}）` : "；此型号没有官方人民币价，≈ 表示按数据日汇率换算。海外美元价单独保留。"}</p>`,
             model.note ? `<p class="models-drawer-note">${esc(model.note)}</p>` : "",
             model.source ? `<p class="models-drawer-note">来源：${esc(model.source)}</p>` : "",
         ].join("");

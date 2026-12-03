@@ -671,6 +671,22 @@ body.models-body {
     background: currentColor;
 }
 
+.models-approx {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-weight: 600;
+}
+
+:root[data-theme="light"] .models-approx {
+    color: var(--accent-deep);
+}
+
+@media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] .models-approx {
+        color: var(--accent-deep);
+    }
+}
+
 .models-table-legend {
     display: flex;
     align-items: center;

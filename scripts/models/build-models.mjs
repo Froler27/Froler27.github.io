@@ -15,6 +15,7 @@ const ROOT = path.resolve(import.meta.dirname, "..", "..");
 const CACHE = path.join(ROOT, ".preview", "model-data");
 const OUT = path.join(ROOT, "data", "models.json");
 const EXTRA = path.join(ROOT, "data", "models-extra.json");
+const CNY = path.join(ROOT, "data", "models-cny.json");
 const UA = "Mozilla/5.0 (compatible; quanpu-models/1.0)";
 
 const LABS = {
@@ -513,8 +514,17 @@ async function loadBenchmarkTop() {
   return out;
 }
 
-async function loadFx() {
+async function loadCnyOverrides() {
   try {
+    const rows = JSON.parse(await fs.readFile(CNY, "utf8"));
+    return rows.filter((row) => row && row.lab && row.name && row.input != null && row.output != null);
+  } catch (error) {
+    log(`  ! models-cny.json: ${error.message}`);
+    return [];
+  }
+}
+
+async function loadFx() {  try {
     const data = JSON.parse(await fetchText("https://open.er-api.com/v6/latest/USD"));
     const rate = Number(data.rates?.CNY);
     if (rate > 0) {
@@ -603,6 +613,7 @@ async function main() {
   log("→ 拉取 USD/CNY 汇率 …");
   const fx = await loadFx();
   log(`  1 USD = ${fx.usd_cny} CNY（${fx.date}，${fx.source}）`);
+  const cnyOverrides = await loadCnyOverrides();
 
   const map = new Map();
   // llm-frontier 同一基础型号会按推理档位出现多行：保留智能指数最高的那行，避免低档位覆盖高档位。
@@ -707,6 +718,8 @@ async function main() {
       blended: cnyBlended,
       costPerTask: money(model.costPerTask != null ? model.costPerTask * fx.usd_cny : null, 4),
     };
+    model.cnySource = model.priceCny ? "official" : "converted";
+    model.cnySourceLabel = model.priceCnySource || (model.priceCny ? "国内官方价" : "按汇率换算");
     models.push(model);
   }
 
@@ -726,6 +739,29 @@ async function main() {
     if (a.retired !== b.retired) return a.retired ? 1 : -1;
     return String(b.release || "").localeCompare(String(a.release || ""));
   });
+
+  // 国内厂商官方人民币价覆盖：不改变海外美元价，只替换 cny 展示
+  if (cnyOverrides.length) {
+    const overrideByKey = new Map(cnyOverrides.map((row) => [key(row.lab, row.name), row]));
+    finalModels.forEach((model) => {
+      const override = overrideByKey.get(key(model.lab, model.name));
+      if (!override) return;
+      const input = Number(override.input);
+      const output = Number(override.output);
+      const cached = override.cached == null ? null : Number(override.cached);
+      model.priceCny = { input, output, cached };
+      model.priceCnySource = override.source || "国内官方价";
+      model.cny = {
+        input,
+        output,
+        cached,
+        blended: money((3 * input + output) / 4),
+        costPerTask: model.cny?.costPerTask ?? null,
+      };
+      model.cnySource = "official";
+      model.cnySourceLabel = override.source || "国内官方价";
+    });
+  }
 
   // 每个系列标记最新一批型号：同日发布的多个变体都算最新
   const latestDateBySeries = new Map();
@@ -763,6 +799,10 @@ async function main() {
       boundary: "2026-10-24",
       previous: "v4.3",
       note: "Artificial Analysis 在 2026-10-24 左右把 Intelligence Index 从 v4.3 换成 v5，评测组成和权重变了，旧分数与当前分数不可直接比较。页面默认只画当前口径，旧口径模型可在图例开关中查看。",
+    },
+    cny_pricing: {
+      officialModels: finalModels.filter((model) => model.cnySource === "official").length,
+      note: "国内厂商优先展示中国区官方人民币价；没有官方人民币价的型号用 ≈ 表示按数据日汇率换算。海外美元价单独保留，切到美元时显示。",
     },
     sources: [
       { name: "Artificial Analysis", url: "https://artificialanalysis.ai/", via: "llm-frontier", note: "智能指数、单任务成本、能力分" },
