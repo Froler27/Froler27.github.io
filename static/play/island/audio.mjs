@@ -86,6 +86,8 @@ function synth(ctx) {
     });
     switch(name) {
       case 'swing': sweep(effects,t,440,4200,.25,.38,.074); break;
+      case 'heavySwing': sweep(effects,t,290,3300,.32,.46,.11); break;
+      case 'perfectDodge': chime([78,85],.065); break;
       case 'dodge': sweep(effects,t,2200,240,.34,.38,.035); break;
       case 'charge': tone(effects,t,248,.39,.08,'triangle',.07,496); break;
       case 'rush': sweep(effects,t,1600,360,.33,.32,.04); break;
@@ -176,7 +178,8 @@ export function createAudio(root,orbit) {
       }
       if (!voices || paused || !+effects.value) return;
       const {cue}=voices;
-      if (c.swing>old.swing) cue('swing');
+      if (c.swingId !== old.swingId) cue(c.stroke === 3 || c.counterSwing ? 'heavySwing' : 'swing');
+      if (c.perfectDodge !== old.perfectDodge) cue('perfectDodge');
       if (c.dodge>old.dodge) cue('dodge');
       if (c.impact.id!==old.impact.id) cue(c.impact.kind);
       c.enemies.forEach((e,i)=>{

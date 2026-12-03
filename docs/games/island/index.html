@@ -216,7 +216,7 @@
       <label>音乐 <input id="island-music" type="range" min="0" max="100" value="45"></label>
       <label>音效 <input id="island-sfx" type="range" min="0" max="100" value="65"></label>
       <label><input id="island-shake" type="checkbox" checked> 命中时轻震镜头</label>
-      <p id="island-help">点击画面锁定鼠标，移动鼠标转镜头，滚轮缩放，Esc 释放鼠标。W/A/S/D 移动，Shift 冲刺，空格跳跃，F 互动或在营地回血。锁定后按住左键或 J 连续挥剑，右键或 K 闪避（移动时沿移动方向，站定时后撤）。小地图红点是怪物，红色标线是攻击范围。潮灵扑空后反击可打双倍伤害。岩卫砸地后才会露出破绽，打背部金晶可造成三倍伤害。触屏可拖动镜头并按住方向按钮移动。</p>
+      <p id="island-help">点击画面锁定鼠标，移动鼠标转镜头，滚轮缩放，Esc 释放鼠标。W/A/S/D 移动，Shift 冲刺，空格跳跃，F 互动或在营地回血。锁定后按住左键或 J 打出三段连击，第三剑更重。右键或 K 闪避（移动时沿移动方向，站定时后撤）。用闪避躲过近身攻击可强化下一剑。小地图红点是怪物，红色标线是攻击范围。潮灵扑空后反击可打双倍伤害。岩卫砸地后才会露出破绽，打背部金晶可造成三倍伤害。触屏可拖动镜头并按住方向按钮移动。</p>
       <p>松林灯塔旁的紫晶可以借岩卫砸地击碎，也可以击败守塔岩卫解封。白点为当前位置，菱形为灯塔，方形为营地。</p>
       <a class="island-back" href="/games/">返回游戏</a>
     </details>
@@ -228,7 +228,7 @@
     <span id="island-notice" role="status"></span>
     <div class="island-context"><button type="button" id="island-interact" disabled>F</button><p id="island-hint">靠近灯塔或营地可互动</p>
       </div>
-    <div class="island-actions"><button id="island-attack"><b>⚔</b>攻击 J</button><button id="island-dodge"><b>»</b>闪避 K</button></div>
+    <div class="island-actions"><span id="island-combo" hidden></span><button id="island-attack"><b>⚔</b>攻击 J</button><button id="island-dodge"><b>»</b>闪避 K</button></div>
     </div>
     <div class="island-touch" aria-label="触屏移动">
         <button type="button" data-island-direction="north" aria-label="向北">↑</button>

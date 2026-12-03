@@ -102,9 +102,12 @@ export function createTraveler() {
     hips.position.y = 0.52 + 0.019 * stride * Math.abs(Math.sin(phase));
     spine.rotation.x = -0.14 * stride + 0.023 * Math.sin(time * 2);
     if (combat.dodge) spine.rotation.x -= .55;
-    const phaseOfSwing = combat.swing ? 1 - combat.swing / .42 : 0;
+    const phaseOfSwing = combat.swingProgress ?? 0;
     const reach = Math.sin(Math.PI * phaseOfSwing);
-    spine.rotation.y = -.58 * Math.sin(2 * Math.PI * phaseOfSwing);
+    const direction = combat.stroke === 2 ? -1 : 1;
+    const heavy = combat.stroke === 3 || combat.counterSwing;
+    spine.rotation.y = -direction * (heavy ? .8 : .58) * Math.sin(2 * Math.PI * phaseOfSwing);
+    if (heavy) spine.rotation.x += .22 * Math.sin(phaseOfSwing * Math.PI * 2);
     head.rotation.z = 0.018 * Math.sin(time * 1.4);
     for (const { arm, elbow, thigh, knee, sign } of limbs) {
       const swing = sign * Math.sin(phase) * stride;
@@ -115,7 +118,7 @@ export function createTraveler() {
       elbow.rotation.x = 0.15 + 0.45 * stride;
       if (sign === 1) {
         arm.rotation.y = spine.rotation.y;
-        arm.rotation.x += .85 * reach;
+        arm.rotation.x += (heavy ? 1.5 : .85) * reach;
         elbow.rotation.x -= .87 * reach;
       }
     }

@@ -95,25 +95,25 @@ function swordRibbon(player) {
   const material = new T.ShaderMaterial({
     ...glow,
     side: T.DoubleSide,
-    uniforms: { phase: { value: 0 } },
+    uniforms: { phase: { value: 0 }, direction: { value: 1 }, heavy: { value: 0 } },
     vertexShader: `
- varying vec2 coord;
+ varying vec2 coord; uniform float direction,heavy;
  void main(){
    coord=uv;
    float a=mix(-1.47,1.47,uv.x);
-   float radius=.84+.96*uv.y;
-   vec3 p=vec3(-sin(a)*radius,.68-.28*sin(a)+.09*uv.y,-cos(a)*radius);
+   float radius=.84+(.96+heavy*.35)*uv.y;
+   vec3 p=vec3(-direction*sin(a)*radius,.68-(.28+heavy*.56)*sin(a)+.09*uv.y,-cos(a)*radius);
    gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);
  }`,
     fragmentShader: `
- varying vec2 coord; uniform float phase;
+ varying vec2 coord; uniform float phase,heavy;
  void main(){
    float tail=phase-coord.x;
    float fade=smoothstep(-.06,.03,tail)*(1.-smoothstep(.02,.83,tail));
    float v=(coord.y-.77)/max(.04,fade);
    float blade=exp(-abs(v)*19.)+exp(-abs(v+.18)*55.);
    float streak=exp(-abs(coord.y-.93)*92.);
-   vec3 light=vec3(.02,.64,1.)*exp(-abs(v)*4.)+vec3(.8,1.,1.)*blade+vec3(1.,.7,.2)*streak;
+   vec3 light=mix(vec3(.02,.64,1.),vec3(1.,.46,.04),heavy)*exp(-abs(v)*4.)+vec3(.8,1.,1.)*blade+vec3(1.,.7,.2)*streak;
    gl_FragColor=vec4(light,fade*smoothstep(0.,.08,coord.x)*(1.-smoothstep(.94,1.,coord.x)));
    #include <colorspace_fragment>
  }`,
@@ -121,9 +121,11 @@ function swordRibbon(player) {
   const mesh = new T.Mesh(new T.PlaneGeometry(1, 1, 56, 1), material);
   mesh.frustumCulled = false;
   player.add(mesh);
-  return (swing) => {
-    mesh.visible = swing > 0;
-    material.uniforms.phase.value = (0.39 - swing) * 4.65;
+  return (combat) => {
+    mesh.visible = combat.swing > 0;
+    material.uniforms.phase.value = (combat.swingProgress - .12) * 2.18;
+    material.uniforms.direction.value = combat.stroke === 2 ? -1 : 1;
+    material.uniforms.heavy.value = combat.stroke === 3 || combat.counterSwing ? 1 : 0;
   };
 }
 
@@ -139,11 +141,14 @@ export function createEffects(scene, player) {
     const open = state.lit.includes('forest');
     const ground = (p) => surfaceHeight(p.x, p.y, open);
     const { x, y, z } = player.position;
-    slash(c.swing);
+    slash(c);
     trailTime -= dt;
     const trail = trailTime <= 0;
     if (trail) trailTime = 0.022;
     if (previous) {
+      if (c.perfectDodge !== previous.combat.perfectDodge) {
+        particles.burst(x, y + .45, z, gold, 26, 2.2);
+      }
       if (c.hurt > previous.combat.hurt) particles.burst(x, y + 0.78, z, 0xff6748, 22, 2.3);
       if (c.dodge > previous.combat.dodge) particles.burst(x, y + 0.21, z, cyan, 15, 2);
       if (c.dodge && trail) particles.burst(x, y + 0.58, z, cyan, 5, 0.98);
