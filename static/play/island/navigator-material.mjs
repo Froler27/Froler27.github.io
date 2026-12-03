@@ -3,9 +3,9 @@ import * as THREE from './vendor/three-0.160.1.min.mjs';
 // Kept in a single skinned draw. Each vertex records the surface of its garment piece.
 const cloth = 0, polished = 1, hide = 2, skin = 3, hair = 4;
 const surfaces = new Map([
-  ['#c69a64', polished], ['#c5e7ee', polished],
+  ['#c69a64', polished], ['#b7c6cc', polished],
   ['#563b31', hide], ['#e5b09b', skin], ['#ffffff', skin], ['#aa6865', skin],
-  ['#332936', hair], ['#51404a', hair],
+  ['#382623', hair], ['#574139', hair],
 ]);
 
 export function surfaceKind(tint, geometry) {

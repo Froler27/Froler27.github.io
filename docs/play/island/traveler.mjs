@@ -6,7 +6,7 @@ import { buildNavigator, buildLimbs } from './navigator-model.mjs';
 // joints and their vertices share this mapping, including the sword grip.
 const proportions = [
   [0,0], [0.112,0.138], [0.29,0.442], [0.52,0.832],
-  [0.74,1.153], [0.93,1.49], [0.993,1.61], [1.30,1.894], [1.7,2.25],
+  [0.74,1.075], [0.93,1.394], [0.993,1.515], [1.30,1.80], [1.7,2.15],
 ];
 function heightScale(y) {
   let i = 1;
@@ -70,13 +70,14 @@ export function createTraveler() {
 
   function limb(side) {
     const sign = side === 'left' ? -1 : 1;
-    const armX = sign * 0.22, legX = sign * 0.10;
+    const armX = sign * 0.181, legX = sign * 0.10;
     const arm = joint(side + 'Shoulder', spine, armX, 0.31);
     const elbow = joint(side + 'Elbow', arm, 0, -0.19);
+    const wrist = joint(side + 'Wrist', elbow, 0, -0.192);
     const thigh = joint(side + 'Hip', hips, legX, 0);
     const knee = joint(side + 'Knee', thigh, 0, -0.23);
-    buildLimbs(part, { arm, elbow, thigh, knee, armX, legX });
-    return { arm, elbow, thigh, knee, sign };
+    buildLimbs(part, { arm, elbow, wrist, thigh, knee, armX, legX });
+    return { arm, elbow, wrist, thigh, knee, sign };
   }
   const limbs = [limb('left'), limb('right')];
   hips.updateMatrixWorld(true);
@@ -109,7 +110,11 @@ export function createTraveler() {
     const airborne = jumpHeight > 0.001;
     stride = THREE.MathUtils.damp(stride, airborne ? 0 : Math.min(speed / 7, 1.25), 14, dt);
     phase += speed * dt * 2.3;
-    hips.position.y = hipHeight + 0.019 * stride * Math.abs(Math.sin(phase));
+    const idle = 1 - Math.min(1, stride);
+    const sway = Math.sin(time * 0.85);
+    hips.position.y = hipHeight - .012 * idle + .022 * stride * Math.abs(Math.sin(phase));
+    // Shift the upper body off the rigid vertical line while the legs carry it.
+    spine.rotation.z = (.032 + .014 * sway) * idle + Math.sin(phase) * .042 * stride;
     spine.rotation.x = -0.14 * stride + 0.023 * Math.sin(time * 2);
     if (combat.dodge) spine.rotation.x -= .55;
     const phaseOfSwing = combat.swingProgress ?? 0;
@@ -118,16 +123,21 @@ export function createTraveler() {
     const heavy = combat.stroke === 3 || combat.counterSwing;
     spine.rotation.y = -direction * (heavy ? .8 : .58) * Math.sin(2 * Math.PI * phaseOfSwing);
     if (heavy) spine.rotation.x += .22 * Math.sin(phaseOfSwing * Math.PI * 2);
-    head.rotation.z = 0.018 * Math.sin(time * 1.4);
-    for (const { arm, elbow, thigh, knee, sign } of limbs) {
+    head.rotation.z = -spine.rotation.z * .63;
+    head.rotation.y = Math.sin(time * .72) * .16 * idle * (1-reach);
+    head.rotation.x = -.047 + sway * .029 * idle;
+    for (const { arm, elbow, wrist, thigh, knee, sign } of limbs) {
       const swing = sign * Math.sin(phase) * stride;
-      thigh.rotation.x = airborne ? sign * 0.30 : swing * 0.68;
-      knee.rotation.x = airborne ? -0.62 : -Math.max(0, -swing) * 0.83;
-      arm.rotation.x = airborne ? -0.26 : -swing * 0.66;
-      arm.rotation.z = sign * (airborne ? 0.60 : 0.10);
-      elbow.rotation.x = 0.15 + 0.45 * stride;
+      thigh.rotation.x = airborne ? sign * 0.30 : swing * 0.68 + idle * (sign > 0 ? -.073 : .09);
+      knee.rotation.x = airborne ? -0.62 : -Math.max(0, -swing) * 0.83 - idle * .068;
+      arm.rotation.x = airborne ? -0.26 : -swing * 0.66 + idle * (sign > 0 ? .12 : -.10);
+      arm.rotation.z = sign * (airborne ? .55 : .15 + .042 * stride);
+      elbow.rotation.x = .21 + .45 * stride;
+      wrist.rotation.x = sign > 0 ? -.93 + reach * 1.23 : -.12;
+      wrist.rotation.y = sign > 0 ? -.27 * (1 - reach) : .10;
       if (sign === 1) {
-        arm.rotation.y = spine.rotation.y;
+        arm.rotation.y = spine.rotation.y * .82;
+        arm.rotation.z += direction * reach * .53;
         arm.rotation.x += (heavy ? 1.5 : .85) * reach;
         elbow.rotation.x -= .87 * reach;
       }

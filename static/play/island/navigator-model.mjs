@@ -1,9 +1,10 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { sculptFace } from './navigator-face.mjs';
 
-const navy = '#364e67', midnight = '#273447', teal = '#3d6465', mint = '#739d98';
-const gold = '#c69a64', cream = '#c9b79b', leather = '#563b31';
-const skin = '#e5b09b', hair = '#332936', hairLight = '#51404a';
+const navy = '#36565b', midnight = '#263943', teal = '#497779', mint = '#89b6aa';
+const rust = '#aa5135', scarfLight = '#c76b44';
+const gold = '#c69a64', cream = '#d7c3a7', leather = '#563b31';
+const skin = '#e5b09b', hair = '#382623', hairLight = '#574139';
 
 function ellipsoid(x, y, z) {
   return new THREE.SphereGeometry(1, 20, 12).scale(x, y, z);
@@ -52,96 +53,71 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   const belt = on(hips);
 
   sculptFace(face);
-  face(ellipsoid(0.064, 0.091, 0.068), 0, 0.998, 0.008, skin);
+  part(loft([[0.918,0.061,0.06],[0.95,0.057,0.059],[0.981,0.055,0.062],
+    [1.027,0.067,0.07]]), 0, 0, 0, skin, spine, head, 0.96, 0.045);
   for (const side of [-1, 1]) {
     face(ellipsoid(0.021, 0.034, 0.023).rotateX(-0.27), side * 0.137, 1.107, 0.004, skin);
     face(ellipsoid(0.008, 0.019, 0.015), side * 0.151, 1.111, -0.003, '#aa6865');
-    face(new THREE.TorusGeometry(0.013, 0.0025, 8, 18).rotateY(side * .6),
-      side * 0.15, 1.073, -0.004, gold);
   }
+  face(new THREE.TorusGeometry(0.012, 0.0023, 8, 18).rotateY(-0.6),
+    -0.15, 1.073, -0.004, gold);
 
-  face(ellipsoid(0.151, 0.149, 0.116), 0, 1.136, 0.066, hair);
-  for (let i = 0; i < 13; i++) {
-    const x = (i - 6) * 0.021;
-    const z = 0.147 - Math.abs(x) * 0.45;
-    face(loft([
-      [1.031 + Math.abs(x) * 0.31 + 0.015 * Math.sin(i * 2.6), 0.002, 0.003, x * 1.25, z + 0.024],
-      [1.076, 0.017, 0.018, x * 1.23, z + 0.018],
-      [1.156, 0.023, 0.033, x, z], [1.23, 0.02, 0.022, x * 0.8, 0.055],
-    ], 12), 0, 0, 0, i % 3 === 0 ? hairLight : hair);
+  // Sweep the entire cap to one side, with a continuous silhouette from the crown to the nape.
+  const scalp = [], triangles = [];
+  const sides = 96, rings = 28;
+  for (let j = 0; j <= rings; j++) {
+    for (let i = 0; i < sides; i++) {
+      const t = j / rings;
+      const angle = i * Math.PI * 2 / sides;
+      const cos = Math.cos(angle);
+      const phi = THREE.MathUtils.lerp(0.006, 1.86 - 0.56*cos, t);
+      const wave = Math.sin(angle * 13 + t * 5.7) * 0.0035 * Math.sin(phi);
+      const radius = Math.sin(phi);
+      const x = (0.157 + wave)*radius*Math.sin(angle + 0.28*(1-t)) - 0.016*(1-t);
+      const y = 1.151 + 0.172*Math.cos(phi) + 0.005*Math.sin(angle + t*5)*radius;
+      const z = 0.015 - (0.146 + wave)*radius*cos;
+      scalp.push(x,y,z);
+      if (j === rings) continue;
+      const a = j*sides+i, b = j*sides+(i+1)%sides;
+      triangles.push(a,b,a+sides,b,b+sides,a+sides);
+    }
   }
-  for (const [x, tip] of [[-0.142, 1.061], [-0.121, 1.11], [-0.099, 1.149],
-    [-0.076, 1.181], [-0.054, 1.195], [-0.023, 1.193], [0.012, 1.177], [0.051, 1.151],
-    [0.086, 1.145], [0.11, 1.112], [0.137, 1.086]]) {
-    const z = -0.111 + Math.abs(x) * 0.33;
-    const layers = Array.from({length: 12}, (_, i) => {
-      const t = i / 11;
-      const width = Math.sin(Math.PI * t ** 0.78) ** 0.78;
-      return [
-        THREE.MathUtils.lerp(tip,1.293,t), 0.001 + width * 0.024, 0.002 + width * 0.024,
-        x + 0.035 - 0.082*t + 0.017 * Math.sin(t * Math.PI), z - 0.033 + 0.13*t*t,
-      ];
+  face(surface(scalp,triangles), 0, 0, 0, hair);
+  for (const [x, tip, bend] of [[-0.132,1.076,0.027],[-0.107,1.142,0.045],[-0.067,1.172,0.056],
+    [-0.027,1.183,0.062],[0.016,1.167,0.061],[0.057,1.152,0.056],[0.084,1.155,0.049],
+    [0.112,1.13,0.035],[0.142,1.086,0.017]]) {
+    const z = -0.126 + Math.abs(x) * 0.52;
+    const layers = Array.from({length: 13}, (_, i) => {
+      const t = i / 12;
+      const fullness = Math.sin(Math.PI * t ** 0.77) ** 0.82;
+      return [THREE.MathUtils.lerp(tip, 1.3, t), .001 + .024*fullness, .002 + .026*fullness,
+        x * (1 - .64*t*t) + bend*(1-t)**2, z - .041 + .128*t*t];
     });
-    face(loft(layers,16), 0, 0, 0, x < 0 ? hairLight : hair);
-  }
-
-  const brim = (geometry) => {
-    const position = geometry.attributes.position;
-    for (let i = 0; i < position.count; i++) {
-      const x = position.getX(i), z = position.getZ(i);
-      position.setY(i, position.getY(i) + 0.58 * x * x + 0.10 * z + 0.16 * x * z + 0.11 * z * z);
-    }
-    geometry.computeVertexNormals();
-    return geometry;
-  };
-  face(brim(loft([
-    [1.26, 0.001, 0.001], [1.267, 0.307, 0.271], [1.283, 0.319, 0.282],
-    [1.305, 0.23, 0.213], [1.317, 0.17, 0.152],
-  ], 56)), 0, 0, 0, navy);
-  face(brim(loft([
-    [1.265, 0.298, 0.263], [1.269, 0.315, 0.279], [1.279, 0.321, 0.284],
-    [1.286, 0.313, 0.276],
-  ], 56)), 0, 0, 0, gold);
-  face(loft([
-    [1.30, 0.215, 0.185], [1.345, 0.202, 0.17, -0.006],
-    [1.40, 0.178, 0.149, -0.016, 0.006], [1.443, 0.147, 0.126, -0.026, 0.011],
-    [1.472, 0.103, 0.086, -0.047, 0.009], [1.477, 0.056, 0.047, -0.077, 0.018],
-    [1.465, 0.002, 0.003, -0.092, 0.024],
-  ]), 0, 0, 0, midnight);
-  face(loft([[1.315, 0.217, 0.19], [1.333, 0.214, 0.185], [1.356, 0.2, 0.174, -0.009]]),
-    0, 0, 0, leather);
-  face(new THREE.TorusGeometry(0.026,0.004,6,20), -0.092, 1.34, -0.161, gold);
-  face(gem(0.011, 0.019, 0.009).rotateZ(0.25), -0.092, 1.34, -0.162, mint);
-  const quill = [[0.171, 1.33, 0.098], [0.219, 1.423, 0.089], [0.276, 1.503, 0.072]];
-  face(thread(quill, 0.003), 0, 0, 0, cream);
-  const feather = new THREE.Vector3();
-  const stem = new THREE.CatmullRomCurve3(quill.map(point => new THREE.Vector3(...point)));
-  for (let i = 0; i < 15; i++) {
-    const t = 0.25 + i * 0.047;
-    stem.getPoint(t, feather);
-    const width = 0.039 * Math.sin(t * Math.PI);
-    for (const sign of [-1, 1]) {
-      face(thread([[feather.x, feather.y, feather.z],
-        [feather.x + width * sign * .63, feather.y + width * .49, feather.z + .002],
-        [feather.x + width * sign, feather.y + width * .94, feather.z + .005]], 0.0026),
-      0, 0, 0, i % 3 ? cream : '#978778');
-    }
+    face(loft(layers,14),0,0,0,x < -0.065 || x > 0.08 ? hair : hairLight);
   }
 
   outfit(loft([
-    [0.52, 0.172, 0.104], [0.65, 0.140, 0.091], [0.77, 0.172, 0.112],
-    [0.88, 0.191, 0.105], [0.925, 0.157, 0.086], [0.972, 0.069, 0.069],
+    [0.46, 0.187, 0.119], [0.535, 0.175, 0.119], [0.65, 0.141, 0.096],
+    [0.745, 0.155, 0.111], [0.838, 0.178, 0.112], [0.888, 0.167, 0.100],
+    [0.919, 0.132, 0.086], [0.95, 0.076, 0.067],
   ]), 0, 0, 0, navy);
-  outfit(loft([[0.88, 0.214, 0.124], [0.909, 0.207, 0.124], [0.939, 0.151, 0.097],
-    [0.953, 0.093, 0.079], [0.973, 0.076, 0.072]]), 0, 0, 0, teal);
-  outfit(loft([[0.875, 0.208, 0.121], [0.887, 0.216, 0.128], [0.901, 0.212, 0.129]]),
-    0, 0, 0, gold);
-  belt(loft([[0.55, 0.176, 0.117], [0.563, 0.182, 0.121], [0.6, 0.164, 0.112]]), 0, 0, 0, leather);
-  outfit(gem(0.041, 0.044, 0.012), 0, 0.892, -0.126, gold);
-  outfit(gem(0.023, 0.026, 0.011), 0, 0.892, -0.137, mint);
-  belt(gem(0.034, 0.037, 0.017), 0, 0.578, -0.118, gold);
-  belt(ellipsoid(0.060, 0.074, 0.035).rotateZ(-0.18), 0.152, 0.525, -0.062, leather);
-  belt(gem(0.019, 0.026, 0.009), 0.149, 0.539, -0.097, cream);
+  // Wrap across the collarbone with an uneven edge, gathered over one shoulder.
+  const scarf = loft([[0.873,0.148,0.112],[0.894,0.139,0.113],[0.923,0.107,0.095],
+    [0.956,0.079,0.079],[0.964,0.067,0.072]],48);
+  const scarfPoints = scarf.attributes.position;
+  for (let i=0;i<scarfPoints.count;i++) {
+    const x=scarfPoints.getX(i), z=scarfPoints.getZ(i);
+    const corrugation = 0.005*Math.sin(scarfPoints.getY(i)*248+x*24);
+    scarfPoints.setXYZ(i,x,scarfPoints.getY(i)+x*0.18+z*0.053,z+Math.sign(z)*corrugation);
+  }
+  scarf.computeVertexNormals();
+  outfit(scarf, 0, 0, 0, rust);
+  outfit(ellipsoid(0.046,0.027,0.025).rotateZ(0.34), 0.109,0.925,-0.078,scarfLight);
+  outfit(new THREE.TorusGeometry(0.019,0.003,8,24).rotateY(-0.36), 0.124,0.904,-0.101,gold);
+  belt(loft([[0.549,0.175,0.121],[0.559,0.181,0.124],[0.581,0.170,0.119]]),0,0,0,leather);
+  belt(new THREE.TorusGeometry(0.024,0.005,8,20).scale(1,0.76,1),0.032,0.565,-0.124,gold);
+  belt(ellipsoid(0.046,0.064,0.025).rotateZ(-0.16),0.151,0.519,-0.064,leather);
+
   // The front closure wraps diagonally under the collar and anchors at the waist.
   outfit(thread([
     [-0.032,0.888,-0.125],[-0.053,0.824,-0.113],[-0.038,0.754,-0.115],
@@ -161,10 +137,10 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   // Embroidery and cloth use the same parametrization, so the hem's
   // skin weights deform the pattern and the fabric together.
   function drape(u, v, offset = 0) {
-    const spread = 0.134 + 0.161 * v;
+    const spread = 0.122 + 0.135 * v;
     return [
-      u * spread,
-      0.93 - 0.52 * v + 0.095 * u * u * v + 0.018 * Math.cos(u * Math.PI * 3) * v ** 2,
+      u * spread + 0.031 * (1-v) - 0.042*v,
+      0.942 - 0.52 * v + 0.09 * u * u * v + 0.052 * u * v + 0.018 * Math.cos(u * Math.PI * 3) * v ** 2,
       0.157 + 0.095 * v - 0.106 * u * u + (0.012 + v * 0.023) * Math.cos(u * Math.PI * 4 + v * 0.7) + offset,
     ];
   }
@@ -181,7 +157,7 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
       const a = y * (columns + 1) + x, below = a + columns + 1;
       triangles.push(...(offset ? [a,a+1,below, a+1,below+1,below] : [a,below,a+1, a+1,below,below+1]));
     }
-    cloth(surface(vertices, triangles), offset ? '#476a7b' : navy);
+    cloth(surface(vertices, triangles), offset ? midnight : teal);
   }
   const strip = (points, thickness, tint) =>
     cloth(thread(points.map(([u,v]) => drape(u, v, 0.004)), thickness), tint);
@@ -206,29 +182,50 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   for (const side of [-1, 1]) {
     for (let i = 0; i < 11; i++) {
       const t = i / 16 + 0.29;
-      strip([[side * 0.935,t], [side * 0.96,t + 0.013]], 0.0025, cream);
+      strip([[side * 0.935,t], [side * 0.96,t + 0.013]], 0.0016, cream);
     }
+  }
+
+  // The scarf ends lie behind the shoulders and lift with the cloak.
+  for (const side of [-1,1]) {
+    const vertices = [], faces = [];
+    for (let i=0;i<=16;i++) {
+      const t=i/16;
+      for (const edge of [-1,1]) vertices.push(
+        .097 + .069*side*t + .019*edge*(1-.31*t),
+        .938 - t*(side>0 ? .267 : .345) + edge*t*.011,
+        .106 + .133*t - .028*t*t + .008*Math.sin(t*9+edge),
+      );
+      if (i<16) {
+        const a=i*2;
+        faces.push(a,a+2,a+1,a+1,a+2,a+3);
+      }
+    }
+    // Give the reverse side separate vertices so the cloth normals stay valid.
+    cloth(surface(vertices,faces),side>0 ? rust : scarfLight);
+    cloth(surface(vertices,faces.slice().reverse()),'#893c2a');
   }
 }
 
-export function buildLimbs(part, { arm, elbow, thigh, knee, armX, legX }) {
-  part(loft([[0.56, 0.043, 0.04], [0.689, 0.062, 0.058], [0.77, 0.073, 0.068],
-    [0.86, 0.073, 0.063], [0.913, 0.034, 0.042]]), armX, 0, 0, cream, arm, elbow, 0.74);
-  part(loft([[0.817,0.065,0.067],[0.837,0.073,0.073],[0.881,0.078,0.074],[0.910,0.064,0.063],[0.928,0.041,0.041],[0.941,0.001,0.001]]),
-    armX, 0, 0, navy, arm);
-  part(loft([[0.574, 0.052, 0.055], [0.59, 0.055, 0.055], [0.654, 0.059, 0.059]]),
-    armX, 0, 0, midnight, elbow);
-  part(loft([[0.644, 0.06, 0.061], [0.65, 0.061, 0.062], [0.659, 0.059, 0.06]]),
-    armX, 0, 0, gold, elbow);
-  part(ellipsoid(0.035, 0.035, 0.022), armX, 0.558, -0.008, leather, elbow);
-  for (let i = 0; i < 4; i++) {
-    const offset = (i - 1.5) * 0.018;
-    part(ellipsoid(0.009, 0.021 - Math.abs(offset)*.16, 0.011).rotateX(-0.62),
-      armX + offset, 0.524 + Math.abs(offset)*.24, -0.019, leather, elbow);
+export function buildLimbs(part, { arm, elbow, wrist, thigh, knee, armX, legX }) {
+  // The sleeve slopes inward to the collar and narrows at the forearm.
+  const sign = Math.sign(armX);
+  part(loft([[0.562,0.032,0.039],[0.62,0.042,0.047],[0.696,0.050,0.052],
+    [0.752,0.056,0.056],[0.817,0.062,0.061],[0.866,0.061,0.063,-sign*.012],
+    [0.902,0.046,0.051,-sign*.03],[0.926,0.001,0.01,-sign*.037]]),
+    armX, 0, 0, navy, arm, elbow, 0.74);
+  part(loft([[0.559,0.034,0.04],[0.571,0.038,0.042],[0.63,0.045,0.049]]),
+    armX, 0, 0, leather, elbow);
+  part(loft([[0.608,0.043,0.048],[0.615,0.046,0.049],[0.622,0.046,0.049]]),
+    armX, 0, 0, cream, elbow);
+  part(ellipsoid(0.031,0.032,0.021), armX,0.542,-0.008, leather,wrist);
+  for (let i=0;i<4;i++) {
+    const offset = (i-1.5)*0.015;
+    part(ellipsoid(0.009,0.018-Math.abs(offset)*.18,0.010).rotateX(-0.65),
+      armX+offset,0.518+Math.abs(offset)*.2,-0.018,leather,wrist);
   }
-  part(ellipsoid(0.011, 0.027, 0.012).rotateZ(Math.sign(armX) * .44),
-    armX * 0.87, 0.55, -0.031, leather, elbow);
-  if (armX > 0) buildSword(part, elbow, armX);
+  part(ellipsoid(0.011,0.023,0.012).rotateZ(sign*.42), armX*0.88,0.54,-0.03,leather,wrist);
+  if (sign > 0) buildSword(part,wrist,armX);
 
   part(loft([[0.106, 0.052, 0.053], [0.222, 0.064, 0.061], [0.304, 0.069, 0.068],
     [0.403, 0.086, 0.075], [0.552, 0.085, 0.084]]),
@@ -246,16 +243,16 @@ export function buildLimbs(part, { arm, elbow, thigh, knee, armX, legX }) {
 }
 
 
-function buildSword(part, elbow, x) {
-  const gripY = 0.548;
-  const mount = (geometry, z, tint) => part(geometry, x, gripY, z, tint, elbow);
+function buildSword(part, wrist, x) {
+  const gripY = 0.526;
+  const mount = (geometry, z, tint) => part(geometry, x, gripY, z, tint, wrist);
   mount(new THREE.CylinderGeometry(0.018,0.018,0.13,12).rotateX(Math.PI/2), -0.012, midnight);
   mount(gem(0.03,0.025,0.035), 0.069, gold);
   mount(thread([[-0.108,0.014,-0.12], [-0.063,0.004,-0.097], [0,0,-0.086],
     [0.063,0.004,-0.097], [0.108,0.014,-0.12]], 0.012), 0, gold);
   // Rotate a four-sided loft to give the blade a raised spine and beveled edges.
-  mount(loft([[0.10,0.046,0.008], [0.18,0.064,0.014], [0.65,0.041,0.011],
-    [0.82,0.001,0.001]], 4).rotateX(-Math.PI/2), 0, '#c5e7ee');
-  mount(thread([[0,0.013,-0.18],[0,0.012,-0.52],[0,0.01,-0.65]],0.0045), 0, '#63c5c5');
+  mount(loft([[0.10,0.036,0.007], [0.17,0.045,0.011], [0.56,0.030,0.008],
+    [0.71,0.001,0.001]], 4).rotateX(-Math.PI/2), 0, '#b7c6cc');
+  mount(thread([[0,0.012,-0.17],[0,0.010,-0.44],[0,0.008,-0.55]],0.0026), 0, '#8aaba9');
   mount(gem(0.024,0.02,0.036), -0.106, mint);
 }
