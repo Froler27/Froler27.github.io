@@ -3,9 +3,13 @@
    ========================================================================== */
 
 .models-page {
-    max-width: 1240px;
+    max-width: 1400px;
     margin: 0 auto;
     padding: 10px 0 88px;
+}
+
+body.models-body {
+    overflow-x: clip;
 }
 
 /* ---------- 页头 ---------- */
@@ -81,6 +85,104 @@
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--secondary);
+}
+
+/* 桌面端筛选栏固定在左侧栏；主内容独占右侧，不再覆盖画布 */
+@media (min-width: 1180px) {
+    .models-page {
+        display: grid;
+        grid-template-columns: 252px minmax(0, 1fr);
+        column-gap: 24px;
+        align-items: start;
+    }
+
+    .models-head {
+        grid-column: 1 / -1;
+    }
+
+    .models-card.models-controls {
+        grid-column: 1;
+        grid-row: 2 / span 6;
+        position: sticky;
+        top: calc(var(--header-height, 68px) + 16px);
+        z-index: 10;
+        margin-top: 0;
+        max-height: calc(100vh - var(--header-height, 68px) - 32px);
+        overflow-y: auto;
+        background: var(--theme);
+        box-shadow: var(--shadow-card);
+        align-self: start;
+    }
+
+    .models-control-row {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .models-page .models-controls .models-search {
+        flex: 0 0 auto;
+    }
+
+    .models-page .models-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .models-seg {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+    }
+
+    .models-select-wrap select {
+        width: 100%;
+    }
+
+    .models-reset {
+        justify-content: center;
+    }
+
+    .models-controls .models-series {
+        position: static;
+    }
+
+    .models-controls .models-series-panel {
+        position: static;
+        width: auto;
+        max-height: 260px;
+        overflow: auto;
+        box-shadow: none;
+        background: transparent;
+    }
+
+    .models-chart-card {
+        grid-column: 2;
+        grid-row: 2;
+        margin-top: 0;
+    }
+
+    .models-grid {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    .models-compare-card {
+        grid-column: 2;
+        grid-row: 4;
+    }
+
+    .models-table-card {
+        grid-column: 2;
+        grid-row: 5;
+    }
+
+    .models-nojs {
+        grid-column: 2;
+        grid-row: 6;
+    }
+
+    .models-source {
+        grid-column: 2;
+        grid-row: 7;
+    }
 }
 
 /* ---------- 卡片 ---------- */
