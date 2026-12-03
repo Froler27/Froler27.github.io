@@ -38,6 +38,77 @@ const LABS = {
   xiaomi: { label: "小米", product: "MiMo", country: "CN", featured: false },
 };
 
+const LAB_INFO = {
+  openai: {
+    summary: "OpenAI 的 GPT 系列通用大模型，覆盖推理、编程、多模态和工具调用；ChatGPT 与 API 都基于这一产品线。",
+    links: { domestic: "https://openai.com/zh-Hans-CN/", international: "https://openai.com/" },
+  },
+  anthropic: {
+    summary: "Anthropic 的 Claude 系列，面向长上下文、编程、复杂推理和持续 Agent 工作流；Claude Fable 是其中独立的一条产品线。",
+    links: { domestic: "https://www.anthropic.com/", international: "https://www.anthropic.com/claude" },
+  },
+  google: {
+    summary: "Google 的 Gemini 系列原生多模态模型，覆盖文本、图像、音频和视频理解；Gemma 是面向开源的轻量系列。",
+    links: { domestic: "https://gemini.google.com/", international: "https://deepmind.google/models/gemini/" },
+  },
+  meta: {
+    summary: "Meta 的 Llama 系列开源权重模型，适合自部署、研究和二次微调。",
+    links: { domestic: "https://www.llama.com/", international: "https://ai.meta.com/llama/" },
+  },
+  xai: {
+    summary: "xAI 的 Grok 系列，强调实时信息、推理和工具调用。",
+    links: { domestic: "https://x.ai/", international: "https://grok.com/" },
+  },
+  mistral: {
+    summary: "法国 Mistral 的系列模型，覆盖轻量、旗舰、代码和开源权重。",
+    links: { domestic: "https://mistral.ai/", international: "https://docs.mistral.ai/" },
+  },
+  deepseek: {
+    summary: "DeepSeek 的开源权重模型系列，以推理、代码能力和高性价比著称。",
+    links: { domestic: "https://www.deepseek.com/", international: "https://api-docs.deepseek.com/" },
+  },
+  qwen: {
+    summary: "阿里云通义千问 Qwen 系列，覆盖文本、多模态、代码和多种参数规模，开源与 API 并行。",
+    links: { domestic: "https://tongyi.aliyun.com/", international: "https://qwen.ai/" },
+  },
+  moonshot: {
+    summary: "月之暗面 Kimi 系列，长上下文、推理和 Agent 能力见长。",
+    links: { domestic: "https://kimi.moonshot.cn/", international: "https://platform.moonshot.ai/" },
+  },
+  zhipu: {
+    summary: "智谱 GLM 系列，覆盖通用对话、代码、多模态和开源权重。",
+    links: { domestic: "https://chatglm.cn/", international: "https://z.ai/" },
+  },
+  minimax: {
+    summary: "MiniMax 系列，强调 Agent、长上下文和成本效率。",
+    links: { domestic: "https://www.minimaxi.com/", international: "https://www.minimax.io/" },
+  },
+  bytedance: {
+    summary: "字节跳动豆包 / Seed 系列，覆盖通用对话、多模态、Agent 和编程场景。",
+    links: { domestic: "https://www.doubao.com/", international: "https://www.byteplus.com/" },
+  },
+  tencent: {
+    summary: "腾讯混元系列，面向中文对话、多模态和企业场景。",
+    links: { domestic: "https://hunyuan.tencent.com/", international: "https://www.tencentcloud.com/" },
+  },
+  baidu: {
+    summary: "百度文心 ERNIE 系列，面向中文知识、搜索和产业应用。",
+    links: { domestic: "https://yiyan.baidu.com/", international: "https://cloud.baidu.com/product/wenxinworkshop" },
+  },
+  iflytek: {
+    summary: "科大讯飞星火系列，覆盖中文对话、办公和教育场景。",
+    links: { domestic: "https://xinghuo.xfyun.cn/", international: "https://www.xfyun.cn/" },
+  },
+  stepfun: {
+    summary: "阶跃星辰 Step 系列，聚焦多模态和 Agent 方向。",
+    links: { domestic: "https://stepfun.com/", international: "https://platform.stepfun.com/" },
+  },
+  xiaomi: {
+    summary: "小米 MiMo 系列，面向端侧和高性价比推理场景。",
+    links: { domestic: "https://mimo.mi.com/", international: "https://mimo.mi.com/en/" },
+  },
+};
+
 const OR_PREFIX = {
   openai: "openai",
   anthropic: "anthropic",
@@ -493,6 +564,7 @@ async function loadOpenRouter() {
       cached: m.pricing?.input_cache_read != null && Number(m.pricing.input_cache_read) >= 0 ? Number(m.pricing.input_cache_read) * 1e6 : null,
       modalities: m.architecture?.input_modalities || null,
       open: Boolean(m.hugging_face_id),
+      description: m.description ? String(m.description).slice(0, 1600) : null,
       retired: false,
       source: "OpenRouter",
     });
@@ -685,6 +757,7 @@ async function main() {
     const subseries = subseriesOf(rec.lab, rec.name);
     const seriesId = `${rec.lab}-${cleanKey(series) || "other"}`;
     const subseriesId = `${rec.lab}-${cleanKey(subseries) || "other"}`;
+    const labInfo = LAB_INFO[rec.lab] || {};
     const model = normalizeRecord({
       ...rec,
       id: slugify(rec.lab, rec.name),
@@ -692,6 +765,9 @@ async function main() {
       subseries,
       seriesId,
       subseriesId,
+      summary: rec.summary || labInfo.summary || "",
+      description: rec.description || null,
+      links: labInfo.links || null,
       labLabel: LABS[rec.lab].label,
       product: LABS[rec.lab].product,
       country: LABS[rec.lab].country,

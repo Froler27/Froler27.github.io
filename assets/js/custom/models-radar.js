@@ -954,6 +954,18 @@
             ["海外缓存（$）", fmtUsdValue(model.cached)],
             ["单任务成本", fmtModelPrice(model, "costPerTask")],
         ];
+        const links = model.links || {};
+        const linkLabels = model.country === "CN"
+            ? [["domestic", "国内官网"], ["international", "国际官网"]]
+            : [["domestic", "中文官网"], ["international", "国际官网"]];
+        const about = `<section class="models-drawer-section models-drawer-about">
+            <h3>模型简介</h3>
+            <p class="models-drawer-summary">${esc(model.summary || "")}</p>
+            ${model.description ? `<details class="models-drawer-desc"><summary>官方简介（英文摘要）</summary><p>${esc(model.description)}</p></details>` : ""}
+            <div class="models-drawer-links">
+                ${linkLabels.filter(([key]) => links[key]).map(([key, label]) => `<a href="${esc(links[key])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join("")}
+            </div>
+        </section>`;
         const basic = [
             ["厂商", model.labLabel],
             ["产品线", model.product],
@@ -985,6 +997,7 @@
             ["输出速度", isNum(model.speed) ? `${Math.round(model.speed)} tok/s` : "—"],
         ];
         body.innerHTML = [
+            about,
             drawerSection("基础信息", basic),
             drawerSection("价格（国内 / 海外）", price),
             drawerSection("能力 / 榜单", scores),

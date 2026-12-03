@@ -73,6 +73,7 @@
 - 筛选：国内 / 海外、开源 / 闭源、厂商、搜索、含已退役；系列支持多选后「只看选中」或「排除选中」，全部模型表内也有独立的系列筛选入口；可按发布日期范围筛选
 - 系列按产品家族分组（DeepSeek、GLM、GPT、Claude、Claude Fable、Gemini…），具体版本保留在子系列/型号名；每个系列最新一批（同日发布的变体都算）会标「最新」并在表格中高亮（左侧强调线 + 淡色底），榜单、图表点、时间线点也用虚线环强调
 - 全部模型表：输入价、输出价、缓存输入价、混合价、AA 指数、单任务成本、Arena Elo、GPQA、SWE-bench、速度；支持排序、分页、最多 4 个模型并排对比、详情抽屉
+- 模型详情抽屉包含：中文简介、可展开的官方英文简介、国内官网 / 国际官网入口、基础信息、国内/海外双区域价格、能力榜单与来源
 - 榜单速览：AA 指数、单任务成本、混合价、Arena Elo、GPQA、SWE-bench、Terminal-Bench、HLE、LiveCodeBench、AIME、AA-LCR、Agentic Index、上下文、速度
 - 时间线：按厂商泳道展示发布日期；表格支持排序、分页、最多 4 个模型并排对比、详情抽屉
 - 数据来源：Artificial Analysis（经 llm-frontier 的每日快照）、AI API Index、OpenRouter；手工补充的型号在 `data/models-extra.json`

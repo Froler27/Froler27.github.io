@@ -1254,6 +1254,73 @@ body.models-body {
     color: var(--accent);
 }
 
+.models-drawer-summary {
+    margin: 0;
+    font-size: 12.5px;
+    line-height: 1.8;
+    color: var(--primary);
+}
+
+.models-drawer-desc {
+    margin-top: 10px;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+}
+
+.models-drawer-desc summary {
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    cursor: pointer;
+}
+
+.models-drawer-desc p {
+    margin: 8px 0 0;
+    color: var(--secondary);
+    font-size: 11.5px;
+    line-height: 1.75;
+}
+
+.models-drawer-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+}
+
+.models-drawer-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 5px 11px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    text-decoration: none;
+    transition: border-color 0.18s ease, color 0.18s ease, background 0.18s ease;
+}
+
+.models-drawer-links a:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--primary);
+}
+
+:root[data-theme="light"] .models-drawer-desc summary,
+:root[data-theme="light"] .models-drawer-links a {
+    color: var(--accent-deep);
+}
+
+@media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] .models-drawer-desc summary,
+    :root[data-theme="auto"] .models-drawer-links a {
+        color: var(--accent-deep);
+    }
+}
+
 .models-drawer dl {
     display: grid;
     grid-template-columns: 1fr auto;
