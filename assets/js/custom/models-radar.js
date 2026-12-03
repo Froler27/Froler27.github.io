@@ -163,10 +163,10 @@
     /* ---------------- 结果摘要 ---------------- */
     function updateResult() {
         const list = filteredModels();
-        const show = list.filter((m) => !m.retired).length;
         const el = $("#models-result");
         if (el) {
-            const parts = [`当前显示 ${show} 个模型`];
+            const parts = [`当前显示 ${list.length} 个模型`];
+            if (state.includeRetired) parts.push("含已退役");
             if (state.seriesMode !== "all" && state.seriesSel.size) {
                 parts.push(state.seriesMode === "include" ? `只看 ${state.seriesSel.size} 个系列` : `排除 ${state.seriesSel.size} 个系列`);
             }
@@ -197,7 +197,7 @@
 
     function chartData() {
         return filteredModels().filter(
-            (model) => !model.retired && isNum(model.aaIndex) && isNum(chartXValue(model)) && Number(chartXValue(model)) > 0
+            (model) => isNum(model.aaIndex) && isNum(chartXValue(model)) && Number(chartXValue(model)) > 0
         );
     }
 

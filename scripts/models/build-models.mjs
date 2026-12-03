@@ -276,6 +276,8 @@ function seriesOf(lab, name) {
       [/seed-?2\.1|2\.1/, "Seed 2.1"],
       [/seed-?2\.0|2\.0/, "Seed 2.0"],
       [/seed-?1\.6/, "Seed 1.6"],
+      [/doubao.*1\.5/, "Doubao 1.5"],
+      [/doubao-pro|doubao-lite/, "Doubao 经典"],
       [/doubao/, "豆包"],
     ],
     tencent: [
@@ -446,6 +448,7 @@ async function loadOpenRouter() {
       cached: m.pricing?.input_cache_read != null && Number(m.pricing.input_cache_read) >= 0 ? Number(m.pricing.input_cache_read) * 1e6 : null,
       modalities: m.architecture?.input_modalities || null,
       open: Boolean(m.hugging_face_id),
+      retired: false,
       source: "OpenRouter",
     });
   }
