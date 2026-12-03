@@ -30,6 +30,7 @@ hugo --cleanDestinationDir
 - **混合价格**：输入:输出 = 3:1 的每百万 token 加权价，即 `(3×输入 + 输出) ÷ 4`；缓存和 batch 另计。页面横轴为对数刻度（等距 = 倍数关系）。
 - **Arena Elo**：LMArena 匿名 A/B 人类投票的 Bradley–Terry/Elo 分数，偏好 ≠ 正确率。
 - **GPQA / SWE-bench / HLE / LiveCodeBench / AIME**：各自榜单的原始分数，缺失显示 —；Agent 类分数受 scaffold 影响。
+- 发布时间优先保留具体到日的来源（OpenRouter / AA）；只有月份数据的型号会显示「（月）」，不会伪造具体日期。
 - 榜单之间不可直接换算；页面保留各榜原始排名，不合成“唯一总榜”。
 
 ## 收录

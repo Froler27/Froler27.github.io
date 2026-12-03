@@ -110,7 +110,8 @@
     }
     function fmtDate(value, precision) {
         if (!value) return "—";
-        return precision === "month" ? String(value).slice(0, 7) : String(value);
+        if (precision === "month") return `${String(value).slice(0, 7)}（月）`;
+        return String(value);
     }
     function isNum(value) {
         return value != null && Number.isFinite(Number(value));

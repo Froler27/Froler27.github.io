@@ -222,7 +222,7 @@
             <td>{{ .name }}{{ if .retired }} <span class="models-retired">已退役</span>{{ end }}</td>
             <td>{{ .labLabel }}</td>
             <td>{{ .series }}</td>
-            <td>{{ with .release }}{{ . }}{{ else }}—{{ end }}</td>
+            <td>{{ if .release }}{{ if eq .releasePrecision "month" }}{{ substr .release 0 7 }}（月）{{ else }}{{ .release }}{{ end }}{{ else }}—{{ end }}</td>
             <td>{{ with .aaIndex }}{{ . }}{{ else }}—{{ end }}</td>
             <td>{{ with .cny.costPerTask }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
             <td>{{ with .cny.blended }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>

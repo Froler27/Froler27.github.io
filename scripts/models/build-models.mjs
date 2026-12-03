@@ -377,6 +377,7 @@ async function loadFrontier() {
       name,
       lab,
       release: parseDate(m[2]),
+      releasePrecision: "day",
       aaIndex: num(m[3]),
       costPerTask: num(m[4]),
       aaEra: era,
@@ -457,6 +458,7 @@ async function loadOpenRouter() {
       id: m.id,
       lab,
       release: created,
+      releasePrecision: "day",
       context: m.context_length || m.top_provider?.context_length || null,
       input,
       output,
@@ -534,9 +536,22 @@ function mergeInto(map, rec) {
       continue;
     }
     if (field === "release") {
-      const a = prev.release ? new Date(prev.release).getTime() : Infinity;
-      const b = new Date(value).getTime();
-      if (b < a) merged.release = value;
+      const prevPrec = prev.releasePrecision || "day";
+      const nextPrec = rec.releasePrecision || "day";
+      if (!prev.release) {
+        merged.release = value;
+        merged.releasePrecision = nextPrec;
+      } else if (nextPrec === "day" && prevPrec !== "day") {
+        // 月精度不能覆盖具体日期
+        merged.release = value;
+        merged.releasePrecision = "day";
+      } else if (nextPrec === "day" && prevPrec === "day") {
+        if (new Date(value) < new Date(prev.release)) merged.release = value;
+        merged.releasePrecision = "day";
+      } else if (prevPrec !== "day" && nextPrec !== "day") {
+        if (new Date(value) < new Date(prev.release)) merged.release = value;
+        merged.releasePrecision = "month";
+      }
       continue;
     }
     if (merged[field] === null || merged[field] === undefined) merged[field] = value;
@@ -640,6 +655,7 @@ async function main() {
       country: LABS[rec.lab].country,
       released: rec.release || null,
       release: rec.release || null,
+      releasePrecision: rec.releasePrecision || "day",
     });
     model.blended =
       model.blended ??
