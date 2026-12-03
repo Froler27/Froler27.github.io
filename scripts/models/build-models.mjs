@@ -41,15 +41,15 @@ const LABS = {
 const LAB_INFO = {
   openai: {
     summary: "OpenAI 的 GPT 系列通用大模型，覆盖推理、编程、多模态和工具调用；ChatGPT 与 API 都基于这一产品线。",
-    links: { domestic: "https://openai.com/zh-Hans-CN/", international: "https://openai.com/" },
+    links: { domestic: "https://platform.openai.com/", international: "https://platform.openai.com/docs/models" },
   },
   anthropic: {
     summary: "Anthropic 的 Claude 系列，面向长上下文、编程、复杂推理和持续 Agent 工作流；Claude Fable 是其中独立的一条产品线。",
-    links: { domestic: "https://www.anthropic.com/", international: "https://www.anthropic.com/claude" },
+    links: { domestic: "https://console.anthropic.com/", international: "https://docs.anthropic.com/" },
   },
   google: {
     summary: "Google 的 Gemini 系列原生多模态模型，覆盖文本、图像、音频和视频理解；Gemma 是面向开源的轻量系列。",
-    links: { domestic: "https://gemini.google.com/", international: "https://deepmind.google/models/gemini/" },
+    links: { domestic: "https://aistudio.google.com/", international: "https://ai.google.dev/" },
   },
   meta: {
     summary: "Meta 的 Llama 系列开源权重模型，适合自部署、研究和二次微调。",
@@ -57,51 +57,51 @@ const LAB_INFO = {
   },
   xai: {
     summary: "xAI 的 Grok 系列，强调实时信息、推理和工具调用。",
-    links: { domestic: "https://x.ai/", international: "https://grok.com/" },
+    links: { domestic: "https://console.x.ai/", international: "https://docs.x.ai/" },
   },
   mistral: {
     summary: "法国 Mistral 的系列模型，覆盖轻量、旗舰、代码和开源权重。",
-    links: { domestic: "https://mistral.ai/", international: "https://docs.mistral.ai/" },
+    links: { domestic: "https://console.mistral.ai/", international: "https://docs.mistral.ai/" },
   },
   deepseek: {
     summary: "DeepSeek 的开源权重模型系列，以推理、代码能力和高性价比著称。",
-    links: { domestic: "https://www.deepseek.com/", international: "https://api-docs.deepseek.com/" },
+    links: { domestic: "https://platform.deepseek.com/", international: "https://api-docs.deepseek.com/" },
   },
   qwen: {
     summary: "千问 Qwen 系列，覆盖文本、多模态、代码和多种参数规模，开源与 API 并行。",
-    links: { domestic: "https://www.qianwenai.com/", international: "https://qwen.ai/" },
+    links: { domestic: "https://platform.qianwenai.com/", international: "https://qwen.ai/" },
   },
   moonshot: {
     summary: "月之暗面 Kimi 系列，长上下文、推理和 Agent 能力见长。",
-    links: { domestic: "https://kimi.moonshot.cn/", international: "https://platform.moonshot.ai/" },
+    links: { domestic: "https://platform.moonshot.cn/", international: "https://platform.moonshot.ai/" },
   },
   zhipu: {
     summary: "智谱 GLM 系列，覆盖通用对话、代码、多模态和开源权重。",
-    links: { domestic: "https://chatglm.cn/", international: "https://z.ai/" },
+    links: { domestic: "https://open.bigmodel.cn/", international: "https://docs.z.ai/" },
   },
   minimax: {
     summary: "MiniMax 系列，强调 Agent、长上下文和成本效率。",
-    links: { domestic: "https://www.minimaxi.com/", international: "https://www.minimax.io/" },
+    links: { domestic: "https://platform.minimaxi.com/", international: "https://platform.minimax.io/" },
   },
   bytedance: {
     summary: "字节跳动豆包 / Seed 系列，覆盖通用对话、多模态、Agent 和编程场景。",
-    links: { domestic: "https://www.doubao.com/", international: "https://www.byteplus.com/" },
+    links: { domestic: "https://console.volcengine.com/ark", international: "https://www.byteplus.com/en/product/modelark" },
   },
   tencent: {
     summary: "腾讯混元系列，面向中文对话、多模态和企业场景。",
-    links: { domestic: "https://hunyuan.tencent.com/", international: "https://www.tencentcloud.com/" },
+    links: { domestic: "https://console.cloud.tencent.com/hunyuan", international: "https://www.tencentcloud.com/" },
   },
   baidu: {
     summary: "百度文心 ERNIE 系列，面向中文知识、搜索和产业应用。",
-    links: { domestic: "https://yiyan.baidu.com/", international: "https://cloud.baidu.com/product/wenxinworkshop" },
+    links: { domestic: "https://console.bce.baidu.com/qianfan/", international: "https://cloud.baidu.com/product/wenxinworkshop" },
   },
   iflytek: {
     summary: "科大讯飞星火系列，覆盖中文对话、办公和教育场景。",
-    links: { domestic: "https://xinghuo.xfyun.cn/", international: "https://www.xfyun.cn/" },
+    links: { domestic: "https://console.xfyun.cn/", international: "https://www.xfyun.cn/" },
   },
   stepfun: {
     summary: "阶跃星辰 Step 系列，聚焦多模态和 Agent 方向。",
-    links: { domestic: "https://stepfun.com/", international: "https://platform.stepfun.com/" },
+    links: { domestic: "https://platform.stepfun.com/", international: "https://platform.stepfun.com/" },
   },
   xiaomi: {
     summary: "小米 MiMo 系列，面向端侧和高性价比推理场景。",
@@ -113,7 +113,7 @@ const LAB_PRICE_URL = {
   deepseek: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
   qwen: "https://platform.qianwenai.com/pricing/api",
   moonshot: "https://platform.kimi.com/docs/pricing/chat",
-  zhipu: "https://bigmodel.cn/pricing",
+  zhipu: "https://open.bigmodel.cn/pricing",
   minimax: "https://platform.minimax.cn/docs/pricing/overview",
   bytedance: "https://docs.volcengine.com/docs/ark/model-pricing",
   tencent: "https://cloud.tencent.com/document/product/1729/97731",
@@ -142,11 +142,11 @@ function introZhFor(lab, name) {
     if (/qwen3/.test(n)) return pick("Qwen3 系列包含多种开源权重尺寸和闭源 API 型号，覆盖通用对话、推理、代码与多模态场景。", "千问AI平台");
   }
   if (lab === "zhipu") {
-    if (/glm[- ]?5\.4/.test(n)) return pick("GLM-5.4 是智谱新一代旗舰模型，原生支持视觉理解，采用 Loop Transformer 架构，重点提升推理、编程和 Agent 能力。", "智谱 bigmodel.cn");
-    if (/glm[- ]?5\.3/.test(n)) return pick("GLM-5.3 系列是智谱的旗舰通用模型，覆盖 1M 上下文、视觉理解和多种推理档位，适合复杂任务与 Agent 工作流。", "智谱 bigmodel.cn");
-    if (/glm[- ]?5/.test(n)) return pick("GLM-5 系列是智谱的旗舰模型家族，强调推理、编程和工具调用，提供 Turbo、V 等多条产品线。", "智谱 bigmodel.cn");
-    if (/glm[- ]?4\.7/.test(n)) return pick("GLM-4.7 系列是智谱上一代通用模型，覆盖对话、视觉和免费/低价 Flash 档位，适合日常任务与成本敏感场景。", "智谱 bigmodel.cn");
-    if (/glm[- ]?4\.[56]/.test(n)) return pick("GLM-4.5 / 4.6 系列是智谱的开源与 API 模型家族，覆盖通用对话、代码、视觉和轻量部署。", "智谱 bigmodel.cn");
+    if (/glm[- ]?5\.4/.test(n)) return pick("GLM-5.4 是智谱新一代旗舰模型，原生支持视觉理解，采用 Loop Transformer 架构，重点提升推理、编程和 Agent 能力。", "智谱 open.bigmodel.cn");
+    if (/glm[- ]?5\.3/.test(n)) return pick("GLM-5.3 系列是智谱的旗舰通用模型，覆盖 1M 上下文、视觉理解和多种推理档位，适合复杂任务与 Agent 工作流。", "智谱 open.bigmodel.cn");
+    if (/glm[- ]?5/.test(n)) return pick("GLM-5 系列是智谱的旗舰模型家族，强调推理、编程和工具调用，提供 Turbo、V 等多条产品线。", "智谱 open.bigmodel.cn");
+    if (/glm[- ]?4\.7/.test(n)) return pick("GLM-4.7 系列是智谱上一代通用模型，覆盖对话、视觉和免费/低价 Flash 档位，适合日常任务与成本敏感场景。", "智谱 open.bigmodel.cn");
+    if (/glm[- ]?4\.[56]/.test(n)) return pick("GLM-4.5 / 4.6 系列是智谱的开源与 API 模型家族，覆盖通用对话、代码、视觉和轻量部署。", "智谱 open.bigmodel.cn");
   }
   if (lab === "moonshot") {
     if (/k3\.1/.test(n)) return pick("Kimi K3.1 Pro 是月之暗面的旗舰模型，面向编程、复杂推理和 Agent 工作流，支持 1M 上下文与多模态输入。", "Kimi 开放平台");

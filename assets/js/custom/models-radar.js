@@ -962,8 +962,8 @@
         ];
         const links = model.links || {};
         const linkLabels = model.country === "CN"
-            ? [["domestic", "国内官网"], ["international", "国际官网"]]
-            : [["domestic", "中文官网"], ["international", "国际官网"]];
+            ? [["domestic", "国内 API 官网"], ["international", "国际 API 官网"]]
+            : [["domestic", "API 官网"], ["international", "国际 API 官网"]];
         const about = `<section class="models-drawer-section models-drawer-about">
             <div class="models-intro-head">
                 <h3>模型简介</h3>
@@ -974,11 +974,11 @@
             </div>
             <div class="models-intro-panel" data-intro-panel="zh" ${state.introLang === "zh" ? "" : "hidden"}>
                 <p>${esc(model.introZh || model.summary || "暂无中文简介。")}</p>
-                <p class="models-intro-source">中文来源：${links.domestic ? `<a href="${esc(links.domestic)}" target="_blank" rel="noopener noreferrer">${model.country === "CN" ? "国内官网" : "中文官网"} ↗</a>` : "厂商官网"}${model.introZhSource ? ` · ${esc(model.introZhSource)}` : ""}</p>
+                <p class="models-intro-source">中文来源：${links.domestic ? `<a href="${esc(links.domestic)}" target="_blank" rel="noopener noreferrer">${model.country === "CN" ? "国内 API 官网" : "API 官网"} ↗</a>` : "厂商官网"}${model.introZhSource ? ` · ${esc(model.introZhSource)}` : ""}</p>
             </div>
             <div class="models-intro-panel" data-intro-panel="en" ${state.introLang === "en" ? "" : "hidden"}>
                 ${model.introEn ? `<p>${esc(model.introEn)}</p>` : `<p class="models-intro-empty">暂无英文简介。</p>`}
-                <p class="models-intro-source">英文来源：${links.international ? `<a href="${esc(links.international)}" target="_blank" rel="noopener noreferrer">国际官网 ↗</a>` : "厂商官网"}${model.introEnSource ? ` · ${esc(model.introEnSource)}` : ""}</p>
+                <p class="models-intro-source">英文来源：${links.international ? `<a href="${esc(links.international)}" target="_blank" rel="noopener noreferrer">国际 API 官网 ↗</a>` : "厂商官网"}${model.introEnSource ? ` · ${esc(model.introEnSource)}` : ""}</p>
             </div>
             <div class="models-drawer-links">
                 ${linkLabels.filter(([key]) => links[key]).map(([key, label]) => `<a href="${esc(links[key])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join("")}

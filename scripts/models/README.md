@@ -31,7 +31,7 @@ hugo --cleanDestinationDir
 - **单任务成本**：AA 评测套件完成一个任务的平均账单成本（含 reasoning token），不是聊天场景的固定单价；人民币值为美元值 × 数据日汇率。
 - **混合价格**：输入:输出 = 3:1 的每百万 token 加权价，即 `(3×输入 + 输出) ÷ 4`；缓存和 batch 另计。页面横轴为对数刻度（等距 = 倍数关系）。
 - **系列最新**：系列按产品家族分组（DeepSeek、GLM、GPT、Claude、Claude Fable、Gemini…）；每个系列最新发布日期上的所有在售变体都标 `seriesLatest`，同日发布的多个变体都会高亮。另对名称含 Flash 的型号按厂商标记 `flashLatest`，例如 MiniMax M4 是系列最新，M3.1 Flash 则是 Flash 档最新。
-- **模型简介与官网**：国内厂商优先使用国内官网口径整理的中文简介，英文官方简介保留原文并可在详情抽屉切换中文 / English；每个模型带国内官网与国际官网链接。简介/链接在 `scripts/models/build-models.mjs` 的 `LAB_INFO` 与 `introZhFor` 维护。
+- **模型简介与官网**：国内厂商优先使用国内官网口径整理的中文简介，英文官方简介保留原文并可在详情抽屉切换中文 / English；每个模型带国内 API 官网与国际 API 官网链接。简介/链接在 `scripts/models/build-models.mjs` 的 `LAB_INFO` 与 `introZhFor` 维护。
 - **表格价格列**：输入价、输出价、缓存输入价、混合价全部展示；默认人民币，可切美元。
 - **筛选**：全部模型表内可按系列「只看选中 / 排除选中」，也可用发布日期起止筛选；系列/日期筛选会同步到图表、榜单和时间线。
 - **Arena Elo**：LMArena 匿名 A/B 人类投票的 Bradley–Terry/Elo 分数，偏好 ≠ 正确率。
