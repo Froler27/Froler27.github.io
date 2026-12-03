@@ -89,6 +89,10 @@ body.models-body {
 
 /* 桌面端筛选栏固定在左侧栏；主内容独占右侧，不再覆盖画布 */
 @media (min-width: 1180px) {
+    body.models-body .main {
+        max-width: 1400px;
+    }
+
     .models-page {
         display: grid;
         grid-template-columns: 252px minmax(0, 1fr);
