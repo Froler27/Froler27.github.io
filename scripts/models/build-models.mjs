@@ -198,7 +198,34 @@ function slugify(lab, name) {
   return `${lab}-${base}`;
 }
 
+// 系列 = 产品家族（DeepSeek / GLM / GPT / Claude …），具体版本保留在 subseries/型号名里
 function seriesOf(lab, name) {
+  const n = String(name || "").toLowerCase();
+  if (lab === "openai") {
+    if (/gpt-oss/.test(n)) return "GPT-OSS";
+    if (/(^|[\s-])o[134]($|[\s-])/.test(n)) return "o 系列";
+    return "GPT";
+  }
+  if (lab === "anthropic") return /fable/.test(n) ? "Claude Fable" : "Claude";
+  if (lab === "google") return /gemma/.test(n) ? "Gemma" : "Gemini";
+  if (lab === "deepseek") return "DeepSeek";
+  if (lab === "qwen") return "Qwen";
+  if (lab === "moonshot") return "Kimi";
+  if (lab === "zhipu") return "GLM";
+  if (lab === "minimax") return "MiniMax";
+  if (lab === "bytedance") return "Doubao / Seed";
+  if (lab === "tencent") return "混元";
+  if (lab === "meta") return "Llama";
+  if (lab === "xai") return "Grok";
+  if (lab === "mistral") return "Mistral";
+  if (lab === "baidu") return "文心 ERNIE";
+  if (lab === "iflytek") return "星火 Spark";
+  if (lab === "stepfun") return "Step";
+  if (lab === "xiaomi") return "MiMo";
+  return "其他";
+}
+
+function subseriesOf(lab, name) {
   const n = String(name || "").toLowerCase();
   const rules = {
     openai: [
@@ -644,12 +671,16 @@ async function main() {
     if (!rec.name) continue;
     if (rec.release && rec.release < "2023-01-01") continue;
     const series = seriesOf(rec.lab, rec.name);
+    const subseries = subseriesOf(rec.lab, rec.name);
     const seriesId = `${rec.lab}-${cleanKey(series) || "other"}`;
+    const subseriesId = `${rec.lab}-${cleanKey(subseries) || "other"}`;
     const model = normalizeRecord({
       ...rec,
       id: slugify(rec.lab, rec.name),
       series,
+      subseries,
       seriesId,
+      subseriesId,
       labLabel: LABS[rec.lab].label,
       product: LABS[rec.lab].product,
       country: LABS[rec.lab].country,
@@ -696,26 +727,19 @@ async function main() {
     return String(b.release || "").localeCompare(String(a.release || ""));
   });
 
-  // 每个系列标记最新型号：在售优先；全部退役时退回该系列最新一条
-  const latestBySeries = new Map();
-  const consider = (model) => {
-    const prev = latestBySeries.get(model.seriesId);
-    if (!prev) {
-      latestBySeries.set(model.seriesId, model);
-      return;
-    }
+  // 每个系列标记最新一批型号：同日发布的多个变体都算最新
+  const latestDateBySeries = new Map();
+  const considerDate = (model) => {
     const date = model.release || "";
-    const prevDate = prev.release || "";
-    if (date > prevDate || (date === prevDate && (model.aaIndex ?? -1) > (prev.aaIndex ?? -1))) {
-      latestBySeries.set(model.seriesId, model);
-    }
+    const prev = latestDateBySeries.get(model.seriesId);
+    if (!prev || date > prev) latestDateBySeries.set(model.seriesId, date);
   };
-  finalModels.filter((model) => !model.retired).forEach(consider);
-  finalModels.filter((model) => model.retired).forEach((model) => {
-    if (!latestBySeries.has(model.seriesId)) consider(model);
-  });
+  const activeModels = finalModels.filter((model) => !model.retired);
+  activeModels.forEach(considerDate);
+  if (!activeModels.length) finalModels.forEach(considerDate);
   finalModels.forEach((model) => {
-    model.seriesLatest = latestBySeries.get(model.seriesId)?.id === model.id;
+    const latestDate = latestDateBySeries.get(model.seriesId);
+    model.seriesLatest = Boolean(model.release && latestDate && model.release === latestDate);
   });
 
   const labs = Object.entries(LABS)

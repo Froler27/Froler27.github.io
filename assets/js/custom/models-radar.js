@@ -12,7 +12,7 @@
     const models = (data.models || []).map((model) => ({
         ...model,
         seriesId: model.seriesId || `${model.lab}-other`,
-        _search: `${model.name} ${model.labLabel || ""} ${model.product || ""} ${model.series || ""} ${model.country === "CN" ? "国内" : "海外"}`.toLowerCase(),
+        _search: `${model.name} ${model.labLabel || ""} ${model.product || ""} ${model.series || ""} ${model.subseries || ""} ${model.country === "CN" ? "国内" : "海外"}`.toLowerCase(),
     }));
     if (!models.length) return;
     const byId = new Map(models.map((model) => [model.id, model]));
@@ -245,7 +245,7 @@
             ["上下文", fmtContext(model.context)],
             ["发布", fmtDate(model.release, model.releasePrecision)],
         ];
-        return `<strong>${esc(model.name)}</strong><small>${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}</small><ul>${rows
+        return `<strong>${esc(model.name)}</strong><small>${esc(model.labLabel)} · ${esc(model.subseries || model.series)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}</small><ul>${rows
             .map(([k, v]) => `<li>${esc(k)} <b>${esc(v)}</b></li>`)
             .join("")}</ul>`;
     }
@@ -820,7 +820,7 @@
                 }).join("");
                 return `<article class="models-compare-card" data-id="${esc(model.id)}">
           <h3>${esc(model.name)}${model.seriesLatest ? ' <span class="models-latest"><i></i>最新</span>' : ""}</h3>
-          <p class="meta">${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}${model.aaEra && model.aaEra !== "current" ? " · 旧指数口径" : ""}</p>
+          <p class="meta">${esc(model.labLabel)} · ${esc(model.subseries || model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}${model.aaEra && model.aaEra !== "current" ? " · 旧指数口径" : ""}</p>
           <dl>${rows}</dl>
         </article>`;
             })
@@ -852,7 +852,7 @@
           <td><input type="checkbox" class="models-row-check" ${checked} aria-label="对比 ${esc(model.name)}"></td>
           <td>
             <span class="model-name">${esc(model.name)}${latest}${retired}</span>
-            <span class="model-sub">${esc(model.labLabel)} · ${esc(model.series)} · <em>${model.open ? "开源" : "闭源"}</em> · ${model.country === "CN" ? "国内" : "海外"}</span>
+            <span class="model-sub">${esc(model.labLabel)} · ${esc(model.subseries || model.series)} · <em>${model.open ? "开源" : "闭源"}</em> · ${model.country === "CN" ? "国内" : "海外"}</span>
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
           <td>${esc(fmtContext(model.context))}</td>
@@ -927,7 +927,7 @@
         lastFocus = document.activeElement;
         $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
         $("#models-drawer-title").textContent = model.name;
-        $("#models-drawer-meta").textContent = `${model.series} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}`;
+        $("#models-drawer-meta").textContent = `${model.series}${model.subseries && model.subseries !== model.series ? ` / ${model.subseries}` : ""} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}`;
         const body = $("#models-drawer-body");
         const price = [
             ["输入 / 1M", fmtMoney(modelPrice(model, "input"))],
@@ -940,6 +940,7 @@
             ["厂商", model.labLabel],
             ["产品线", model.product],
             ["系列", model.series],
+            ["子系列", model.subseries || "—"],
             ["发布", fmtDate(model.release, model.releasePrecision)],
             ["上下文", fmtContext(model.context)],
             ["模态", Array.isArray(model.modalities) ? model.modalities.join(" / ") : model.modalities || "—"],
