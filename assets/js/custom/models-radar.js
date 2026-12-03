@@ -30,6 +30,13 @@
 
     const root = document.documentElement;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fx = data.fx && Number(data.fx.usd_cny) > 0 ? Number(data.fx.usd_cny) : 7.2;
+    let storedCurrency = "CNY";
+    try {
+        storedCurrency = window.localStorage.getItem("models-currency") === "USD" ? "USD" : "CNY";
+    } catch (error) {
+        /* ignore */
+    }
     const state = {
         q: "",
         country: "all",
@@ -42,6 +49,7 @@
         page: 1,
         pageSize: 25,
         xMode: "cost",
+        currency: storedCurrency,
         showDominated: true,
         selected: new Set(),
         rankMetric: "aaIndex",
@@ -72,13 +80,21 @@
         if (value == null || !Number.isFinite(Number(value))) return "—";
         return Number(value).toFixed(digits).replace(/\.0$/, "");
     }
-    function fmtPrice(value) {
+    function currencySymbol() {
+        return state.currency === "CNY" ? "¥" : "$";
+    }
+    function modelPrice(model, field) {
+        if (!model || !isNum(model[field])) return null;
+        if (state.currency === "USD") return Number(model[field]);
+        if (model.cny && isNum(model.cny[field])) return Number(model.cny[field]);
+        return Number(model[field]) * fx;
+    }
+    function fmtMoney(value) {
         if (value == null || !Number.isFinite(Number(value))) return "—";
         const n = Number(value);
-        if (n === 0) return "$0";
-        if (n < 0.01) return `$${n.toFixed(3)}`;
-        if (n < 1) return `$${n.toFixed(2)}`;
-        return `$${n.toFixed(1)}`;
+        if (n === 0) return `${currencySymbol()}0`;
+        const digits = n < 0.01 ? 3 : n < 100 ? 2 : 1;
+        return `${currencySymbol()}${n.toFixed(digits)}`;
     }
     function fmtContext(value) {
         if (!value) return "—";
@@ -176,7 +192,7 @@
     }
 
     function chartXValue(model) {
-        return state.xMode === "cost" ? model.costPerTask : model.blended;
+        return modelPrice(model, state.xMode === "cost" ? "costPerTask" : "blended");
     }
 
     function chartData() {
@@ -207,8 +223,8 @@
     function tooltipHtml(model) {
         const rows = [
             ["AA 指数", fmtNumber(model.aaIndex)],
-            ["单任务成本", fmtPrice(model.costPerTask)],
-            ["混合价 /1M", fmtPrice(model.blended)],
+            ["单任务成本", fmtMoney(modelPrice(model, "costPerTask"))],
+            ["混合价 /1M", fmtMoney(modelPrice(model, "blended"))],
             ["上下文", fmtContext(model.context)],
             ["发布", fmtDate(model.release, model.releasePrecision)],
         ];
@@ -314,7 +330,7 @@
             ctx.fillStyle = textColor;
             ctx.textAlign = "center";
             ctx.textBaseline = "top";
-            ctx.fillText(fmtPrice(value), x, height - pad.bottom + 8);
+            ctx.fillText(fmtMoney(value), x, height - pad.bottom + 8);
         });
 
         // 轴标题
@@ -324,7 +340,7 @@
         ctx.textBaseline = "bottom";
         ctx.fillText(`AA 智能指数`, pad.left, pad.top - 7);
         ctx.textAlign = "right";
-        ctx.fillText(state.xMode === "cost" ? "单任务成本 USD（对数）" : "混合价格 USD/1M（对数）", width - pad.right, height - 5);
+        ctx.fillText(state.xMode === "cost" ? `单任务成本 ${currencySymbol()}/task（对数）` : `混合价格 ${currencySymbol()}/1M（对数）`, width - pad.right, height - 5);
 
         // Pareto 前沿
         const sorted = points.slice().sort((a, b) => Number(chartXValue(a)) - Number(chartXValue(b)));
@@ -687,7 +703,7 @@
         if (!isNum(value)) return "—";
         const unit = bench && bench.unit ? bench.unit : "";
         if (metric === "context") return fmtContext(value);
-        if (metric === "costPerTask" || metric === "blended") return fmtPrice(value);
+        if (metric === "costPerTask" || metric === "blended") return fmtMoney(modelPrice(model, metric));
         if (unit === "%") return `${Number(value).toFixed(1)}%`;
         if (metric === "elo") return String(Math.round(value));
         if (metric === "speed") return `${Math.round(value)} tok/s`;
@@ -698,8 +714,8 @@
     /* ---------------- 对比 ---------------- */
     const COMPARE_METRICS = [
         { key: "aaIndex", label: "AA 智能指数", higher: true, format: (v) => fmtNumber(v, 1) },
-        { key: "costPerTask", label: "单任务成本", higher: false, format: (v) => fmtPrice(v) },
-        { key: "blended", label: "混合价 /1M", higher: false, format: (v) => fmtPrice(v) },
+        { key: "costPerTask", label: "单任务成本", higher: false, price: true, format: (v) => fmtMoney(v) },
+        { key: "blended", label: "混合价 /1M", higher: false, price: true, format: (v) => fmtMoney(v) },
         { key: "context", label: "上下文", higher: true, format: (v) => fmtContext(v) },
         { key: "elo", label: "Arena Elo", higher: true, format: (v) => String(Math.round(v)) },
         { key: "gpqa", label: "GPQA Diamond", higher: true, format: (v) => `${Number(v).toFixed(1)}%` },
@@ -733,14 +749,17 @@
         }
         const bestMap = {};
         COMPARE_METRICS.forEach((metric) => {
-            const values = selected.map((m) => m[metric.key]).filter(isNum).map(Number);
+            const values = selected
+                .map((m) => (metric.price ? modelPrice(m, metric.key) : m[metric.key]))
+                .filter(isNum)
+                .map(Number);
             if (!values.length) return;
             bestMap[metric.key] = metric.higher ? Math.max(...values) : Math.min(...values);
         });
         body.innerHTML = selected
             .map((model) => {
                 const rows = COMPARE_METRICS.map((metric) => {
-                    const value = model[metric.key];
+                    const value = metric.price ? modelPrice(model, metric.key) : model[metric.key];
                     const isBest = isNum(value) && Number(value) === bestMap[metric.key];
                     return `<dt>${esc(metric.label)}</dt><dd class="${isBest ? "best" : ""}">${esc(isNum(value) ? metric.format(value) : "—")}</dd>`;
                 }).join("");
@@ -780,9 +799,9 @@
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
           <td>${esc(fmtContext(model.context))}</td>
-          <td class="models-price">${esc(fmtPrice(model.blended))}</td>
+          <td class="models-price">${esc(fmtMoney(modelPrice(model, "blended")))}</td>
           <td class="models-price">${esc(fmtNumber(model.aaIndex, 1))}</td>
-          <td>${esc(fmtPrice(model.costPerTask))}</td>
+          <td>${esc(fmtMoney(modelPrice(model, "costPerTask")))}</td>
           <td>${esc(isNum(model.elo) ? String(Math.round(model.elo)) : "—")}</td>
           <td>${esc(fmtPct(model.gpqa))}</td>
           <td>${esc(fmtPct(model.swe))}</td>
@@ -851,11 +870,11 @@
         $("#models-drawer-meta").textContent = `${model.series} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}`;
         const body = $("#models-drawer-body");
         const price = [
-            ["输入 / 1M", fmtPrice(model.input)],
-            ["输出 / 1M", fmtPrice(model.output)],
-            ["缓存输入 / 1M", fmtPrice(model.cached)],
-            ["混合价 / 1M", fmtPrice(model.blended)],
-            ["单任务成本", fmtPrice(model.costPerTask)],
+            ["输入 / 1M", fmtMoney(modelPrice(model, "input"))],
+            ["输出 / 1M", fmtMoney(modelPrice(model, "output"))],
+            ["缓存输入 / 1M", fmtMoney(modelPrice(model, "cached"))],
+            ["混合价 / 1M", fmtMoney(modelPrice(model, "blended"))],
+            ["单任务成本", fmtMoney(modelPrice(model, "costPerTask"))],
         ];
         const basic = [
             ["厂商", model.labLabel],
@@ -889,6 +908,7 @@
             drawerSection("基础信息", basic),
             drawerSection("价格", price),
             drawerSection("能力 / 榜单", scores),
+            `<p class="models-drawer-note">价格单位：${state.currency === "CNY" ? "人民币 ¥" : "美元 $"}；默认人民币。美元价格按 ${esc(data.fx?.date || "数据日")} 的 1 USD = ¥${esc(fx)} 折算，中国厂商官方人民币价保留原价。</p>`,
             model.note ? `<p class="models-drawer-note">${esc(model.note)}</p>` : "",
             model.source ? `<p class="models-drawer-note">来源：${esc(model.source)}</p>` : "",
         ].join("");
@@ -954,6 +974,11 @@
             button.classList.toggle("is-active", active);
             button.setAttribute("aria-pressed", active ? "true" : "false");
         });
+        $$(".models-seg [data-currency]").forEach((button) => {
+            const active = button.dataset.currency === state.currency;
+            button.classList.toggle("is-active", active);
+            button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
         const labSelect = $("#models-lab");
         if (labSelect) labSelect.value = state.lab;
         const retired = $("#models-retired");
@@ -1009,6 +1034,19 @@
     $$(".models-seg [data-x]").forEach((button) => {
         button.addEventListener("click", () => {
             state.xMode = button.dataset.x;
+            syncControls();
+            renderAll();
+        });
+    });
+
+    $$(".models-seg [data-currency]").forEach((button) => {
+        button.addEventListener("click", () => {
+            state.currency = button.dataset.currency;
+            try {
+                window.localStorage.setItem("models-currency", state.currency);
+            } catch (error) {
+                /* ignore */
+            }
             syncControls();
             renderAll();
         });

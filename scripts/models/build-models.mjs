@@ -466,6 +466,41 @@ async function loadBenchmarkTop() {
   return out;
 }
 
+async function loadFx() {
+  try {
+    const data = JSON.parse(await fetchText("https://open.er-api.com/v6/latest/USD"));
+    const rate = Number(data.rates?.CNY);
+    if (rate > 0) {
+      return {
+        usd_cny: rate,
+        date: data.time_last_update_utc
+          ? new Date(data.time_last_update_utc).toISOString().slice(0, 10)
+          : new Date().toISOString().slice(0, 10),
+        source: "open.er-api.com",
+      };
+    }
+  } catch (error) {
+    log(`  ! FX API: ${error.message}`);
+  }
+  let fallback = 7.2;
+  try {
+    const previous = JSON.parse(await fs.readFile(OUT, "utf8"));
+    if (Number(previous.fx?.usd_cny) > 0) fallback = Number(previous.fx.usd_cny);
+  } catch {
+    /* 首次构建没有旧数据 */
+  }
+  return {
+    usd_cny: fallback,
+    date: new Date().toISOString().slice(0, 10),
+    source: "fallback（沿用上次汇率）",
+  };
+}
+
+function money(value, digits = 2) {
+  if (value == null || !Number.isFinite(Number(value))) return null;
+  return Number(Number(value).toFixed(digits));
+}
+
 function mergeInto(map, rec) {
   const k = key(rec.lab, rec.name);
   const prev = map.get(k);
@@ -505,6 +540,9 @@ async function main() {
   log(`  ${or.rows.length} 行`);
   log("→ 拉取 AA 分项榜 …");
   const bench = await loadBenchmarkTop();
+  log("→ 拉取 USD/CNY 汇率 …");
+  const fx = await loadFx();
+  log(`  1 USD = ${fx.usd_cny} CNY（${fx.date}，${fx.source}）`);
 
   const map = new Map();
   // llm-frontier 同一基础型号会按推理档位出现多行：保留智能指数最高的那行，避免低档位覆盖高档位。
@@ -538,6 +576,19 @@ async function main() {
     for (const r of extra) {
       if (!r.lab || !LABS[r.lab]) continue;
       r.source = r.source || "手工整理";
+      if (r.priceCny) {
+        const p = r.priceCny;
+        if (p.input != null) r.input = money(p.input / fx.usd_cny, 4);
+        if (p.output != null) r.output = money(p.output / fx.usd_cny, 4);
+        if (p.cached != null) r.cached = money(p.cached / fx.usd_cny, 4);
+        const blurred =
+          p.blended != null
+            ? p.blended
+            : p.input != null && p.output != null
+              ? (3 * p.input + p.output) / 4
+              : null;
+        if (blurred != null) r.blended = money(blurred / fx.usd_cny, 4);
+      }
       mergeInto(map, r);
     }
   } catch (error) {
@@ -576,6 +627,21 @@ async function main() {
       model.blended ??
       (model.input != null && model.output != null ? Math.round(((3 * model.input + model.output) / 4) * 1000) / 1000 : null);
     model.context = model.context || null;
+    const cnyInput = model.priceCny?.input ?? money(model.input != null ? model.input * fx.usd_cny : null);
+    const cnyOutput = model.priceCny?.output ?? money(model.output != null ? model.output * fx.usd_cny : null);
+    const cnyCached = model.priceCny?.cached ?? money(model.cached != null ? model.cached * fx.usd_cny : null);
+    const cnyBlended =
+      model.priceCny?.blended ??
+      (cnyInput != null && cnyOutput != null
+        ? money((3 * cnyInput + cnyOutput) / 4)
+        : money(model.blended != null ? model.blended * fx.usd_cny : null));
+    model.cny = {
+      input: cnyInput,
+      output: cnyOutput,
+      cached: cnyCached,
+      blended: cnyBlended,
+      costPerTask: money(model.costPerTask != null ? model.costPerTask * fx.usd_cny : null, 4),
+    };
     models.push(model);
   }
 
@@ -610,11 +676,14 @@ async function main() {
   const payload = {
     as_of: new Date().toISOString().slice(0, 10),
     generated_at: new Date().toISOString(),
+    display_currency: "CNY",
+    fx,
     sources: [
       { name: "Artificial Analysis", url: "https://artificialanalysis.ai/", via: "llm-frontier", note: "智能指数、单任务成本、能力分" },
       { name: "AI API Index", url: "https://aiapiindex.com/", note: "官方价格、上下文、Arena Elo、GPQA、SWE-bench、速度" },
       { name: "OpenRouter", url: "https://openrouter.ai/models", note: "在售型号、上下文、模态、价格" },
       { name: "LMArena", url: "https://lmarena.ai/", note: "Arena Elo 来源" },
+      { name: "USD/CNY", url: "https://open.er-api.com/v6/latest/USD", note: `数据日汇率 1 USD = ${fx.usd_cny} CNY` },
     ],
     labs,
     series,

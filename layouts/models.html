@@ -100,6 +100,10 @@
         <h2 id="models-chart-title">斩杀线：成本 × 智能</h2>
       </div>
       <div class="models-chart-tools">
+        <div class="models-seg" role="group" aria-label="货币">
+          <button type="button" data-currency="CNY" class="is-active" aria-pressed="true">¥ 人民币</button>
+          <button type="button" data-currency="USD" aria-pressed="false">$ 美元</button>
+        </div>
         <div class="models-seg" role="group" aria-label="横轴">
           <button type="button" data-x="cost" class="is-active" aria-pressed="true">单任务成本</button>
           <button type="button" data-x="price" aria-pressed="false">混合价格</button>
@@ -121,7 +125,7 @@
         <span><i class="models-dot-ring"></i>开源</span>
         <span><i class="models-dot-dom"></i>被前沿支配</span>
       </div>
-      <p class="models-chart-note">纵轴为 AA 智能指数；横轴取对数。灰色 = 存在更便宜且更聪明的模型。仅显示有对应数据的型号。</p>
+      <p class="models-chart-note"><strong>混合价格</strong> =（3 × 输入价 + 1 × 输出价）÷ 4，单位是每百万 tokens；输入:输出按 3:1 计。横轴用<strong>对数刻度</strong>：等距代表倍数关系（10×），方便同时看清几毛钱和几十块的模型。灰色 = 存在更便宜且更聪明的模型。仅显示有对应数据的型号。</p>
       <p class="models-chart-count" id="models-chart-count"></p>
     </div>
   </section>
@@ -200,7 +204,7 @@
   </section>
 
   <div class="models-nojs">
-    <h2>全部模型（静态列表）</h2>
+    <h2>全部模型（静态列表，价格：人民币）</h2>
     <div class="models-table-wrap">
       <table class="models-table">
         <thead>
@@ -214,8 +218,8 @@
             <td>{{ .series }}</td>
             <td>{{ with .release }}{{ . }}{{ else }}—{{ end }}</td>
             <td>{{ with .aaIndex }}{{ . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .costPerTask }}${{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
-            <td>{{ with .blended }}${{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .cny.costPerTask }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
+            <td>{{ with .cny.blended }}¥{{ printf "%.2f" . }}{{ else }}—{{ end }}</td>
             <td>{{ with .context }}{{ printf "%.0f" . }}{{ else }}—{{ end }}</td>
           </tr>
           {{- end }}
@@ -230,7 +234,7 @@
       <a href="https://aiapiindex.com/" target="_blank" rel="noopener">AI API Index</a>（官方价格、上下文、Arena Elo、GPQA、SWE-bench）、
       <a href="https://openrouter.ai/models" target="_blank" rel="noopener">OpenRouter</a>（在售型号、上下文、模态）。
     </p>
-    <p>榜单口径不同，排名不能直接互换；单任务成本来自 AA 的评测套件，和聊天场景的实际账单会有差异。数据日期：{{ $data.as_of }}。</p>
+    <p>榜单口径不同，排名不能直接互换；单任务成本来自 AA 的评测套件，和聊天场景的实际账单会有差异。价格默认人民币：美元价格按 {{ $data.fx.date }} 的 1 USD = {{ $data.fx.usd_cny }} CNY 折算；中国厂商官方人民币价保留原价。数据日期：{{ $data.as_of }}。</p>
   </footer>
 </section>
 

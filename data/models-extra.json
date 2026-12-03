@@ -6,13 +6,10 @@
     "release": "2026-09-15",
     "open": false,
     "context": 262144,
-    "pricing": null,
-    "input": 0.83,
-    "output": 4.17,
-    "cached": null,
+    "priceCny": { "input": 6, "output": 30, "cached": null },
     "modalities": ["text", "image"],
     "paramsTotal": "未公开",
-    "note": "火山引擎官方定价 ¥6 / ¥30 每百万 token，按 1 USD≈7.2 CNY 折算；上下文 256K。",
+    "note": "火山引擎官方定价 ¥6 / ¥30 每百万 token；页面美元价按数据日 USD/CNY 折算。",
     "source": "火山引擎模型广场"
   },
   {
@@ -23,12 +20,10 @@
     "releasePrecision": "month",
     "open": false,
     "context": 1048576,
-    "input": 0.125,
-    "output": 0.5,
-    "cached": 0.011,
+    "priceCny": { "input": 0.9, "output": 3.6, "cached": 0.08 },
     "modalities": ["text"],
     "paramsTotal": "293B (30B active)",
-    "note": "讯飞星火 X2.6，293B-A30B MoE，1M 上下文；官方价 ¥0.9 / ¥3.6 每百万 token，按 1 USD≈7.2 CNY 折算。",
+    "note": "讯飞星火 X2.6，293B-A30B MoE，1M 上下文；官方价 ¥0.9 / ¥3.6 每百万 token，缓存 ¥0.08；页面美元价按数据日 USD/CNY 折算。",
     "source": "讯飞星火 API 定价页"
   },
   {
