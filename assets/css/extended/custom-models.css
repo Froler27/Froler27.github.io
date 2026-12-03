@@ -1238,9 +1238,8 @@ body.models-body {
     overflow-y: auto;
     padding: 22px 22px 40px;
     border-left: 1px solid var(--border-strong);
-    background: color-mix(in srgb, var(--theme) 94%, transparent);
-    box-shadow: -24px 0 60px rgba(2, 8, 20, 0.35);
-    backdrop-filter: blur(22px);
+    background: var(--theme);
+    box-shadow: -24px 0 60px rgba(2, 8, 20, 0.28);
     transform: translateX(105%);
     transition: transform 0.32s var(--ease-out);
 }

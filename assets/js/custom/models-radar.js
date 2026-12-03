@@ -930,7 +930,6 @@
 
     /* ---------------- 抽屉 ---------------- */
     const drawer = $("#models-drawer");
-    const backdrop = $("#models-drawer-backdrop");
     let lastFocus = null;
 
     function drawerSection(title, rows) {
@@ -944,8 +943,9 @@
     function openDrawer(id) {
         const model = byId.get(id);
         if (!model || !drawer) return;
+        const wasOpen = Boolean(state.detailId);
         state.detailId = id;
-        lastFocus = document.activeElement;
+        if (!wasOpen) lastFocus = document.activeElement;
         $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
         $("#models-drawer-title").textContent = model.name;
         $("#models-drawer-meta").textContent = `${model.series}${model.subseries && model.subseries !== model.series ? ` / ${model.subseries}` : ""} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}${model.flashLatest ? " · Flash 最新" : ""}`;
@@ -1039,9 +1039,7 @@
         drawer.classList.add("is-open");
         drawer.setAttribute("aria-hidden", "false");
         drawer.inert = false;
-        if (backdrop) backdrop.hidden = false;
-        document.body.style.overflow = "hidden";
-        $("#models-drawer-close")?.focus();
+        if (!wasOpen) $("#models-drawer-close")?.focus();
     }
 
     function closeDrawer() {
@@ -1049,8 +1047,6 @@
         drawer.classList.remove("is-open");
         drawer.setAttribute("aria-hidden", "true");
         drawer.inert = true;
-        if (backdrop) backdrop.hidden = true;
-        document.body.style.overflow = "";
         state.detailId = null;
         if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     }
@@ -1340,7 +1336,6 @@
     }
 
     $("#models-drawer-close")?.addEventListener("click", closeDrawer);
-    backdrop?.addEventListener("click", closeDrawer);
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && state.detailId) closeDrawer();
     });
