@@ -127,10 +127,6 @@ body.models-body {
         flex: 0 0 auto;
     }
 
-    .models-page .models-grid {
-        grid-template-columns: 1fr;
-    }
-
     .models-seg {
         flex-wrap: wrap;
         justify-content: flex-start;
