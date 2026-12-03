@@ -851,10 +851,11 @@
         if (!tbody) return;
         const list = sortModels(filteredModels());
         const total = list.length;
-        const pages = Math.max(1, Math.ceil(total / state.pageSize));
+        const perPage = state.pageSize === "all" ? Math.max(total, 1) : Number(state.pageSize) || 25;
+        const pages = Math.max(1, Math.ceil(total / perPage));
         if (state.page > pages) state.page = pages;
-        const start = (state.page - 1) * state.pageSize;
-        const pageList = list.slice(start, start + state.pageSize);
+        const start = (state.page - 1) * perPage;
+        const pageList = list.slice(start, start + perPage);
 
         tbody.innerHTML = pageList
             .map((model) => {
@@ -900,7 +901,10 @@
 
         const pager = $("#models-pager");
         if (pager) {
-            pager.innerHTML = `<span>第 ${state.page} / ${pages} 页 · 共 ${total} 个</span>
+            const pageLabel = state.pageSize === "all"
+                ? `共 ${total} 个 · 全部显示`
+                : `第 ${state.page} / ${pages} 页 · 共 ${total} 个`;
+            pager.innerHTML = `<span>${pageLabel}</span>
         <span>
           <button type="button" data-page="prev" ${state.page <= 1 ? "disabled" : ""}>上一页</button>
           <button type="button" data-page="next" ${state.page >= pages ? "disabled" : ""}>下一页</button>
@@ -1257,6 +1261,15 @@
             if (dateTo) dateTo.value = "";
             state.page = 1;
             renderAll();
+        });
+    }
+
+    const pageSizeSelect = $("#models-page-size");
+    if (pageSizeSelect) {
+        pageSizeSelect.addEventListener("change", () => {
+            state.pageSize = pageSizeSelect.value === "all" ? "all" : Number(pageSizeSelect.value) || 25;
+            state.page = 1;
+            renderTable();
         });
     }
 

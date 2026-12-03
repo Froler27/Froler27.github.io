@@ -1022,6 +1022,35 @@ body.models-body {
     border-color: var(--accent);
 }
 
+.models-page-size {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--secondary);
+}
+
+.models-page-size select {
+    height: 32px;
+    padding: 0 24px 0 9px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--glass);
+    color: var(--primary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    cursor: pointer;
+    color-scheme: light dark;
+}
+
+.models-page-size select:hover,
+.models-page-size select:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+}
+
 .models-table-wrap {
     overflow-x: auto;
     border: 1px solid var(--border);
