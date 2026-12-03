@@ -184,6 +184,7 @@ function introZhFor(lab, name) {
     return pick("Step 系列是阶跃星辰的多模态与 Agent 模型产品线。", "阶跃星辰开放平台");
   }
   if (lab === "xiaomi") {
+    if (/mopd/.test(n)) return pick("MiMo-V2.6-Flash-MOPD 是 MiMo-V2.6-Flash 的 MOPD 升级检查点。MOPD（Multi-Teacher On-Policy Distillation，多教师在线策略蒸馏）是小米的多教师后训练方法：让多个领域专家教师模型在学生自己的 rollout 上逐 token 提供监督，把不同专长融合进同一个学生模型，覆盖难以自动验证的任务（如长程游戏开发），并减少重复工具调用。该模型是 309B 总参数 / 15B 激活的 MoE，支持 1M 上下文和原生多模态输入。", "小米 MiMo 模型卡");
     if (/v2\.6/.test(n)) return pick("小米 MiMo-V2.6 系列面向推理、Agent 和高性价比场景，提供 Pro、Flash、UltraSpeed 等版本。", "小米 MiMo 开放平台");
     if (/v2\.5/.test(n)) return pick("小米 MiMo-V2.5 是面向端侧和通用推理的模型，强调成本效率。", "小米 MiMo 开放平台");
   }
@@ -895,7 +896,7 @@ async function main() {
     const subseriesId = `${rec.lab}-${cleanKey(subseries) || "other"}`;
     const labInfo = LAB_INFO[rec.lab] || {};
     const intro = introZhFor(rec.lab, rec.name);
-    const lead = introLead(rec.lab, rec.name, series);
+    const lead = /mopd/i.test(rec.name) ? "" : introLead(rec.lab, rec.name, series);
     const introZh = lead ? `${lead}${intro.zh}` : intro.zh;
     const model = normalizeRecord({
       ...rec,
