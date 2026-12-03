@@ -210,6 +210,41 @@ function introZhFor(lab, name) {
   return pick(fallback, LABS[lab]?.country === "CN" ? "国内官网" : "厂商官网");
 }
 
+function introLead(lab, name, series) {
+  const n = String(name || "").toLowerCase();
+  const tags = [];
+  const caps = [];
+  const add = (tag, cap) => {
+    if (!tags.includes(tag)) tags.push(tag);
+    if (cap && !caps.includes(cap)) caps.push(cap);
+  };
+  if (/omni/.test(n)) add("全模态", "支持文本、图像、音频和视频输入");
+  if (/ultraspeed/.test(n)) add("UltraSpeed 极速版", "面向高吞吐、低延迟场景");
+  if (/flashx/.test(n)) add("FlashX 档", "主打低延迟和高吞吐");
+  else if (/flash/.test(n)) add("Flash 档", "主打低延迟和低成本");
+  if (/legal/.test(n)) add("法律行业版", "面向法律检索、合同审查、证据分析和文书起草");
+  if (/\bcode\b|\bcoder\b/.test(n)) add("代码版", "面向代码生成和编程 Agent");
+  else if (/vision|(^|[^a-z])vl([^a-z]|$)/.test(n)) add("视觉版", "面向图像和视频理解");
+  if (/preview/.test(n)) add("预览版");
+  if (/\bultra\b/.test(n)) add("Ultra 版");
+  if (/\bmax\b/.test(n)) add("Max 旗舰档");
+  if (/\bplus\b/.test(n)) add("Plus 均衡档", "兼顾性能和成本");
+  if (/\bturbo\b/.test(n)) add("Turbo 加速版", "强调响应速度和吞吐");
+  if (/\blite\b|\bmini\b/.test(n)) add("轻量版", "适合高频、成本敏感场景");
+  if (/\bpro\b/.test(n)) add("Pro 专业版", "面向更高强度的专业任务");
+  if (/\bprime\b/.test(n)) add("Prime 版");
+  if (/astra/.test(n)) add("Astra 旗舰档");
+  if (/\bsol\b/.test(n)) add("Sol 档");
+  if (/\bopus\b/.test(n)) add("Opus 旗舰档");
+  if (/\bsonnet\b/.test(n)) add("Sonnet 均衡档");
+  if (/\bhaiku\b/.test(n)) add("Haiku 轻量档");
+  if (!tags.length) return "";
+  const tagText = tags.join(" / ");
+  const capText = caps.length ? `，${caps.slice(0, 2).join("，")}` : "";
+  return `${name} 在 ${series} 系列中定位为 ${tagText}${capText}。`;
+}
+
+
 const OR_PREFIX = {
   openai: "openai",
   anthropic: "anthropic",
@@ -860,6 +895,8 @@ async function main() {
     const subseriesId = `${rec.lab}-${cleanKey(subseries) || "other"}`;
     const labInfo = LAB_INFO[rec.lab] || {};
     const intro = introZhFor(rec.lab, rec.name);
+    const lead = introLead(rec.lab, rec.name, series);
+    const introZh = lead ? `${lead}${intro.zh}` : intro.zh;
     const model = normalizeRecord({
       ...rec,
       id: slugify(rec.lab, rec.name),
@@ -867,8 +904,8 @@ async function main() {
       subseries,
       seriesId,
       subseriesId,
-      summary: intro.zh,
-      introZh: intro.zh,
+      summary: introZh,
+      introZh,
       introZhSource: intro.source,
       introEn: rec.description || null,
       introEnSource: rec.description ? "OpenRouter / 厂商英文简介" : null,
