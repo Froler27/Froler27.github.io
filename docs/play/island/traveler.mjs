@@ -1,9 +1,27 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
+import { navigatorMaterial, surfaceKind } from './navigator-material.mjs';
+import { buildNavigator, buildLimbs } from './navigator-model.mjs';
+
+// Map the garment pattern to the taller silhouette before skinning. Rest
+// joints and their vertices share this mapping, including the sword grip.
+const proportions = [
+  [0,0], [0.112,0.138], [0.29,0.442], [0.52,0.832],
+  [0.74,1.075], [0.93,1.394], [0.993,1.515], [1.30,1.80], [1.7,2.15],
+];
+function heightScale(y) {
+  let i = 1;
+  while (i < proportions.length - 1 && y >= proportions[i][0]) i++;
+  const [from, bottom] = proportions[i - 1];
+  const [to, top] = proportions[i];
+  const slope = (top - bottom) / (to - from);
+  return { height: bottom + (y - from) * slope, slope };
+}
 
 // Limb vertices near an elbow or knee share weight between the adjacent bones.
 export function createTraveler() {
   const bones = [];
-  const positions = [], normals = [], colors = [], indices = [], weights = [];
+  const positions = [], normals = [], colors = [], jointIndices = [], triangles = [], weights = [], finishes = [];
+  const normalVector = new THREE.Vector3();
   function joint(name, parent, x, y, z = 0) {
     const bone = new THREE.Bone();
     bone.name = name;
@@ -17,71 +35,64 @@ export function createTraveler() {
   const hem = joint('cape', spine, 0, .28, .14);
   const head = joint('head', spine, 0, 0.42);
 
-  function part(geometry, x, y, z, tint, main, end = main, bendY = 0) {
-    const surface = geometry.index ? geometry.toNonIndexed() : geometry;
+  function part(geometry, x, y, z, tint, main, end = main, bendY = 0, blend = 0.06) {
+    const offset = positions.length / 3;
     const color = new THREE.Color(tint);
-    const position = surface.attributes.position;
-    const normal = surface.attributes.normal;
+    const position = geometry.attributes.position;
+    const normal = geometry.attributes.normal;
+    const pigment = geometry.attributes.color;
+    const isHead = main === head;
+    const width = isHead ? 0.83 : 1;
+    const depth = isHead ? 0.91 : 1;
+    const finish = surfaceKind(tint, geometry);
     for (let i = 0; i < position.count; i++) {
       const height = position.getY(i) + y;
-      positions.push(position.getX(i) + x, height, position.getZ(i) + z);
-      normals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-      colors.push(color.r, color.g, color.b);
-      const lower = main === end ? 0 : THREE.MathUtils.smoothstep(bendY - height, -0.06, 0.06);
-      indices.push(bones.indexOf(main), bones.indexOf(end), 0, 0);
+      const scaled = heightScale(height);
+      positions.push((position.getX(i) + x) * width, scaled.height, (position.getZ(i) + z) * depth);
+      normalVector.set(normal.getX(i) / width, normal.getY(i) / scaled.slope, normal.getZ(i) / depth).normalize();
+      normals.push(normalVector.x, normalVector.y, normalVector.z);
+      if (pigment) colors.push(pigment.getX(i), pigment.getY(i), pigment.getZ(i));
+      else colors.push(color.r, color.g, color.b);
+      finishes.push(finish);
+      const lower = main === end ? 0 : THREE.MathUtils.smoothstep(bendY - height, -blend, blend);
+      jointIndices.push(bones.indexOf(main), bones.indexOf(end), 0, 0);
       weights.push(1 - lower, lower, 0, 0);
     }
-    if (surface !== geometry) surface.dispose();
+    const index = geometry.getIndex();
+    if (index) {
+      for (const vertex of index.array) triangles.push(offset + vertex);
+    } else {
+      for (let vertex = 0; vertex < position.count; vertex++) triangles.push(offset + vertex);
+    }
     geometry.dispose();
   }
-  part(new THREE.CylinderGeometry(0.18, 0.23, 0.46, 10), 0, 0.78, 0, '#153258', spine);
-  part(new THREE.SphereGeometry(0.176, 12, 10), 0, 1.12, 0, '#e3b591', head);
-  const blue = '#163263', gold = '#ffbf55', silk = '#23bdb6';
-  part(new THREE.SphereGeometry(.185,16,12),0,1.14,.038,'#453353',head);
-  for (const sign of [-1,1]) {
-    part(new THREE.SphereGeometry(.021).scale(.72,1.45,.55),sign*.06,1.12,-.164,blue,head);
-    part(new THREE.SphereGeometry(.005),sign*.06,1.135,-.176,'#ffffff',head);
-    part(new THREE.SphereGeometry(.048).scale(1,2.6,1),sign*.154,1.09,-.067,'#453353',head);
-  }
-  // Gold piping and nested diamonds identify the navigator from behind.
-  part(new THREE.CylinderGeometry(.36,.35,.032,32),0,1.245,0,gold,head);
-  part(new THREE.CylinderGeometry(.19,.36,.05,32),0,1.28,0,blue,head);
-  part(new THREE.ConeGeometry(.205,.34,20).rotateZ(.24),-.036,1.45,0,blue,head);
-  part(new THREE.CylinderGeometry(.168,.21,.064,20),0,1.325,0,silk,head);
-  part(new THREE.OctahedronGeometry(.052),-.078,1.62,0,gold,head);
-  part(new THREE.OctahedronGeometry(1).scale(.055,.23,.032).rotateZ(-.58),.225,1.46,.03,'#fff2c9',head);
-  part(new THREE.CylinderGeometry(.21,.32,.57,16,10).scale(1,1,.36).rotateX(-.25),0,.68,.22,blue,spine,hem,.83);
-  part(new THREE.CylinderGeometry(.31,.32,.03,16).scale(1,1,.37).rotateX(-.25),0,.43,.285,gold,hem);
-  part(new THREE.CylinderGeometry(.17,.32,.13,16),0,.94,0,silk,spine);
-  for (const [size,z,tint] of [[1,.34,gold],[.78,.351,blue],[.46,.363,silk]]) {
-    part(new THREE.OctahedronGeometry(size).scale(.106,.19,.015).rotateX(-.32),0,.65,z,tint,spine,hem,.83);
-  }
-  for (const sign of [-1,1])
-    part(new THREE.OctahedronGeometry(1).scale(.019,.044,.014),sign*.16,.65,.32,gold,hem);
+  buildNavigator(part, { hips, spine, hem, head });
 
   function limb(side) {
     const sign = side === 'left' ? -1 : 1;
-    const armX = sign * 0.22, legX = sign * 0.10;
+    const armX = sign * 0.181, legX = sign * 0.10;
     const arm = joint(side + 'Shoulder', spine, armX, 0.31);
     const elbow = joint(side + 'Elbow', arm, 0, -0.19);
+    const wrist = joint(side + 'Wrist', elbow, 0, -0.192);
     const thigh = joint(side + 'Hip', hips, legX, 0);
     const knee = joint(side + 'Knee', thigh, 0, -0.23);
-    part(new THREE.CylinderGeometry(0.073, 0.055, 0.37, 7, 8), armX, 0.745, 0, '#f5e9cf', arm, elbow, 0.74);
-    part(new THREE.SphereGeometry(0.065, 8, 6), armX, 0.54, 0, '#e3b591', elbow);
-    part(new THREE.CylinderGeometry(0.095, 0.063, 0.45, 8, 10), legX, 0.305, 0, '#222443', thigh, knee, 0.29);
-    part(new THREE.BoxGeometry(0.14, 0.12, 0.21), legX, 0.067, -0.035, '#61443e', knee);
-    return { arm, elbow, thigh, knee, sign };
+    buildLimbs(part, { arm, elbow, wrist, thigh, knee, armX, legX });
+    return { arm, elbow, wrist, thigh, knee, sign };
   }
   const limbs = [limb('left'), limb('right')];
+  hips.updateMatrixWorld(true);
+  const rest = new Map(bones.map(bone => [bone, heightScale(bone.getWorldPosition(new THREE.Vector3()).y).height]));
+  for (const bone of bones) bone.position.y = rest.get(bone) - (rest.get(bone.parent) ?? 0);
+  const hipHeight = hips.position.y;
   const geometry = new THREE.BufferGeometry();
   for (const [key, data] of [['position', positions], ['normal', normals], ['color', colors]]) {
     geometry.setAttribute(key, new THREE.Float32BufferAttribute(data, 3));
   }
-  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(indices, 4));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(jointIndices, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
-  const body = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.82,
-  }));
+  geometry.setIndex(triangles);
+  geometry.setAttribute('surfaceKind', new THREE.Float32BufferAttribute(finishes, 1));
+  const body = new THREE.SkinnedMesh(geometry, navigatorMaterial());
   body.add(hips);
   body.bind(new THREE.Skeleton(bones));
   body.frustumCulled = false;
@@ -99,7 +110,11 @@ export function createTraveler() {
     const airborne = jumpHeight > 0.001;
     stride = THREE.MathUtils.damp(stride, airborne ? 0 : Math.min(speed / 7, 1.25), 14, dt);
     phase += speed * dt * 2.3;
-    hips.position.y = 0.52 + 0.019 * stride * Math.abs(Math.sin(phase));
+    const idle = 1 - Math.min(1, stride);
+    const sway = Math.sin(time * 0.85);
+    hips.position.y = hipHeight - .012 * idle + .022 * stride * Math.abs(Math.sin(phase));
+    // Shift the upper body off the rigid vertical line while the legs carry it.
+    spine.rotation.z = (.032 + .014 * sway) * idle + Math.sin(phase) * .042 * stride;
     spine.rotation.x = -0.14 * stride + 0.023 * Math.sin(time * 2);
     if (combat.dodge) spine.rotation.x -= .55;
     const phaseOfSwing = combat.swingProgress ?? 0;
@@ -108,16 +123,21 @@ export function createTraveler() {
     const heavy = combat.stroke === 3 || combat.counterSwing;
     spine.rotation.y = -direction * (heavy ? .8 : .58) * Math.sin(2 * Math.PI * phaseOfSwing);
     if (heavy) spine.rotation.x += .22 * Math.sin(phaseOfSwing * Math.PI * 2);
-    head.rotation.z = 0.018 * Math.sin(time * 1.4);
-    for (const { arm, elbow, thigh, knee, sign } of limbs) {
+    head.rotation.z = -spine.rotation.z * .63;
+    head.rotation.y = Math.sin(time * .72) * .16 * idle * (1-reach);
+    head.rotation.x = -.047 + sway * .029 * idle;
+    for (const { arm, elbow, wrist, thigh, knee, sign } of limbs) {
       const swing = sign * Math.sin(phase) * stride;
-      thigh.rotation.x = airborne ? sign * 0.30 : swing * 0.68;
-      knee.rotation.x = airborne ? -0.62 : -Math.max(0, -swing) * 0.83;
-      arm.rotation.x = airborne ? -0.26 : -swing * 0.66;
-      arm.rotation.z = sign * (airborne ? 0.60 : 0.10);
-      elbow.rotation.x = 0.15 + 0.45 * stride;
+      thigh.rotation.x = airborne ? sign * 0.30 : swing * 0.68 + idle * (sign > 0 ? -.073 : .09);
+      knee.rotation.x = airborne ? -0.62 : -Math.max(0, -swing) * 0.83 - idle * .068;
+      arm.rotation.x = airborne ? -0.26 : -swing * 0.66 + idle * (sign > 0 ? .12 : -.10);
+      arm.rotation.z = sign * (airborne ? .55 : .15 + .042 * stride);
+      elbow.rotation.x = .21 + .45 * stride;
+      wrist.rotation.x = sign > 0 ? -.93 + reach * 1.23 : -.12;
+      wrist.rotation.y = sign > 0 ? -.27 * (1 - reach) : .10;
       if (sign === 1) {
-        arm.rotation.y = spine.rotation.y;
+        arm.rotation.y = spine.rotation.y * .82;
+        arm.rotation.z += direction * reach * .53;
         arm.rotation.x += (heavy ? 1.5 : .85) * reach;
         elbow.rotation.x -= .87 * reach;
       }

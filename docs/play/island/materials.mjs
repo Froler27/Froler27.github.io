@@ -13,7 +13,7 @@ export function createMaterialSystem(scene) {
     if (!object.isMesh || !pbr?.isMeshStandardMaterial) return;
     if (!variants.has(pbr)) {
       variants.set(pbr, new THREE.MeshToonMaterial({
-        color: pbr.color, vertexColors: pbr.vertexColors, gradientMap: ramp, map: pbr.map,
+        color: pbr.color, vertexColors: pbr.vertexColors, gradientMap: pbr.userData.gradientMap ?? ramp, map: pbr.map,
         emissive: pbr.emissive, emissiveIntensity: pbr.emissiveIntensity,
       }));
       variants.get(pbr).onBeforeCompile = pbr.onBeforeCompile;
