@@ -109,6 +109,14 @@ const LAB_INFO = {
   },
 };
 
+const MODEL_PROVIDER_INFO = {
+  "MiMo-V2.6-Flash-MOPD": {
+    provider: "Featherless（OpenRouter）",
+    providerUrl: "https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd",
+    note: "该模型是小米开源的 MOPD 升级检查点，小米官方 API 定价页未单列；页面展示的是 OpenRouter 上 Featherless 提供的 fp8 推理价格，也可从 Hugging Face 下载权重自部署。",
+  },
+};
+
 const LAB_PRICE_URL = {
   deepseek: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
   qwen: "https://platform.qianwenai.com/pricing/api",
@@ -898,9 +906,13 @@ async function main() {
     const intro = introZhFor(rec.lab, rec.name);
     const lead = /mopd/i.test(rec.name) ? "" : introLead(rec.lab, rec.name, series);
     const introZh = lead ? `${lead}${intro.zh}` : intro.zh;
+    const providerInfo = MODEL_PROVIDER_INFO[rec.name] || null;
     const model = normalizeRecord({
       ...rec,
       id: slugify(rec.lab, rec.name),
+      provider: rec.provider || providerInfo?.provider || null,
+      providerUrl: rec.providerUrl || providerInfo?.providerUrl || null,
+      note: rec.note || providerInfo?.note || null,
       series,
       subseries,
       seriesId,
