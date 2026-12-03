@@ -961,7 +961,8 @@
         const about = `<section class="models-drawer-section models-drawer-about">
             <h3>模型简介</h3>
             <p class="models-drawer-summary">${esc(model.summary || "")}</p>
-            ${model.description ? `<details class="models-drawer-desc"><summary>官方简介（英文摘要）</summary><p>${esc(model.description)}</p></details>` : ""}
+            ${model.description ? `<p class="models-drawer-desc-preview">${esc(model.description.length > 260 ? `${model.description.slice(0, 260)}…` : model.description)}</p>` : ""}
+            ${model.description ? `<details class="models-drawer-desc"><summary>展开完整官方简介（英文）</summary><p>${esc(model.description)}</p></details>` : ""}
             <div class="models-drawer-links">
                 ${linkLabels.filter(([key]) => links[key]).map(([key, label]) => `<a href="${esc(links[key])}" target="_blank" rel="noopener noreferrer">${label} ↗</a>`).join("")}
             </div>

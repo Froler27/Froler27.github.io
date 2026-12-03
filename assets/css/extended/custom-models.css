@@ -1261,6 +1261,16 @@ body.models-body {
     color: var(--primary);
 }
 
+.models-drawer-desc-preview {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border-left: 2px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--secondary);
+    font-size: 11.5px;
+    line-height: 1.75;
+}
+
 .models-drawer-desc {
     margin-top: 10px;
     border-top: 1px dashed var(--border);
