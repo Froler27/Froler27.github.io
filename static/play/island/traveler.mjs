@@ -1,10 +1,27 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
+import { navigatorMaterial, surfaceKind } from './navigator-material.mjs';
 import { buildNavigator, buildLimbs } from './navigator-model.mjs';
+
+// Map the garment pattern to the taller silhouette before skinning. Rest
+// joints and their vertices share this mapping, including the sword grip.
+const proportions = [
+  [0,0], [0.112,0.138], [0.29,0.442], [0.52,0.832],
+  [0.74,1.153], [0.93,1.49], [0.993,1.61], [1.30,1.894], [1.7,2.25],
+];
+function heightScale(y) {
+  let i = 1;
+  while (i < proportions.length - 1 && y >= proportions[i][0]) i++;
+  const [from, bottom] = proportions[i - 1];
+  const [to, top] = proportions[i];
+  const slope = (top - bottom) / (to - from);
+  return { height: bottom + (y - from) * slope, slope };
+}
 
 // Limb vertices near an elbow or knee share weight between the adjacent bones.
 export function createTraveler() {
   const bones = [];
-  const positions = [], normals = [], colors = [], indices = [], weights = [];
+  const positions = [], normals = [], colors = [], jointIndices = [], triangles = [], weights = [], finishes = [];
+  const normalVector = new THREE.Vector3();
   function joint(name, parent, x, y, z = 0) {
     const bone = new THREE.Bone();
     bone.name = name;
@@ -19,20 +36,34 @@ export function createTraveler() {
   const head = joint('head', spine, 0, 0.42);
 
   function part(geometry, x, y, z, tint, main, end = main, bendY = 0, blend = 0.06) {
-    const surface = geometry.index ? geometry.toNonIndexed() : geometry;
+    const offset = positions.length / 3;
     const color = new THREE.Color(tint);
-    const position = surface.attributes.position;
-    const normal = surface.attributes.normal;
+    const position = geometry.attributes.position;
+    const normal = geometry.attributes.normal;
+    const pigment = geometry.attributes.color;
+    const isHead = main === head;
+    const width = isHead ? 0.83 : 1;
+    const depth = isHead ? 0.91 : 1;
+    const finish = surfaceKind(tint, geometry);
     for (let i = 0; i < position.count; i++) {
       const height = position.getY(i) + y;
-      positions.push(position.getX(i) + x, height, position.getZ(i) + z);
-      normals.push(normal.getX(i), normal.getY(i), normal.getZ(i));
-      colors.push(color.r, color.g, color.b);
+      const scaled = heightScale(height);
+      positions.push((position.getX(i) + x) * width, scaled.height, (position.getZ(i) + z) * depth);
+      normalVector.set(normal.getX(i) / width, normal.getY(i) / scaled.slope, normal.getZ(i) / depth).normalize();
+      normals.push(normalVector.x, normalVector.y, normalVector.z);
+      if (pigment) colors.push(pigment.getX(i), pigment.getY(i), pigment.getZ(i));
+      else colors.push(color.r, color.g, color.b);
+      finishes.push(finish);
       const lower = main === end ? 0 : THREE.MathUtils.smoothstep(bendY - height, -blend, blend);
-      indices.push(bones.indexOf(main), bones.indexOf(end), 0, 0);
+      jointIndices.push(bones.indexOf(main), bones.indexOf(end), 0, 0);
       weights.push(1 - lower, lower, 0, 0);
     }
-    if (surface !== geometry) surface.dispose();
+    const index = geometry.getIndex();
+    if (index) {
+      for (const vertex of index.array) triangles.push(offset + vertex);
+    } else {
+      for (let vertex = 0; vertex < position.count; vertex++) triangles.push(offset + vertex);
+    }
     geometry.dispose();
   }
   buildNavigator(part, { hips, spine, hem, head });
@@ -48,15 +79,19 @@ export function createTraveler() {
     return { arm, elbow, thigh, knee, sign };
   }
   const limbs = [limb('left'), limb('right')];
+  hips.updateMatrixWorld(true);
+  const rest = new Map(bones.map(bone => [bone, heightScale(bone.getWorldPosition(new THREE.Vector3()).y).height]));
+  for (const bone of bones) bone.position.y = rest.get(bone) - (rest.get(bone.parent) ?? 0);
+  const hipHeight = hips.position.y;
   const geometry = new THREE.BufferGeometry();
   for (const [key, data] of [['position', positions], ['normal', normals], ['color', colors]]) {
     geometry.setAttribute(key, new THREE.Float32BufferAttribute(data, 3));
   }
-  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(indices, 4));
+  geometry.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(jointIndices, 4));
   geometry.setAttribute('skinWeight', new THREE.Float32BufferAttribute(weights, 4));
-  const body = new THREE.SkinnedMesh(geometry, new THREE.MeshStandardMaterial({
-    vertexColors: true, roughness: 0.82,
-  }));
+  geometry.setIndex(triangles);
+  geometry.setAttribute('surfaceKind', new THREE.Float32BufferAttribute(finishes, 1));
+  const body = new THREE.SkinnedMesh(geometry, navigatorMaterial());
   body.add(hips);
   body.bind(new THREE.Skeleton(bones));
   body.frustumCulled = false;
@@ -74,7 +109,7 @@ export function createTraveler() {
     const airborne = jumpHeight > 0.001;
     stride = THREE.MathUtils.damp(stride, airborne ? 0 : Math.min(speed / 7, 1.25), 14, dt);
     phase += speed * dt * 2.3;
-    hips.position.y = 0.52 + 0.019 * stride * Math.abs(Math.sin(phase));
+    hips.position.y = hipHeight + 0.019 * stride * Math.abs(Math.sin(phase));
     spine.rotation.x = -0.14 * stride + 0.023 * Math.sin(time * 2);
     if (combat.dodge) spine.rotation.x -= .55;
     const phaseOfSwing = combat.swingProgress ?? 0;

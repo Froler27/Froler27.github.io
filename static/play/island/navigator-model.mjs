@@ -1,8 +1,9 @@
 import * as THREE from './vendor/three-0.160.1.min.mjs';
+import { sculptFace } from './navigator-face.mjs';
 
-const navy = '#203a60', midnight = '#152747', teal = '#368e9d', mint = '#8bddd0';
-const gold = '#e9b45e', cream = '#fcdfac', leather = '#513750';
-const skin = '#e9ad8f', hair = '#26334c', hairLight = '#425878';
+const navy = '#364e67', midnight = '#273447', teal = '#3d6465', mint = '#739d98';
+const gold = '#c69a64', cream = '#c9b79b', leather = '#563b31';
+const skin = '#e5b09b', hair = '#332936', hairLight = '#51404a';
 
 function ellipsoid(x, y, z) {
   return new THREE.SphereGeometry(1, 20, 12).scale(x, y, z);
@@ -50,92 +51,89 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   const outfit = on(spine);
   const belt = on(hips);
 
-  // Jaw, cheekbones and brow define the profile before facial details are added.
-  face(loft([
-    [0.993, 0.002, 0.003, 0, -0.047], [1.014, 0.071, 0.085, 0, -0.037],
-    [1.052, 0.111, 0.115, 0, -0.014], [1.101, 0.145, 0.133, 0, -0.007],
-    [1.163, 0.15, 0.134], [1.219, 0.129, 0.111], [1.263, 0.068, 0.071],
-    [1.279, 0.001, 0.001],
-  ]), 0, 0, 0, skin);
-  face(ellipsoid(0.065, 0.099, 0.066), 0, 1.002, 0, skin);
-  face(ellipsoid(0.025, 0.028, 0.025), 0, 1.085, -0.139, skin);
-  face(thread([[-0.025, 1.048, -0.137], [0, 1.043, -0.149], [0.024, 1.051, -0.139]], 0.0035),
-    0, 0, 0, '#943f52');
-
+  sculptFace(face);
+  face(ellipsoid(0.064, 0.091, 0.068), 0, 0.998, 0.008, skin);
   for (const side of [-1, 1]) {
-    face(ellipsoid(0.028, 0.042, 0.035), side * 0.139, 1.09, 0.006, skin);
-    face(gem(0.009, 0.024, 0.01), side * 0.154, 1.053, -0.014, gold);
-    const eye = (width, height, depth, x, y, z, color) =>
-      face(ellipsoid(width, height, depth).rotateY(-side * 0.32).rotateZ(side * 0.12), side * x, y, z, color);
-    eye(0.035, 0.022, 0.012, 0.066, 1.132, -0.129, midnight);
-    eye(0.030, 0.017, 0.010, 0.066, 1.128, -0.136, '#fff1dc');
-    eye(0.015, 0.017, 0.008, 0.062, 1.128, -0.145, '#168891');
-    eye(0.008, 0.014, 0.005, 0.062, 1.13, -0.152, midnight);
-    eye(0.0045, 0.005, 0.004, 0.058, 1.136, -0.157, '#ffffff');
-    eye(0.032, 0.005, 0.008, 0.067, 1.165, -0.122, hair);
+    face(ellipsoid(0.021, 0.034, 0.023).rotateX(-0.27), side * 0.137, 1.107, 0.004, skin);
+    face(ellipsoid(0.008, 0.019, 0.015), side * 0.151, 1.111, -0.003, '#aa6865');
+    face(new THREE.TorusGeometry(0.013, 0.0025, 8, 18).rotateY(side * .6),
+      side * 0.15, 1.073, -0.004, gold);
   }
 
   face(ellipsoid(0.151, 0.149, 0.116), 0, 1.136, 0.066, hair);
-  for (let i = 0; i < 9; i++) {
-    const x = (i - 4) * 0.031;
+  for (let i = 0; i < 13; i++) {
+    const x = (i - 6) * 0.021;
     const z = 0.147 - Math.abs(x) * 0.45;
     face(loft([
-      [1.027 + Math.abs(x) * 0.28, 0.002, 0.003, x * 1.25, z + 0.024],
-      [1.076, 0.025, 0.027, x * 1.23, z + 0.018],
-      [1.156, 0.034, 0.038, x, z], [1.23, 0.02, 0.022, x * 0.8, 0.055],
+      [1.031 + Math.abs(x) * 0.31 + 0.015 * Math.sin(i * 2.6), 0.002, 0.003, x * 1.25, z + 0.024],
+      [1.076, 0.017, 0.018, x * 1.23, z + 0.018],
+      [1.156, 0.023, 0.033, x, z], [1.23, 0.02, 0.022, x * 0.8, 0.055],
     ], 12), 0, 0, 0, i % 3 === 0 ? hairLight : hair);
   }
-  for (const [x, tip] of [[-0.136, 1.062], [-0.108, 1.156], [-0.062, 1.185], [-0.016, 1.191],
-    [0.035, 1.164], [0.084, 1.145], [0.134, 1.068]]) {
-    const z = -0.11 + Math.abs(x) * 0.32;
-    face(loft([
-      [tip, 0.002, 0.002, x + 0.024, z - 0.02],
-      [(tip + 1.254) / 2, 0.033, 0.031, x + 0.009, z - 0.016],
-      [1.245, 0.043, 0.028, x - 0.025, z + 0.009],
-      [1.278, 0.006, 0.011, x - 0.03, 0],
-    ], 14), 0, 0, 0, x < 0 ? hairLight : hair);
+  for (const [x, tip] of [[-0.142, 1.061], [-0.121, 1.11], [-0.099, 1.149],
+    [-0.076, 1.181], [-0.054, 1.195], [-0.023, 1.193], [0.012, 1.177], [0.051, 1.151],
+    [0.086, 1.145], [0.11, 1.112], [0.137, 1.086]]) {
+    const z = -0.111 + Math.abs(x) * 0.33;
+    const layers = Array.from({length: 12}, (_, i) => {
+      const t = i / 11;
+      const width = Math.sin(Math.PI * t ** 0.78) ** 0.78;
+      return [
+        THREE.MathUtils.lerp(tip,1.293,t), 0.001 + width * 0.024, 0.002 + width * 0.024,
+        x + 0.035 - 0.082*t + 0.017 * Math.sin(t * Math.PI), z - 0.033 + 0.13*t*t,
+      ];
+    });
+    face(loft(layers,16), 0, 0, 0, x < 0 ? hairLight : hair);
   }
 
   const brim = (geometry) => {
     const position = geometry.attributes.position;
     for (let i = 0; i < position.count; i++) {
       const x = position.getX(i), z = position.getZ(i);
-      position.setY(i, position.getY(i) + 0.32 * x * x + 0.10 * z);
+      position.setY(i, position.getY(i) + 0.58 * x * x + 0.10 * z + 0.16 * x * z + 0.11 * z * z);
     }
     geometry.computeVertexNormals();
     return geometry;
   };
   face(brim(loft([
-    [1.26, 0.001, 0.001], [1.267, 0.33, 0.285], [1.283, 0.338, 0.293],
+    [1.26, 0.001, 0.001], [1.267, 0.307, 0.271], [1.283, 0.319, 0.282],
     [1.305, 0.23, 0.213], [1.317, 0.17, 0.152],
   ], 56)), 0, 0, 0, navy);
   face(brim(loft([
-    [1.265, 0.322, 0.278], [1.269, 0.34, 0.296], [1.28, 0.342, 0.298],
-    [1.286, 0.329, 0.287],
+    [1.265, 0.298, 0.263], [1.269, 0.315, 0.279], [1.279, 0.321, 0.284],
+    [1.286, 0.313, 0.276],
   ], 56)), 0, 0, 0, gold);
   face(loft([
-    [1.30, 0.218, 0.189], [1.348, 0.185, 0.161, -0.004],
-    [1.418, 0.138, 0.125, -0.022, 0.009], [1.493, 0.087, 0.078, -0.056, 0.021],
-    [1.557, 0.048, 0.041, -0.095, 0.044], [1.592, 0.018, 0.020, -0.142, 0.058],
-    [1.584, 0.001, 0.001, -0.169, 0.062],
+    [1.30, 0.215, 0.185], [1.345, 0.202, 0.17, -0.006],
+    [1.40, 0.178, 0.149, -0.016, 0.006], [1.443, 0.147, 0.126, -0.026, 0.011],
+    [1.472, 0.103, 0.086, -0.047, 0.009], [1.477, 0.056, 0.047, -0.077, 0.018],
+    [1.465, 0.002, 0.003, -0.092, 0.024],
   ]), 0, 0, 0, midnight);
-  face(loft([[1.312, 0.214, 0.192], [1.334, 0.212, 0.185], [1.372, 0.174, 0.161, -0.012]]),
-    0, 0, 0, teal);
-  face(gem(0.043, 0.047, 0.015), 0.008, 1.347, -0.183, gold);
-  face(gem(0.025, 0.031, 0.012), 0.008, 1.347, -0.197, mint);
-  face(thread([[0.145, 1.33, 0.098], [0.22, 1.428, 0.084], [0.299, 1.517, 0.095]], 0.006),
-    0, 0, 0, cream);
-  for (const side of [-1, 1]) {
-    face(ellipsoid(0.026, 0.097, 0.008).rotateZ(-0.66 + side * 0.26),
-      0.246 + side * 0.018, 1.459 + side * 0.023, 0.094, side > 0 ? mint : cream);
+  face(loft([[1.315, 0.217, 0.19], [1.333, 0.214, 0.185], [1.356, 0.2, 0.174, -0.009]]),
+    0, 0, 0, leather);
+  face(new THREE.TorusGeometry(0.026,0.004,6,20), -0.092, 1.34, -0.161, gold);
+  face(gem(0.011, 0.019, 0.009).rotateZ(0.25), -0.092, 1.34, -0.162, mint);
+  const quill = [[0.171, 1.33, 0.098], [0.219, 1.423, 0.089], [0.276, 1.503, 0.072]];
+  face(thread(quill, 0.003), 0, 0, 0, cream);
+  const feather = new THREE.Vector3();
+  const stem = new THREE.CatmullRomCurve3(quill.map(point => new THREE.Vector3(...point)));
+  for (let i = 0; i < 15; i++) {
+    const t = 0.25 + i * 0.047;
+    stem.getPoint(t, feather);
+    const width = 0.039 * Math.sin(t * Math.PI);
+    for (const sign of [-1, 1]) {
+      face(thread([[feather.x, feather.y, feather.z],
+        [feather.x + width * sign * .63, feather.y + width * .49, feather.z + .002],
+        [feather.x + width * sign, feather.y + width * .94, feather.z + .005]], 0.0026),
+      0, 0, 0, i % 3 ? cream : '#978778');
+    }
   }
 
   outfit(loft([
     [0.52, 0.172, 0.104], [0.65, 0.140, 0.091], [0.77, 0.172, 0.112],
     [0.88, 0.191, 0.105], [0.925, 0.157, 0.086], [0.972, 0.069, 0.069],
   ]), 0, 0, 0, navy);
-  outfit(loft([[0.88, 0.214, 0.124], [0.909, 0.206, 0.125], [0.976, 0.092, 0.087],
-    [0.992, 0.075, 0.072]]), 0, 0, 0, teal);
+  outfit(loft([[0.88, 0.214, 0.124], [0.909, 0.207, 0.124], [0.939, 0.151, 0.097],
+    [0.953, 0.093, 0.079], [0.973, 0.076, 0.072]]), 0, 0, 0, teal);
   outfit(loft([[0.875, 0.208, 0.121], [0.887, 0.216, 0.128], [0.901, 0.212, 0.129]]),
     0, 0, 0, gold);
   belt(loft([[0.55, 0.176, 0.117], [0.563, 0.182, 0.121], [0.6, 0.164, 0.112]]), 0, 0, 0, leather);
@@ -144,12 +142,21 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   belt(gem(0.034, 0.037, 0.017), 0, 0.578, -0.118, gold);
   belt(ellipsoid(0.060, 0.074, 0.035).rotateZ(-0.18), 0.152, 0.525, -0.062, leather);
   belt(gem(0.019, 0.026, 0.009), 0.149, 0.539, -0.097, cream);
-  for (const side of [-1, 1]) {
-    outfit(thread([
-      [side * 0.122, 0.878, -0.101], [side * 0.073, 0.764, -0.106],
-      [side * 0.056, 0.662, -0.09], [side * 0.053, 0.586, -0.111],
-    ], 0.006), 0, 0, 0, gold);
+  // The front closure wraps diagonally under the collar and anchors at the waist.
+  outfit(thread([
+    [-0.032,0.888,-0.125],[-0.053,0.824,-0.113],[-0.038,0.754,-0.115],
+    [0.013,0.673,-0.099],[0.025,0.586,-0.113],
+  ],0.0085),0,0,0,midnight);
+  outfit(thread([
+    [-0.023,0.886,-0.132],[-0.041,0.822,-0.119],[-0.027,0.752,-0.12],
+    [0.023,0.67,-0.102],[0.034,0.584,-0.116],
+  ],0.003),0,0,0,gold);
+  for (const [x,y,z] of [[-0.053,0.8,-0.115],[-0.038,0.741,-0.112],[0,0.681,-0.1],[0.013,0.625,-0.097]]) {
+    outfit(ellipsoid(0.009,0.006,0.009),x,y,z,gold);
   }
+  const strap = thread([[0.144,0.906,-0.081],[0.132,0.829,-0.102],[0.108,0.735,-0.099],
+    [0.094,0.654,-0.08],[0.089,0.583,-0.104]],0.014);
+  outfit(strap,0,0,0,leather);
 
   // Embroidery and cloth use the same parametrization, so the hem's
   // skin weights deform the pattern and the fabric together.
@@ -157,11 +164,12 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
     const spread = 0.134 + 0.161 * v;
     return [
       u * spread,
-      0.93 - 0.574 * v + 0.046 * u * u * v + 0.018 * Math.cos(u * Math.PI * 3) * v ** 2,
-      0.155 + 0.132 * v - 0.124 * u * u + 0.021 * Math.cos(u * Math.PI * 4 + v) * v + offset,
+      0.93 - 0.52 * v + 0.095 * u * u * v + 0.018 * Math.cos(u * Math.PI * 3) * v ** 2,
+      0.157 + 0.095 * v - 0.106 * u * u + (0.012 + v * 0.023) * Math.cos(u * Math.PI * 4 + v * 0.7) + offset,
     ];
   }
   function cloth(geometry, tint) {
+    geometry.userData.woven = true;
     part(geometry, 0, 0, 0, tint, spine, hem, 0.71, 0.20);
   }
   for (const offset of [0, -0.009]) {
@@ -178,34 +186,48 @@ export function buildNavigator(part, { hips, spine, hem, head }) {
   const strip = (points, thickness, tint) =>
     cloth(thread(points.map(([u,v]) => drape(u, v, 0.004)), thickness), tint);
   for (const side of [-1, 1]) {
-    strip(Array.from({length: 13}, (_, i) => [side * 0.99, i / 12]), 0.007, gold);
+    strip(Array.from({length: 13}, (_, i) => [side * 0.99, i / 12]), 0.0035, gold);
     strip(Array.from({length: 13}, (_, i) => [side * 0.89, 0.23 + i / 16]), 0.003, mint);
   }
-  for (const [height, width, tint] of [[1, 0.008, gold], [0.945, 0.004, teal]]) {
+  for (const [height, width, tint] of [[1, 0.004, gold], [0.945, 0.0025, teal]]) {
     strip(Array.from({length: 21}, (_, i) => [i / 10 - 1, height]), width, tint);
   }
-  for (const size of [1, 0.63]) {
-    strip([[0,0.48-size*0.225], [size*0.42,0.48], [0,0.48+size*0.225], [-size*0.42,0.48],
-      [0,0.48-size*0.225]].flatMap(([u,v], i, points) => i === points.length-1 ? [[u,v]] :
-        [[u,v], [(u+points[i+1][0])/2,(v+points[i+1][1])/2]]), 0.006, size === 1 ? gold : mint);
+  // Compass embroidery follows the folds; the four long petals read at gameplay distance.
+  strip(Array.from({length: 31}, (_, i) => {
+    const angle = i * Math.PI / 15;
+    return [0.365 * Math.sin(angle), 0.51 + 0.177 * Math.cos(angle)];
+  }), 0.003, gold);
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    const radius = i % 2 ? 0.47 : 1;
+    strip([[0,0.51], [0.27 * Math.sin(angle) * radius, 0.51 + 0.142 * Math.cos(angle) * radius]],
+      i % 2 ? 0.002 : 0.003, i % 2 ? mint : gold);
   }
-  for (const u of [-0.59, 0, 0.59]) {
-    const [x,y,z] = drape(u, u ? 0.77 : 0.48, 0.011);
-    part(gem(u ? 0.019 : 0.037, u ? 0.024 : 0.064, 0.009), x,y,z, u ? gold : mint,
-      spine, hem, 0.71, 0.20);
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 11; i++) {
+      const t = i / 16 + 0.29;
+      strip([[side * 0.935,t], [side * 0.96,t + 0.013]], 0.0025, cream);
+    }
   }
 }
 
 export function buildLimbs(part, { arm, elbow, thigh, knee, armX, legX }) {
   part(loft([[0.56, 0.043, 0.04], [0.689, 0.062, 0.058], [0.77, 0.073, 0.068],
-    [0.86, 0.078, 0.068], [0.936, 0.034, 0.042]]), armX, 0, 0, cream, arm, elbow, 0.74);
-  part(ellipsoid(0.091, 0.067, 0.085), armX, 0.873, 0.003, teal, arm);
+    [0.86, 0.073, 0.063], [0.913, 0.034, 0.042]]), armX, 0, 0, cream, arm, elbow, 0.74);
+  part(loft([[0.817,0.065,0.067],[0.837,0.073,0.073],[0.881,0.078,0.074],[0.910,0.064,0.063],[0.928,0.041,0.041],[0.941,0.001,0.001]]),
+    armX, 0, 0, navy, arm);
   part(loft([[0.574, 0.052, 0.055], [0.59, 0.055, 0.055], [0.654, 0.059, 0.059]]),
     armX, 0, 0, midnight, elbow);
   part(loft([[0.644, 0.06, 0.061], [0.65, 0.061, 0.062], [0.659, 0.059, 0.06]]),
     armX, 0, 0, gold, elbow);
-  part(ellipsoid(0.048, 0.055, 0.038), armX, 0.548, -0.005, leather, elbow);
-  part(ellipsoid(0.018, 0.032, 0.023), armX * 0.9, 0.557, -0.036, leather, elbow);
+  part(ellipsoid(0.035, 0.035, 0.022), armX, 0.558, -0.008, leather, elbow);
+  for (let i = 0; i < 4; i++) {
+    const offset = (i - 1.5) * 0.018;
+    part(ellipsoid(0.009, 0.021 - Math.abs(offset)*.16, 0.011).rotateX(-0.62),
+      armX + offset, 0.524 + Math.abs(offset)*.24, -0.019, leather, elbow);
+  }
+  part(ellipsoid(0.011, 0.027, 0.012).rotateZ(Math.sign(armX) * .44),
+    armX * 0.87, 0.55, -0.031, leather, elbow);
   if (armX > 0) buildSword(part, elbow, armX);
 
   part(loft([[0.106, 0.052, 0.053], [0.222, 0.064, 0.061], [0.304, 0.069, 0.068],
