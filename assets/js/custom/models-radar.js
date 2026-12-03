@@ -1006,7 +1006,7 @@
             drawerSection("基础信息", basic),
             drawerSection("价格（国内 / 海外）", price),
             drawerSection("能力 / 榜单", scores),
-            `<p class="models-drawer-note">国内价优先使用厂商官方人民币价${model.cnySource === "official" ? `（来源：${esc(model.cnySourceLabel || "官方")}）` : "；此型号没有官方人民币价，≈ 表示按数据日汇率换算。海外美元价单独保留。"}</p>`,
+            `<p class="models-drawer-note">国内价优先使用厂商官方人民币价${model.cnySource === "official" ? `（来源：${esc(model.cnySourceLabel || "官方")}${model.priceCnyUrl ? ` · <a href="${esc(model.priceCnyUrl)}" target="_blank" rel="noopener noreferrer">官方价格页 ↗</a>` : ""}）` : "；此型号没有官方人民币价，≈ 表示按数据日汇率换算。海外美元价单独保留。"}</p>`,
             model.note ? `<p class="models-drawer-note">${esc(model.note)}</p>` : "",
             model.source ? `<p class="models-drawer-note">来源：${esc(model.source)}</p>` : "",
         ].join("");

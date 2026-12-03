@@ -1389,6 +1389,22 @@ body.models-body {
     line-height: 1.75;
 }
 
+.models-drawer-note a {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+:root[data-theme="light"] .models-drawer-note a {
+    color: var(--accent-deep);
+}
+
+@media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] .models-drawer-note a {
+        color: var(--accent-deep);
+    }
+}
+
 .models-drawer a {
     color: var(--accent);
 }

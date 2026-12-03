@@ -109,6 +109,20 @@ const LAB_INFO = {
   },
 };
 
+const LAB_PRICE_URL = {
+  deepseek: "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+  qwen: "https://help.aliyun.com/zh/model-studio/models",
+  moonshot: "https://platform.kimi.com/docs/pricing/chat",
+  zhipu: "https://bigmodel.cn/pricing",
+  minimax: "https://platform.minimax.cn/docs/pricing/overview",
+  bytedance: "https://docs.volcengine.com/docs/ark/model-pricing",
+  tencent: "https://cloud.tencent.com/document/product/1729/97731",
+  baidu: "https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya",
+  iflytek: "https://www.xfyun.cn/",
+  stepfun: "https://platform.stepfun.com/docs/zh/guides/pricing/details",
+  xiaomi: "https://mimo.mi.com/docs/zh-CN/price/pay-as-you-go",
+};
+
 const OR_PREFIX = {
   openai: "openai",
   anthropic: "anthropic",
@@ -796,6 +810,7 @@ async function main() {
     };
     model.cnySource = model.priceCny ? "official" : "converted";
     model.cnySourceLabel = model.priceCnySource || (model.priceCny ? "国内官方价" : "按汇率换算");
+    model.priceCnyUrl = model.priceCny ? LAB_PRICE_URL[rec.lab] || null : null;
     models.push(model);
   }
 
@@ -836,6 +851,7 @@ async function main() {
       };
       model.cnySource = "official";
       model.cnySourceLabel = override.source || "国内官方价";
+      model.priceCnyUrl = LAB_PRICE_URL[model.lab] || null;
     });
   }
 
@@ -879,8 +895,7 @@ async function main() {
     cny_pricing: {
       officialModels: finalModels.filter((model) => model.cnySource === "official").length,
       note: "国内厂商优先展示中国区官方人民币价；没有官方人民币价的型号用 ≈ 表示按数据日汇率换算。海外美元价单独保留，切到美元时显示。",
-    },
-    sources: [
+    },    sources: [
       { name: "Artificial Analysis", url: "https://artificialanalysis.ai/", via: "llm-frontier", note: "智能指数、单任务成本、能力分" },
       { name: "AI API Index", url: "https://aiapiindex.com/", note: "官方价格、上下文、Arena Elo、GPQA、SWE-bench、速度" },
       { name: "OpenRouter", url: "https://openrouter.ai/models", note: "在售型号、上下文、模态、价格" },
