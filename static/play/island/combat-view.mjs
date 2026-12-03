@@ -96,7 +96,6 @@ export function createCombatView(scene, traveler) {
     monsters.forEach((draw, i) =>
       draw(c.enemies[i], state.player, camera, time, state.lit.includes('forest')),
     );
-    traveler.material.emissive.setHex(c.hurt ? 0xb22617 : c.dodge ? 0x157f94 : 0);
     if (c.swing || c.dodge) traveler.rotation.y = c.heading;
   };
 }

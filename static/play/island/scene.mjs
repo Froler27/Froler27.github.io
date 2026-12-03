@@ -5,7 +5,7 @@ import * as THREE from './vendor/three-0.160.1.min.mjs';
 import { createMaterialSystem } from './materials.mjs';
 import { createSurfaceMaps } from './textures.mjs';
 import { createCombatView } from './combat-view.mjs';
-import { createTraveler } from './traveler.mjs';
+import { createNavigator } from './navigator-player.mjs';
 import { createReflection, createWaterMaterial } from './water.mjs';
 import { WORLD_WIDTH, WORLD_HEIGHT, CAMP, BEACONS, tileAt, elevationAt } from './world.mjs';
 
@@ -146,15 +146,15 @@ export function createScene(canvas) {
   const water = makeGround(scene, maps);
   const beacons = makeLandmarks(scene, maps);
 
-  const traveler = createTraveler();
+  const materials = createMaterialSystem();
+  const traveler = createNavigator(materials);
   const player = traveler.body;
   scene.add(player);
   const drawCombat = createCombatView(scene, player);
   const effects = createEffects(scene,player);
   const voyage = createVoyageView(scene);
   const landscape = createLandscape(scene);
-  const setStyle = createMaterialSystem(scene);
-  setStyle('toon');
+  materials.add(scene);
   let lastPosition;
   let lastTime;
   let combatLift = 0;
@@ -241,5 +241,5 @@ export function createScene(canvas) {
     renderer.render(scene, camera);
   }
 
-  return { render, setStyle };
+  return { render, setStyle: materials.setStyle };
 }
