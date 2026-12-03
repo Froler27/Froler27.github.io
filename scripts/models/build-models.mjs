@@ -962,6 +962,17 @@ async function main() {
     model.seriesLatest = Boolean(model.release && latestDate && model.release === latestDate);
   });
 
+  // Flash 档位最新：例如 MiniMax M4 是系列最新，M3.1 Flash 仍是 Flash 档最新
+  const flashDateByLab = new Map();
+  activeModels.filter((model) => /flash/i.test(model.name)).forEach((model) => {
+    const prev = flashDateByLab.get(model.lab);
+    if (!prev || (model.release || "") > prev) flashDateByLab.set(model.lab, model.release || "");
+  });
+  finalModels.forEach((model) => {
+    const latestFlash = flashDateByLab.get(model.lab);
+    model.flashLatest = Boolean(/flash/i.test(model.name) && model.release && latestFlash && model.release === latestFlash);
+  });
+
   const labs = Object.entries(LABS)
     .map(([id, cfg]) => ({ id, ...cfg }))
     .filter((lab) => finalModels.some((m) => m.lab === lab.id));

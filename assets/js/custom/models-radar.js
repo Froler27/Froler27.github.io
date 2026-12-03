@@ -863,12 +863,13 @@
                 const checked = state.selected.has(model.id) ? "checked" : "";
                 const selected = state.selected.has(model.id) ? "is-selected" : "";
                 const latest = model.seriesLatest ? '<span class="models-latest"><i></i>最新</span>' : "";
+                const flashLatest = model.flashLatest && !model.seriesLatest ? '<span class="models-variant">Flash 最新</span>' : "";
                 const retired = model.retired ? '<span class="models-retired">已退役</span>' : "";
                 const era = model.aaIndex != null && model.aaEra && model.aaEra !== "current" ? '<span class="models-era" title="AA 指数旧口径，不可与当前 v5 直接比较">旧指数</span>' : "";
                 return `<tr data-id="${esc(model.id)}" class="${selected}${model.seriesLatest ? " is-latest" : ""}">
           <td><input type="checkbox" class="models-row-check" ${checked} aria-label="对比 ${esc(model.name)}"></td>
           <td>
-            <span class="model-name">${esc(model.name)}${latest}${retired}</span>
+            <span class="model-name">${esc(model.name)}${latest}${flashLatest}${retired}</span>
             <span class="model-sub">${esc(model.labLabel)} · ${esc(model.subseries || model.series)} · <em>${model.open ? "开源" : "闭源"}</em> · ${model.country === "CN" ? "国内" : "海外"}</span>
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
@@ -947,7 +948,7 @@
         lastFocus = document.activeElement;
         $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
         $("#models-drawer-title").textContent = model.name;
-        $("#models-drawer-meta").textContent = `${model.series}${model.subseries && model.subseries !== model.series ? ` / ${model.subseries}` : ""} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}`;
+        $("#models-drawer-meta").textContent = `${model.series}${model.subseries && model.subseries !== model.series ? ` / ${model.subseries}` : ""} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}${model.flashLatest ? " · Flash 最新" : ""}`;
         const body = $("#models-drawer-body");
         const price = [
             ["国内输入（¥）", fmtCnyValue(model.cny?.input, model.cnySource !== "official")],
