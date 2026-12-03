@@ -696,6 +696,28 @@ async function main() {
     return String(b.release || "").localeCompare(String(a.release || ""));
   });
 
+  // 每个系列标记最新型号：在售优先；全部退役时退回该系列最新一条
+  const latestBySeries = new Map();
+  const consider = (model) => {
+    const prev = latestBySeries.get(model.seriesId);
+    if (!prev) {
+      latestBySeries.set(model.seriesId, model);
+      return;
+    }
+    const date = model.release || "";
+    const prevDate = prev.release || "";
+    if (date > prevDate || (date === prevDate && (model.aaIndex ?? -1) > (prev.aaIndex ?? -1))) {
+      latestBySeries.set(model.seriesId, model);
+    }
+  };
+  finalModels.filter((model) => !model.retired).forEach(consider);
+  finalModels.filter((model) => model.retired).forEach((model) => {
+    if (!latestBySeries.has(model.seriesId)) consider(model);
+  });
+  finalModels.forEach((model) => {
+    model.seriesLatest = latestBySeries.get(model.seriesId)?.id === model.id;
+  });
+
   const labs = Object.entries(LABS)
     .map(([id, cfg]) => ({ id, ...cfg }))
     .filter((lab) => finalModels.some((m) => m.lab === lab.id));

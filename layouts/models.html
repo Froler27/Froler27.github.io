@@ -129,6 +129,7 @@
         <span><i class="models-dot-ring"></i>开源</span>
         <span><i class="models-dot-dom"></i>被前沿支配</span>
         <span><i class="models-dot-old"></i>旧指数口径</span>
+        <span><i class="models-dot-latest"></i>系列最新</span>
       </div>
       <p class="models-chart-note"><strong>混合价格</strong> =（3 × 输入价 + 1 × 输出价）÷ 4，单位是每百万 tokens；输入:输出按 3:1 计。横轴用<strong>对数刻度</strong>：等距代表倍数关系（10×），方便同时看清几毛钱和几十块的模型。灰色 = 存在更便宜且更聪明的模型。仅显示有 AA 数据的型号；未上 AA 榜的型号（如部分豆包/文心）只出现在表格与时间线。</p>
       <p class="models-chart-note models-era-note">AA 在 {{ $data.index_era.boundary }} 左右把 Intelligence Index 从 {{ $data.index_era.previous }} 换成 {{ $data.index_era.current }}，评测组成和权重变了，旧分数与当前分数<strong>不可直接比较</strong>。默认只画当前口径；勾选「含旧指数口径」仅作历史参考。</p>
@@ -186,6 +187,7 @@
       </div>
       <span class="models-hint" id="models-table-count"></span>
     </div>
+    <p class="models-table-legend"><span class="models-latest"><i></i>最新</span> 标记表示该系列当前最新型号</p>
     <div class="models-table-tools">
       <details class="models-series models-series-inline" id="models-table-series">
         <summary>
@@ -240,8 +242,8 @@
         </thead>
         <tbody>
           {{- range $models }}
-          <tr>
-            <td>{{ .name }}{{ if .retired }} <span class="models-retired">已退役</span>{{ end }}</td>
+          <tr{{ if .seriesLatest }} class="is-latest"{{ end }}>
+            <td>{{ .name }}{{ if .seriesLatest }} <span class="models-latest"><i></i>最新</span>{{ end }}{{ if .retired }} <span class="models-retired">已退役</span>{{ end }}</td>
             <td>{{ .labLabel }}</td>
             <td>{{ .series }}</td>
             <td>{{ if .release }}{{ if eq .releasePrecision "month" }}{{ substr .release 0 7 }}（月）{{ else }}{{ .release }}{{ end }}{{ else }}—{{ end }}</td>

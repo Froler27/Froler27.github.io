@@ -245,7 +245,7 @@
             ["上下文", fmtContext(model.context)],
             ["发布", fmtDate(model.release, model.releasePrecision)],
         ];
-        return `<strong>${esc(model.name)}</strong><small>${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"}</small><ul>${rows
+        return `<strong>${esc(model.name)}</strong><small>${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}</small><ul>${rows
             .map(([k, v]) => `<li>${esc(k)} <b>${esc(v)}</b></li>`)
             .join("")}</ul>`;
     }
@@ -445,15 +445,30 @@
                 ctx.arc(x, y, radius + 3, 0, Math.PI * 2);
                 ctx.stroke();
             }
+            if (model.seriesLatest) {
+                ctx.strokeStyle = accent;
+                ctx.lineWidth = 1.2;
+                ctx.setLineDash([2, 2]);
+                ctx.beginPath();
+                ctx.arc(x, y, radius + 2.4, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
             ctx.restore();
             chartHit.push({ model, x, y, r: Math.max(9, radius + 5) });
         });
 
-        // 前沿标签 + 选中标签（做简单碰撞检测，移动端少画几个）
+        // 前沿标签 + 系列最新标签 + 选中标签（做简单碰撞检测，移动端少画几个）
         const maxLabels = width < 600 ? 6 : 12;
         const placed = [];
         const intersects = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
-        frontier.forEach(({ model, x, y }) => {
+        const labelTargets = frontier.map((item) => ({ ...item, latest: false }));
+        points.forEach((model) => {
+            if (!model.seriesLatest) return;
+            if (frontier.some((item) => item.model.id === model.id)) return;
+            labelTargets.push({ model, x: Number(chartXValue(model)), y: Number(model.aaIndex), latest: true });
+        });
+        labelTargets.forEach(({ model, x, y, latest }) => {
             if (placed.length >= maxLabels) return;
             const px = sx(x);
             const py = sy(y);
@@ -468,7 +483,7 @@
             placed.push(rect);
             ctx.fillStyle = dark ? "rgba(5, 8, 15, 0.72)" : "rgba(255, 255, 255, 0.78)";
             ctx.fillRect(lx - 3, ly - 8, tw + 6, 11);
-            ctx.fillStyle = dark ? "rgba(226, 239, 255, 0.8)" : "rgba(30, 41, 59, 0.8)";
+            ctx.fillStyle = latest ? accent : dark ? "rgba(226, 239, 255, 0.8)" : "rgba(30, 41, 59, 0.8)";
             ctx.textAlign = "left";
             ctx.textBaseline = "bottom";
             ctx.fillText(text, lx, ly + 1);
@@ -634,6 +649,15 @@
                     ctx.arc(x, y, radius + 2.5, 0, Math.PI * 2);
                     ctx.stroke();
                 }
+                if (model.seriesLatest) {
+                    ctx.strokeStyle = color;
+                    ctx.lineWidth = 1.1;
+                    ctx.setLineDash([2, 2]);
+                    ctx.beginPath();
+                    ctx.arc(x, y, radius + 2.2, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
                 timelineHit.push({ model, x, y, r: Math.max(7, radius + 3) });
             });
         });
@@ -708,9 +732,9 @@
             .slice(0, 8);
         listEl.innerHTML = list
             .map(
-                (model, index) => `<li data-id="${esc(model.id)}">
+                (model, index) => `<li data-id="${esc(model.id)}" class="${model.seriesLatest ? "is-latest" : ""}">
           <span class="rank">${String(index + 1).padStart(2, "0")}</span>
-          <span class="name">${esc(model.name)}<small>${esc(model.labLabel)}</small></span>
+          <span class="name">${esc(model.name)}${model.seriesLatest ? '<span class="models-latest"><i></i>最新</span>' : ""}<small>${esc(model.labLabel)}</small></span>
           <span class="value">${esc(formatMetric(model, metric))}</span>
         </li>`
             )
@@ -795,7 +819,7 @@
                     return `<dt>${esc(metric.label)}</dt><dd class="${isBest ? "best" : ""}">${esc(isNum(value) ? metric.format(value) : "—")}</dd>`;
                 }).join("");
                 return `<article class="models-compare-card" data-id="${esc(model.id)}">
-          <h3>${esc(model.name)}</h3>
+          <h3>${esc(model.name)}${model.seriesLatest ? ' <span class="models-latest"><i></i>最新</span>' : ""}</h3>
           <p class="meta">${esc(model.labLabel)} · ${esc(model.series)} · ${model.open ? "开源" : "闭源"} · ${esc(fmtDate(model.release, model.releasePrecision))}${model.aaEra && model.aaEra !== "current" ? " · 旧指数口径" : ""}</p>
           <dl>${rows}</dl>
         </article>`;
@@ -821,12 +845,13 @@
             .map((model) => {
                 const checked = state.selected.has(model.id) ? "checked" : "";
                 const selected = state.selected.has(model.id) ? "is-selected" : "";
+                const latest = model.seriesLatest ? '<span class="models-latest"><i></i>最新</span>' : "";
                 const retired = model.retired ? '<span class="models-retired">已退役</span>' : "";
                 const era = model.aaIndex != null && model.aaEra && model.aaEra !== "current" ? '<span class="models-era" title="AA 指数旧口径，不可与当前 v5 直接比较">旧指数</span>' : "";
-                return `<tr data-id="${esc(model.id)}" class="${selected}">
+                return `<tr data-id="${esc(model.id)}" class="${selected}${model.seriesLatest ? " is-latest" : ""}">
           <td><input type="checkbox" class="models-row-check" ${checked} aria-label="对比 ${esc(model.name)}"></td>
           <td>
-            <span class="model-name">${esc(model.name)}${retired}</span>
+            <span class="model-name">${esc(model.name)}${latest}${retired}</span>
             <span class="model-sub">${esc(model.labLabel)} · ${esc(model.series)} · <em>${model.open ? "开源" : "闭源"}</em> · ${model.country === "CN" ? "国内" : "海外"}</span>
           </td>
           <td>${esc(fmtDate(model.release, model.releasePrecision))}</td>
@@ -902,7 +927,7 @@
         lastFocus = document.activeElement;
         $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
         $("#models-drawer-title").textContent = model.name;
-        $("#models-drawer-meta").textContent = `${model.series} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}`;
+        $("#models-drawer-meta").textContent = `${model.series} · ${fmtDate(model.release, model.releasePrecision)} · ${model.open ? "开源" : "闭源"}${model.seriesLatest ? " · 系列最新" : ""}`;
         const body = $("#models-drawer-body");
         const price = [
             ["输入 / 1M", fmtMoney(modelPrice(model, "input"))],
