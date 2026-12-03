@@ -91,9 +91,6 @@ function monster(scene, type) {
 
 export function createCombatView(scene, traveler) {
   const monsters = encounters.map((type) => monster(scene, type));
-  const hand = traveler.skeleton.getBoneByName('rightElbow');
-  piece(hand, new THREE.OctahedronGeometry(1), flat(0xbaffff), 0, -0.2, -0.47).scale.set(0.055, 0.024, 0.46);
-  piece(hand, new THREE.BoxGeometry(0.25, 0.048, 0.05), flat(0xffca6a), 0, -0.2, -0.07);
   return (state, camera, time) => {
     const c = state.combat;
     monsters.forEach((draw, i) =>
