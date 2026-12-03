@@ -48,7 +48,7 @@ hugo --cleanDestinationDir
 
 ## 注意
 
-- 页面默认人民币；对外国模型，按 `fx.usd_cny`（数据日汇率）把美元价折成人民币。中国厂商手工维护的官方人民币价（如豆包、星火）保留原价，不做二次换算。
+- 页面默认人民币；国内厂商优先使用 `data/models-cny.json` 中维护的中国区官方人民币价；没有官方价的型号用 `≈` 表示按数据日汇率换算；海外美元价单独保留，切到美元时显示。
 - 数据抓取失败时脚本会非零退出，保留旧 `data/models.json`；定时任务不应在失败时提交空数据。
 - 价格和榜单会随官方调整变化；页面显示的是抓取时的快照，具体以来源为准。
-- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，检查 diff 后重建 `docs/` 并推送。
+- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，随后运行 `node scripts/models/check-price-changes.mjs` 对比 HEAD 检查官方人民币价、换算价、美元价、汇率和新增/移除型号；有变动时在提交信息和汇报中列出，然后重建 `docs/` 并推送。
