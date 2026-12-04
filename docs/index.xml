@@ -85,11 +85,32 @@
       <description>从 n·t = 0 这个约束出发推导法线变换矩阵，说清它唯一到什么程度、什么时候可以省掉、以及矩阵奇异时该怎么办。</description>
     </item>
     <item>
+      <title>AI 发展脉络</title>
+      <link>https://quanpu.wang/history/ai/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/history/ai/</guid>
+      <description>从手写规则与搜索，到从数据学习、从反馈改进，再到用模型调用工具。沿着知识表示、训练和执行三条线，理解 AI 能力如何变化。</description>
+    </item>
+    <item>
       <title>模型雷达</title>
       <link>https://quanpu.wang/models/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://quanpu.wang/models/</guid>
       <description>主流厂商与国内模型的成本、智能指数、榜单排名和发布时间对比：可切换单任务成本 / 混合价格，支持国内海外、开源闭源、厂商与系列筛选。</description>
+    </item>
+    <item>
+      <title>渲染发展脉络</title>
+      <link>https://quanpu.wang/history/rendering/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/history/rendering/</guid>
+      <description>从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。</description>
+    </item>
+    <item>
+      <title>游戏发展脉络</title>
+      <link>https://quanpu.wang/history/games/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/history/games/</guid>
+      <description>从实验室里的双人对战，到玩家也能制作和发布内容的游戏平台。沿着玩法、硬件和分发三条线，看看每一次变化给玩家和开发者带来了什么。</description>
     </item>
     <item>
       <title>知识图谱</title>

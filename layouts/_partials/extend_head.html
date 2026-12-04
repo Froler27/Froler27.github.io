@@ -24,3 +24,8 @@
 <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
 <meta name="color-scheme" content="light dark">
+
+{{- if eq .Layout "history" }}
+{{- $historyStyle := resources.Get "css/history.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $historyStyle.RelPermalink }}" integrity="{{ $historyStyle.Data.Integrity }}">
+{{- end }}

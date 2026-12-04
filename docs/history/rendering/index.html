@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>渲染发展脉络 | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/history/rendering/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.c47f6cde7893ce4cd3fe73876eba8d5334b6344a9b9965e68d5172dda7c699be.css" integrity="sha256-xH9s3niTzkzT/nOHbrqNUzS2NEqbmWXmjVFy3afGmb4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/history/rendering/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/history.min.1afd0ded4aa6583e2973c190ae6af5c1fde7c91da84ad0010d357d24c9240b86.css" integrity="sha256-Gv0N7UqmWD4pc8GQrmr1wf3nyR2oStABDTV9JMkkC4Y=">
+<meta property="og:url" content="https://quanpu.wang/history/rendering/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="渲染发展脉络">
+  <meta property="og:description" content="从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="history">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="渲染发展脉络">
+  <meta name="twitter:description" content="从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "渲染发展脉络",
+      "item": "https://quanpu.wang/history/rendering/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "渲染发展脉络",
+  "name": "渲染发展脉络",
+  "description": "从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。",
+  "keywords": [
+
+  ],
+  "articleBody": "1960 年代 · 交互图形 1963 年，Ivan Sutherland 在 Sketchpad 中通过光笔操作几何图形，并用约束表达线段之间的关系。\n对开发的影响　图形系统要保存可编辑的几何和约束，同时及时反馈输入。数据表示和显示过程由此可以独立设计。\n参考资料 · MIT · Sketchpad 论文\n1970 年代 · 曲面与着色 Gouraud 在 1971 年提出插值顶点处的光照结果。Phong 在 1975 年描述了另一条路线，先在表面插值法线，再计算着色。\n对开发的影响　渲染器可以用有限的多边形描绘平滑表面。逐片元求光照的计算量更高，但能保留小面积的镜面高光。这类画质和成本的选择延续到了现代着色器。\n参考资料 · IEEE · Continuous Shading of Curved Surfaces、ACM · Illumination for Computer Generated Pictures\n1980 年代 · 离线光传输 Whitted 在 1980 年展示递归射线如何处理阴影、镜面反射和折射。Kajiya 在 1986 年提出渲染方程，并讨论用蒙特卡洛方法估算光传输。\n对开发的影响　光线追踪解决射线如何和场景相交，路径追踪用随机路径估计光能传递。采样量有限时会产生噪声，采样和降噪因此左右画质与成本。\n参考资料 · ACM · Whitted 论文、ACM · The Rendering Equation\n1990 年代 · 光栅化与固定管线 以 1992 年的 OpenGL 为代表，图形 API 逐步标准化实时渲染。常见流程把几何投影到屏幕，用光栅化计算覆盖范围，再以深度测试决定哪些片元可见。\n对开发的影响　固定功能阶段可以用专用硬件获得高吞吐，着色主要依赖 API 暴露的组合与参数。三角形光栅化和深度测试也成为后来可编程管线的基础。\n参考资料 · W3C 研讨会 · 图形 API 时间线\n2000 年代 · 可编程着色 顶点和片元着色器逐渐普及。OpenGL 2.0 在 2004 年纳入 GLSL，开发者可以编写自己的顶点变换与逐片元着色。\n对开发的影响　法线贴图、阴影贴图以及多种材质和风格可以共享同一套 GPU 管线。延迟着色则先记录屏幕可见表面的属性，再集中计算光照，代价包括 G-buffer 的读写带宽。\n参考资料 · Khronos · OpenGL 2.0 规范\n2010 年代前期 · 基于物理的材质 Disney 在 2012 年分享生产中的 BRDF 模型。Epic 在 2013 年介绍 UE4 的实时方案，采用微表面模型并结合环境光照，使材质参数更容易在不同场景中复用。\n对开发的影响　粗糙度、金属度等参数让材质制作具备统一约定。渲染器需要协同处理直接光、IBL、HDR 和曝光，才能在有限的预算里保持一致的观感。\n参考资料 · Disney · Physically-Based Shading、Epic · Real Shading in Unreal Engine 4\n2015–2016 · 显式 GPU 控制 D3D12 和 Vulkan 让应用更直接地管理 GPU 工作。Vulkan 1.0 于 2016 年发布，面向显式资源管理和多线程命令录制。\n对开发的影响　引擎要正确处理队列依赖、可见性和资源生命周期。RenderGraph 通过声明各 Pass 的读写关系，为插入屏障、复用临时资源和组织执行顺序提供依据。\n参考资料 · Khronos · Vulkan 1.0 发布公告\n2018 年起 · 混合渲染 Microsoft 在 2018 年公布 DirectX Raytracing。游戏可用光栅化处理主要可见性，再用有限的射线预算补充阴影、反射或间接光。2020 年发布的 DLSS 2.0 展示了利用低分辨率帧和历史信息重建图像的路线。\n对开发的影响　减少每帧采样可以提高性能，但对运动向量、历史拒绝和降噪提出更高要求。快速运动、遮挡变化和细线尤其适合用来检查重影与闪烁。\n参考资料 · Microsoft · DirectX Raytracing、NVIDIA · DLSS 2.0\n2020 年代 · 大场景与浏览器 GPU UE5 正式版于 2022 年发布，Nanite 用虚拟化几何管理高密度网格，Lumen 处理动态全局光照和反射。2023 年，Chrome 113 开始提供 WebGPU，把现代图形和计算管线带到浏览器。\n对开发的影响　GPU 驱动的可见性筛选、流式几何与间接绘制可以缓解大场景的 CPU 提交压力。桌面与浏览器仍要根据平台能力分别分配显存、带宽和计算预算。\n参考资料 · Epic · Unreal Engine 5 正式发布、Chrome · WebGPU 发布说明\n",
+  "wordCount" : "229",
+  "inLanguage": "zh",
+  "datePublished": "0001-01-01T00:00:00Z",
+  "dateModified": "0001-01-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Froler27"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://quanpu.wang/history/rendering/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "幻域 · 渲染笔记",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quanpu.wang/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<article class="post-single history-page">
+    <nav class="history-topics" aria-label="发展脉络主题">
+        <a href="/history/games/">游戏发展脉络</a>
+        <a href="/history/rendering/" aria-current="page">渲染发展脉络</a>
+        <a href="/history/ai/">AI 发展脉络</a>
+    </nav>
+    <header class="post-header history-header">
+        <h1 class="post-title">渲染发展脉络</h1>
+        <p class="post-description history-description">从交互式线框、光栅化与离线路径追踪，到现代 GPU 的混合渲染。围绕可见性、光照与帧预算，理解今天的实时渲染管线从何而来。</p>
+    </header>
+    <div class="history-layout">
+        <aside class="history-index" aria-labelledby="history-index-title">
+            <h2 id="history-index-title">按阶段浏览</h2>
+            <nav id="TableOfContents">
+  <ul>
+    <li><a href="#interactive-graphics">1960 年代 · 交互图形</a></li>
+    <li><a href="#surface-shading">1970 年代 · 曲面与着色</a></li>
+    <li><a href="#light-transport">1980 年代 · 离线光传输</a></li>
+    <li><a href="#rasterization">1990 年代 · 光栅化与固定管线</a></li>
+    <li><a href="#programmable-shaders">2000 年代 · 可编程着色</a></li>
+    <li><a href="#physical-materials">2010 年代前期 · 基于物理的材质</a></li>
+    <li><a href="#explicit-apis">2015–2016 · 显式 GPU 控制</a></li>
+    <li><a href="#hybrid-rendering">2018 年起 · 混合渲染</a></li>
+    <li><a href="#scene-scale">2020 年代 · 大场景与浏览器 GPU</a></li>
+  </ul>
+</nav>
+        </aside>
+        <div class="post-content history-content"><h2 id="interactive-graphics">1960 年代 · 交互图形</h2>
+<p>1963 年，Ivan Sutherland 在 Sketchpad 中通过光笔操作几何图形，并用约束表达线段之间的关系。</p>
+<p><strong>对开发的影响</strong>　图形系统要保存可编辑的几何和约束，同时及时反馈输入。数据表示和显示过程由此可以独立设计。</p>
+<p>参考资料 · <a href="https://dspace.mit.edu/entities/publication/b5e8025c-c8b2-4843-84e0-76db824e07e6">MIT · Sketchpad 论文</a></p>
+<h2 id="surface-shading">1970 年代 · 曲面与着色</h2>
+<p>Gouraud 在 1971 年提出插值顶点处的光照结果。Phong 在 1975 年描述了另一条路线，先在表面插值法线，再计算着色。</p>
+<p><strong>对开发的影响</strong>　渲染器可以用有限的多边形描绘平滑表面。逐片元求光照的计算量更高，但能保留小面积的镜面高光。这类画质和成本的选择延续到了现代着色器。</p>
+<p>参考资料 · <a href="https://page.mi.fu-berlin.de/block/htw-lehre/wise2012_2013/bel_und_rend/skripte/gouraud1971.pdf">IEEE · Continuous Shading of Curved Surfaces</a>、<a href="https://doi.org/10.1145/360825.360839">ACM · Illumination for Computer Generated Pictures</a></p>
+<h2 id="light-transport">1980 年代 · 离线光传输</h2>
+<p>Whitted 在 1980 年展示递归射线如何处理阴影、镜面反射和折射。Kajiya 在 1986 年提出渲染方程，并讨论用蒙特卡洛方法估算光传输。</p>
+<p><strong>对开发的影响</strong>　光线追踪解决射线如何和场景相交，路径追踪用随机路径估计光能传递。采样量有限时会产生噪声，采样和降噪因此左右画质与成本。</p>
+<p>参考资料 · <a href="https://doi.org/10.1145/358876.358882">ACM · Whitted 论文</a>、<a href="https://doi.org/10.1145/15886.15902">ACM · The Rendering Equation</a></p>
+<h2 id="rasterization">1990 年代 · 光栅化与固定管线</h2>
+<p>以 1992 年的 OpenGL 为代表，图形 API 逐步标准化实时渲染。常见流程把几何投影到屏幕，用光栅化计算覆盖范围，再以深度测试决定哪些片元可见。</p>
+<p><strong>对开发的影响</strong>　固定功能阶段可以用专用硬件获得高吞吐，着色主要依赖 API 暴露的组合与参数。三角形光栅化和深度测试也成为后来可编程管线的基础。</p>
+<p>参考资料 · <a href="https://www.w3.org/2022/09/hangzhou/cwig/slides/guyang.pdf#page=4">W3C 研讨会 · 图形 API 时间线</a></p>
+<h2 id="programmable-shaders">2000 年代 · 可编程着色</h2>
+<p>顶点和片元着色器逐渐普及。OpenGL 2.0 在 2004 年纳入 GLSL，开发者可以编写自己的顶点变换与逐片元着色。</p>
+<p><strong>对开发的影响</strong>　法线贴图、阴影贴图以及多种材质和风格可以共享同一套 GPU 管线。延迟着色则先记录屏幕可见表面的属性，再集中计算光照，代价包括 G-buffer 的读写带宽。</p>
+<p>参考资料 · <a href="https://registry.khronos.org/OpenGL/specs/gl/glspec20.pdf">Khronos · OpenGL 2.0 规范</a></p>
+<h2 id="physical-materials">2010 年代前期 · 基于物理的材质</h2>
+<p>Disney 在 2012 年分享生产中的 BRDF 模型。Epic 在 2013 年介绍 UE4 的实时方案，采用微表面模型并结合环境光照，使材质参数更容易在不同场景中复用。</p>
+<p><strong>对开发的影响</strong>　粗糙度、金属度等参数让材质制作具备统一约定。渲染器需要协同处理直接光、IBL、HDR 和曝光，才能在有限的预算里保持一致的观感。</p>
+<p>参考资料 · <a href="https://www.disneyanimation.com/publications/physically-based-shading-at-disney/">Disney · Physically-Based Shading</a>、<a href="https://blog.selfshadow.com/publications/s2013-shading-course/karis/s2013_pbs_epic_slides.pdf">Epic · Real Shading in Unreal Engine 4</a></p>
+<h2 id="explicit-apis">2015–2016 · 显式 GPU 控制</h2>
+<p>D3D12 和 Vulkan 让应用更直接地管理 GPU 工作。Vulkan 1.0 于 2016 年发布，面向显式资源管理和多线程命令录制。</p>
+<p><strong>对开发的影响</strong>　引擎要正确处理队列依赖、可见性和资源生命周期。RenderGraph 通过声明各 Pass 的读写关系，为插入屏障、复用临时资源和组织执行顺序提供依据。</p>
+<p>参考资料 · <a href="https://www.khronos.org/news/press/khronos-releases-vulkan-1-0-specification">Khronos · Vulkan 1.0 发布公告</a></p>
+<h2 id="hybrid-rendering">2018 年起 · 混合渲染</h2>
+<p>Microsoft 在 2018 年公布 DirectX Raytracing。游戏可用光栅化处理主要可见性，再用有限的射线预算补充阴影、反射或间接光。2020 年发布的 DLSS 2.0 展示了利用低分辨率帧和历史信息重建图像的路线。</p>
+<p><strong>对开发的影响</strong>　减少每帧采样可以提高性能，但对运动向量、历史拒绝和降噪提出更高要求。快速运动、遮挡变化和细线尤其适合用来检查重影与闪烁。</p>
+<p>参考资料 · <a href="https://devblogs.microsoft.com/directx/announcing-microsoft-directx-raytracing/">Microsoft · DirectX Raytracing</a>、<a href="https://www.nvidia.com/en-us/geforce/news/nvidia-dlss-2-0-a-big-leap-in-ai-rendering/">NVIDIA · DLSS 2.0</a></p>
+<h2 id="scene-scale">2020 年代 · 大场景与浏览器 GPU</h2>
+<p>UE5 正式版于 2022 年发布，Nanite 用虚拟化几何管理高密度网格，Lumen 处理动态全局光照和反射。2023 年，Chrome 113 开始提供 WebGPU，把现代图形和计算管线带到浏览器。</p>
+<p><strong>对开发的影响</strong>　GPU 驱动的可见性筛选、流式几何与间接绘制可以缓解大场景的 CPU 提交压力。桌面与浏览器仍要根据平台能力分别分配显存、带宽和计算预算。</p>
+<p>参考资料 · <a href="https://www.epicgames.com/site/news/epic-games-releases-unreal-engine-5-for-all-creators?lang=en-US">Epic · Unreal Engine 5 正式发布</a>、<a href="https://developer.chrome.com/blog/webgpu-release">Chrome · WebGPU 发布说明</a></p>
+</div>
+    </div>
+    <nav class="history-related" aria-labelledby="history-related-title">
+        <h2 id="history-related-title">站内延伸阅读</h2>
+        <ul>
+            <li><a href="/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/">为什么法线不能直接用模型矩阵变换？</a></li>
+            <li><a href="/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/">透明的顺序问题：OIT 三代方案与各自的代价</a></li>
+            <li><a href="/knowledge/">知识图谱</a></li>
+        </ul>
+    </nav>
+</article>
+    </main>
+
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
+
+
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = '复制';
+
+        function copyingDone() {
+            copybutton.innerHTML = '已复制！';
+            setTimeout(() => {
+                copybutton.innerHTML = '复制';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

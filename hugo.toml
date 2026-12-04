@@ -109,6 +109,12 @@ pagination.pagerSize = 10
     url = "/knowledge/"
     weight = 15
   [[menu.main]]
+    identifier = "history"
+    name = "脉络"
+    title = "游戏、渲染与 AI 发展脉络"
+    url = "/history/games/"
+    weight = 16
+  [[menu.main]]
     identifier = "tags"
     name = "标签"
     url = "/tags/"

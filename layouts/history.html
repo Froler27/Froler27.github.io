@@ -1,0 +1,35 @@
+{{- define "main" }}
+{{- $page := . }}
+<article class="post-single history-page">
+    <nav class="history-topics" aria-label="发展脉络主题">
+        {{- range slice "/history/games" "/history/rendering" "/history/ai" }}
+        {{- with site.GetPage . }}
+        <a href="{{ .RelPermalink }}"{{ if eq .RelPermalink $page.RelPermalink }} aria-current="page"{{ end }}>{{ .Title }}</a>
+        {{- end }}
+        {{- end }}
+    </nav>
+    <header class="post-header history-header">
+        <h1 class="post-title">{{ .Title }}</h1>
+        <p class="post-description history-description">{{ .Description }}</p>
+    </header>
+    <div class="history-layout">
+        <aside class="history-index" aria-labelledby="history-index-title">
+            <h2 id="history-index-title">按阶段浏览</h2>
+            {{ .TableOfContents }}
+        </aside>
+        <div class="post-content history-content">{{ .Content }}</div>
+    </div>
+    {{- with .Params.related }}
+    <nav class="history-related" aria-labelledby="history-related-title">
+        <h2 id="history-related-title">站内延伸阅读</h2>
+        <ul>
+            {{- range . }}
+            {{- with site.GetPage . }}
+            <li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>
+            {{- end }}
+            {{- end }}
+        </ul>
+    </nav>
+    {{- end }}
+</article>
+{{- end }}
