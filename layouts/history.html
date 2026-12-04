@@ -1,6 +1,7 @@
 {{- define "main" }}
 {{- $page := . }}
-<article class="post-single history-page">
+{{- $topic := .File.TranslationBaseName }}
+<article class="history-page" data-topic="{{ $topic }}">
     <nav class="history-topics" aria-label="发展脉络主题">
         {{- range slice "/history/games" "/history/rendering" "/history/ai" }}
         {{- with site.GetPage . }}
@@ -8,17 +9,34 @@
         {{- end }}
         {{- end }}
     </nav>
-    <header class="post-header history-header">
-        <h1 class="post-title">{{ .Title }}</h1>
-        <p class="post-description history-description">{{ .Description }}</p>
+
+    <header class="history-hero" aria-labelledby="history-title">
+        {{- with resources.Get (printf "images/history/%s.webp" $topic) }}
+        {{- $image := . | fingerprint }}
+        <img class="history-hero-art" src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}" alt="" fetchpriority="high" decoding="async">
+        {{- end }}
+        <div class="history-hero-copy">
+            <p class="history-range">{{ .Params.history_range }}</p>
+            <h1 id="history-title">{{ .Title }}</h1>
+            <p class="history-lead">{{ .Params.history_lead }}</p>
+            <a class="history-start" href="#history-explorer">探索时间轴</a>
+        </div>
     </header>
-    <div class="history-layout">
-        <aside class="history-index" aria-labelledby="history-index-title">
-            <h2 id="history-index-title">按阶段浏览</h2>
-            {{ .TableOfContents }}
-        </aside>
-        <div class="post-content history-content">{{ .Content }}</div>
-    </div>
+
+    <section class="history-explorer" id="history-explorer" aria-labelledby="history-explorer-title" data-initial="{{ .Params.history_highlight }}">
+        <div class="history-explorer-head">
+            <h2 id="history-explorer-title">关键转折</h2>
+            <button class="history-mode" type="button" data-history-mode aria-pressed="false" hidden>连续阅读</button>
+        </div>
+        <div class="history-rail" role="group" aria-label="选择年份和阶段" data-history-rail hidden></div>
+        <div class="history-stages" data-history-stages>{{ .Content }}</div>
+        <div class="history-controls" data-history-controls hidden>
+            <button type="button" data-history-step="-1">上一阶段</button>
+            <span class="history-position" data-history-position aria-live="polite"></span>
+            <button type="button" data-history-step="1">下一阶段</button>
+        </div>
+    </section>
+
     {{- with .Params.related }}
     <nav class="history-related" aria-labelledby="history-related-title">
         <h2 id="history-related-title">站内延伸阅读</h2>

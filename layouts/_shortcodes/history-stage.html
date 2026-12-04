@@ -1,0 +1,14 @@
+{{- $id := .Get "id" -}}
+<section class="history-stage" id="{{ $id }}" data-history-stage data-year="{{ .Get "year" }}" data-label="{{ .Get "label" }}" aria-labelledby="{{ $id }}-title" tabindex="-1">
+    <div class="history-stage-era">
+        <span class="history-stage-year">{{ .Get "year" }}</span>
+        <span class="history-stage-period">{{ .Get "period" }}</span>
+    </div>
+    <div class="history-stage-story">
+        <p class="history-stage-label">{{ .Get "label" }}</p>
+        <h3 id="{{ $id }}-title">{{ .Get "title" }}</h3>
+        <div class="history-stage-copy">
+            {{ .Page.RenderString (dict "display" "block") (strings.TrimSpace .Inner) }}
+        </div>
+    </div>
+</section>

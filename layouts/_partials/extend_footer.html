@@ -27,3 +27,8 @@
 <script defer src="{{ $models.RelPermalink }}"></script>
 {{- end }}
 {{- end }}
+
+{{- if eq .Layout "history" }}
+{{- $history := resources.Get "js/custom/history.js" | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
+<script defer src="{{ $history.RelPermalink }}" integrity="{{ $history.Data.Integrity }}"></script>
+{{- end }}
