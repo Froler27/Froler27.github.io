@@ -16,6 +16,8 @@
 {{- $bodyClass := "" }}
 {{- if .IsHome }}
 {{- $bodyClass = "home list wide" }}
+{{- else if in (slice `concept` `concept-index`) .Layout }}
+{{- $bodyClass = "wide" }}
 {{- else if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
 {{- $bodyClass = "list wide" }}
 {{- else if or (eq .Layout `knowledge`) (eq .Layout `history`) }}

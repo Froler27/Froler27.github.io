@@ -1,13 +1,7 @@
 ---
 title: "知识图谱"
-description: "把已发布的笔记连成一张可点击的知识地图：每个名词背后都是一篇文章。"
-layout: "knowledge"
-ShowToc: false
-ShowReadingTime: false
-ShowBreadCrumbs: false
-hidemeta: true
-hideSummary: true
-comments: false
+description: "按关系探索图形学与实时渲染。每个节点直达一个知识点的讲解。"
+layout: knowledge
 ---
 
-知识图谱把已发布的笔记连成一张可点击的地图：每个节点是一个渲染 / 图形学概念，点进去就是讲它的那篇文章。
+在图谱上选择概念，查看该知识点的要点、例子和关联阅读。

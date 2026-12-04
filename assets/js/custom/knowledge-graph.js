@@ -10,6 +10,14 @@
     const tooltip = document.getElementById("graph-tooltip");
     const emptyEl = document.getElementById("graph-empty");
     const searchInput = document.getElementById("graph-query");
+    const results = document.getElementById("graph-results");
+    const resultList = document.getElementById("graph-result-list");
+    const resultTitle = document.getElementById("graph-results-title");
+    const resultStatus = document.getElementById("graph-result-status");
+    const focusDetail = document.getElementById("graph-focus-detail");
+    const focusTitle = document.getElementById("graph-focus-title");
+    const focusSummary = document.getElementById("graph-focus-summary");
+    const clearFocus = document.getElementById("graph-clear-focus");
     const resetBtn = document.getElementById("graph-reset");
     const motionBtn = document.getElementById("graph-motion");
     const viewButtons = [...document.querySelectorAll(".graph-view button")];
@@ -126,6 +134,8 @@
         introStart: 0,
         filter: "all",
         query: "",
+        focusId: null,
+        labels: [],
         hoverId: null,
         pointerScreen: null,
         pointers: new Map(),
@@ -133,9 +143,9 @@
         pinch: null,
         lastInteraction: 0,
         projected: new Map(),
-        mode: "3d",
-        mix: 1,
-        modeAnim: { active: false, from: 1, to: 1, start: 0 },
+        mode: "2d",
+        mix: 0,
+        modeAnim: { active: false, from: 0, to: 0, start: 0 },
         view3d: { yaw: cam.yaw, pitch: cam.pitch, zoom: 1 },
         view2d: { zoom: 1, tx: 0, ty: 0 },
     };
@@ -196,9 +206,8 @@
         anchorById.clear();
 
         if (compact) {
-            const angles = [-2.35, -0.8, 0.8, 2.35, 3.9, -3.9];
             domainList.forEach((domain, index) => {
-                const angle = angles[index % angles.length];
+                const angle = -Math.PI * 0.55 + (index * 2 * Math.PI) / domainList.length;
                 anchorById.set(domain.id, {
                     x: Math.cos(angle) * 250,
                     y: Math.sin(angle) * 235,
@@ -206,10 +215,11 @@
             });
         } else {
             const positions = [
-                { x: -430, y: -160 },
-                { x: 430, y: -185 },
-                { x: 410, y: 175 },
-                { x: -430, y: 150 },
+                { x: -465, y: -110 },
+                { x: 0, y: -245 },
+                { x: 465, y: -95 },
+                { x: -290, y: 220 },
+                { x: 305, y: 220 },
             ];
             domainList.forEach((domain, index) => {
                 const position = positions[index];
@@ -543,27 +553,24 @@
     }
 
     /* ---------------- 过滤 ---------------- */
-    function matches(node) {
-        const query = state.query.trim().toLowerCase();
-        const domainOk = state.filter === "all" || node.domain === state.filter;
-        if (!domainOk) return false;
-        if (!query) return true;
-        const haystack = `${node.label} ${node.desc || ""} ${node.kw || ""} ${node.article || ""}`.toLowerCase();
-        return haystack.includes(query);
-    }
-
     function visibleState() {
-        const anyFilter = state.filter !== "all" || state.query.trim().length > 0;
-        const matchMap = new Map(nodes.map((node) => [node.id, matches(node)]));
-        const matchedCount = nodes.filter((node) => matchMap.get(node.id)).length;
-        return { anyFilter, matchMap, matchedCount };
+        const words = state.query.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const anyFilter = Boolean(state.focusId || state.filter !== "all" || words.length);
+        const focusNeighbors = neighbors.get(state.focusId);
+        const matched = nodes.filter((node) => {
+            if (focusNeighbors) return node.id === state.focusId || focusNeighbors.has(node.id);
+            if (state.filter !== "all" && node.domain !== state.filter) return false;
+            const text = `${node.label} ${node.desc} ${node.kw}`.toLowerCase();
+            return words.every((word) => text.includes(word));
+        });
+        return { anyFilter, matched, matchMap: new Set(matched.map((node) => node.id)) };
     }
 
     /* ---------------- 绘制 ---------------- */
     function draw() {
         const palette = themePalette();
         const { anyFilter, matchMap } = visibleState();
-        const hover = state.hoverId ? byId.get(state.hoverId) : null;
+        const hover = byId.get(state.hoverId || state.focusId);
         const hoverNeighbors = hover ? neighbors.get(hover.id) : new Set();
         const blend = state.mix;
 
@@ -663,8 +670,8 @@
         );
 
         edgeDraws.forEach(({ edge, a, b, edgeIndex }) => {
-            const matchA = matchMap.get(edge.a.id);
-            const matchB = matchMap.get(edge.b.id);
+            const matchA = matchMap.has(edge.a.id);
+            const matchB = matchMap.has(edge.b.id);
             const fade = (depthFade(a.point) + depthFade(b.point)) / 2;
             let alpha = palette.edge * fade;
             if (anyFilter) alpha = (matchA && matchB ? 0.5 : 0.06) * fade;
@@ -725,7 +732,7 @@
             const rawColor = domainColor(node);
             const fade = depthFade(point);
             const color = fade < 0.78 ? mix(rawColor, palette.bg, (0.78 - fade) * 0.55) : rawColor;
-            const matched = matchMap.get(node.id);
+            const matched = matchMap.has(node.id);
             const related = hover ? node.id === hover.id || hoverNeighbors.has(node.id) : false;
             let alpha = fade;
             if (anyFilter && !matched) alpha = 0.16 * fade;
@@ -789,10 +796,11 @@
         const compact = state.width < 700;
         const labelRank = (entry) => {
             if (hover && entry.node.id === hover.id) return 100;
-            if (anyFilter && matchMap.get(entry.node.id)) return 80;
+            if (anyFilter && matchMap.has(entry.node.id)) return 80;
             return entry.node.size * 10 + entry.point.depth * 0.001;
         };
         const placedLabels = [];
+        state.labels = placedLabels;
         const overlaps = (a, b) =>
             a.x < b.x + b.w + 2 && a.x + a.w + 2 > b.x && a.y < b.y + b.h + 2 && a.y + a.h + 2 > b.y;
 
@@ -800,7 +808,7 @@
             .slice()
             .sort((a, b) => labelRank(b) - labelRank(a))
             .forEach(({ node, point }) => {
-                const matched = matchMap.get(node.id);
+                const matched = matchMap.has(node.id);
                 const related = hover ? node.id === hover.id || hoverNeighbors.has(node.id) : false;
                 const fade = depthFade(point);
                 const isHub = node.size === 3;
@@ -820,6 +828,7 @@
                 ctx.font = `${node.size >= 3 ? 600 : 500} ${fontSize}px ${fontStack}`;
                 const textWidth = ctx.measureText(node.label).width;
                 const rect = {
+                    node,
                     x: point.x - textWidth / 2 - 4,
                     y: point.y + offset - 2,
                     w: textWidth + 8,
@@ -858,7 +867,11 @@
                 found = node;
             }
         });
-        return found;
+        if (found) return found;
+        const label = state.labels.find((rect) =>
+            px >= rect.x && px <= rect.x + rect.w && py >= rect.y && py <= rect.y + rect.h
+        );
+        return label ? label.node : null;
     }
 
     /* ---------------- 交互 ---------------- */
@@ -876,7 +889,6 @@
         tooltip.querySelector(".graph-tooltip-domain").textContent = domain ? domain.label : "";
         tooltip.querySelector(".graph-tooltip-label").textContent = node.label;
         tooltip.querySelector(".graph-tooltip-desc").textContent = node.desc || "";
-        tooltip.querySelector(".graph-tooltip-article").textContent = `↳ ${node.article}`;
         tooltip.style.setProperty("--tooltip-color", domain ? domain.color : "var(--accent)");
         tooltip.hidden = false;
 
@@ -1020,7 +1032,7 @@
         if (state.dragging) {
             const drag = state.dragging;
             state.dragging = null;
-            if (!drag.moved && drag.node && drag.node.url) {
+            if (event.type === "pointerup" && !drag.moved && drag.node && drag.node.url) {
                 window.location.href = drag.node.url;
                 return;
             }
@@ -1166,25 +1178,89 @@
     /* ---------------- 筛选 / 搜索 / 重置 / 动态 / 视图模式 ---------------- */
     const chips = [...document.querySelectorAll(".graph-chip")];
 
+    function writeFocus(id) {
+        state.focusId = byId.has(id) ? id : null;
+        const url = new URL(window.location.href);
+        if (state.focusId) url.searchParams.set("focus", state.focusId);
+        else url.searchParams.delete("focus");
+        window.history.replaceState(window.history.state, "", url);
+    }
+
+    function focusOn(id) {
+        state.query = "";
+        searchInput.value = "";
+        state.filter = "all";
+        writeFocus(id);
+        if (state.focusId) setMode("2d", false);
+        applyFilterUI();
+    }
+
+    function renderResults(matched, anyFilter) {
+        const focused = byId.get(state.focusId);
+        const entries = focused ? matched.filter((node) => node !== focused)
+            : anyFilter ? matched : domainList.map((domain) => byId.get(domain.entry)).filter(Boolean);
+        resultTitle.textContent = focused ? "直接关联" : anyFilter ? "匹配知识点" : "从这里开始";
+        focusDetail.hidden = !focused;
+        clearFocus.hidden = !focused;
+        if (focused) {
+            focusTitle.href = focused.url;
+            focusTitle.textContent = focused.label;
+            focusSummary.textContent = focused.desc;
+        }
+        resultStatus.textContent = anyFilter ? `${entries.length} 个知识点` : "";
+        const fragment = document.createDocumentFragment();
+        entries.forEach((node) => {
+            const item = document.createElement("li");
+            const link = document.createElement("a");
+            const button = document.createElement("button");
+            link.href = node.url;
+            link.textContent = node.label;
+            link.title = node.desc;
+            button.type = "button";
+            button.textContent = "定位";
+            button.dataset.focus = node.id;
+            button.setAttribute("aria-label", `在图谱中定位${node.label}`);
+            item.append(link, button);
+            fragment.append(item);
+        });
+        resultList.replaceChildren(fragment);
+    }
+
     function applyFilterUI() {
         chips.forEach((chip) => {
             const active = chip.dataset.filter === state.filter;
             chip.classList.toggle("is-active", active);
-            chip.setAttribute("aria-pressed", active ? "true" : "false");
+            chip.setAttribute("aria-pressed", String(active));
         });
-        const { anyFilter, matchedCount } = visibleState();
-        emptyEl.hidden = !(anyFilter && matchedCount === 0);
+        const { anyFilter, matched } = visibleState();
+        emptyEl.hidden = !(anyFilter && matched.length === 0);
+        renderResults(matched, anyFilter);
+        state.hoverId = null;
+        hideTooltip();
         if (!state.ambient) draw();
     }
 
+    resultList.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-focus]");
+        if (!button) return;
+        focusOn(button.dataset.focus);
+        focusTitle.focus({ preventScroll: true });
+    });
+    clearFocus.addEventListener("click", () => {
+        focusOn(null);
+        searchInput.focus({ preventScroll: true });
+    });
+
     chips.forEach((chip) => {
         chip.addEventListener("click", () => {
+            if (state.focusId) writeFocus(null);
             state.filter = chip.dataset.filter || "all";
             applyFilterUI();
         });
     });
 
     searchInput.addEventListener("input", () => {
+        if (state.focusId) writeFocus(null);
         state.query = searchInput.value || "";
         applyFilterUI();
     });
@@ -1193,11 +1269,13 @@
         if (event.key === "Escape") {
             searchInput.value = "";
             state.query = "";
+            if (state.focusId) writeFocus(null);
             applyFilterUI();
         }
     });
 
     resetBtn.addEventListener("click", () => {
+        if (state.focusId) writeFocus(null);
         state.filter = "all";
         state.query = "";
         searchInput.value = "";
@@ -1253,24 +1331,22 @@
         canvas.setAttribute(
             "aria-label",
             state.mode === "3d"
-                ? "可旋转的 3D 知识图谱画布：节点是概念，连线是关系，点击节点打开对应文章。"
-                : "2D 知识图谱画布：节点是概念，连线是关系，点击节点打开对应文章。"
+                ? "可旋转的 3D 知识图谱画布：节点是概念，连线是关系，点击节点打开对应知识点。"
+                : "2D 知识图谱画布：节点是概念，连线是关系，点击节点打开对应知识点。"
         );
     }
 
-    function setMode(mode) {
+    function setMode(mode, persist = true) {
         if (mode !== "2d" && mode !== "3d") return;
         state.mode = mode;
         try {
-            window.localStorage.setItem("knowledge-view", mode);
+            if (persist) window.localStorage.setItem("knowledge-view", mode);
         } catch (error) {
             /* ignore */
         }
         syncViewUI();
         const target = mode === "3d" ? 1 : 0;
-        if (target === state.mix) return;
-
-        if (!state.ambient || reduceMotion) {
+        if (target === state.mix || !state.ambient || reduceMotion) {
             state.mix = target;
             state.modeAnim.active = false;
             draw();
@@ -1307,14 +1383,18 @@
         } catch (error) {
             /* ignore */
         }
-        state.ambient = storedMotion ? storedMotion === "on" : !reduceMotion;
-        state.mode = storedView === "2d" ? "2d" : "3d";
+        const requestedFocus = new URLSearchParams(window.location.search).get("focus");
+        if (byId.has(requestedFocus)) state.focusId = requestedFocus;
+        state.ambient = storedMotion === "on" && !reduceMotion;
+        state.mode = storedView === "3d" && !state.focusId ? "3d" : "2d";
         state.mix = state.mode === "3d" ? 1 : 0;
         state.introStart = performance.now();
         syncMotionUI();
         syncViewUI();
 
+        results.hidden = false;
         resize();
+        applyFilterUI();
         if (state.ambient) {
             ensureLoop();
         } else {

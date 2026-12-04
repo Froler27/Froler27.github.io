@@ -7,10 +7,10 @@
 <meta name="robots" content="index, follow">
 <title>知识讲解 | 幻域 · 渲染笔记</title>
 <meta name="keywords" content="">
-<meta name="description" content="实时渲染、图形学与引擎实现的讲解与实验">
+<meta name="description" content="按知识点学习图形学、实时渲染与动画，查阅前置概念和交互实验。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/posts/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c47f6cde7893ce4cd3fe73876eba8d5334b6344a9b9965e68d5172dda7c699be.css" integrity="sha256-xH9s3niTzkzT/nOHbrqNUzS2NEqbmWXmjVFy3afGmb4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.da1accd79f2fb900b03def2f272c8451852d90624b45b43f7843c5bea3ecf6ab.css" integrity="sha256-2hrM158vuQCwPe8vJyyEUYUtkGJLRbQ/eEPFvqPs9qs=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -68,16 +68,17 @@
 </script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
 <meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/concepts.min.268a3c1fc755d23104c87b820fc6a450c6c81f3150156e35a372a854d4e82740.css" integrity="sha256-Joo8H8dV0jEEyHuCD8akUMbIHzFQFW41o3KoVNToJ0A=">
 <meta property="og:url" content="https://quanpu.wang/posts/">
   <meta property="og:site_name" content="幻域 · 渲染笔记">
   <meta property="og:title" content="知识讲解">
-  <meta property="og:description" content="实时渲染、图形学与引擎实现的讲解与实验">
+  <meta property="og:description" content="按知识点学习图形学、实时渲染与动画，查阅前置概念和交互实验。">
   <meta property="og:locale" content="zh_cn">
   <meta property="og:type" content="website">
 
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="知识讲解">
-  <meta name="twitter:description" content="实时渲染、图形学与引擎实现的讲解与实验">
+  <meta name="twitter:description" content="按知识点学习图形学、实时渲染与动画，查阅前置概念和交互实验。">
 
 
 <script type="application/ld+json">
@@ -96,7 +97,7 @@
 </script>
 </head>
 
-<body class="list wide" id="top">
+<body class="wide" id="top">
     <a class="skip-link" href="#main">跳到正文</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <header class="header">
@@ -130,8 +131,8 @@
         </div>
         <ul id="menu" class="menu">
             <li>
-                <a href="https://quanpu.wang/posts/" title="知识讲解">
-                    <span class="active">知识讲解</span>
+                <a href="https://quanpu.wang/posts/" aria-current="page" title="知识讲解">
+                    <span>知识讲解</span>
                 </a>
             </li>
             <li>
@@ -172,86 +173,352 @@
         </ul>
     </nav>
 </header>
-<main class="main" id="main"> 
-<header class="page-header"><nav class="breadcrumbs" role="navigation" aria-label="Breadcrumb">
-            <a href="/">主页</a>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-            stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevron-right">
-            <polyline points="9 18 15 12 9 6"></polyline>
-        </svg>
-        <span class="breadcrumbs-current">知识讲解</span>
-</nav>
-  <h1>
-    知识讲解
-    <a href="/posts/index.xml" title="RSS" aria-label="RSS">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" height="23">
-        <path d="M4 11a9 9 0 0 1 9 9" />
-        <path d="M4 4a16 16 0 0 1 16 16" />
-        <circle cx="5" cy="19" r="1" />
-      </svg>
-    </a>
-  </h1>
-  <div class="post-description">
-    实时渲染、图形学与引擎实现的讲解与实验
-  </div>
-</header>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">透明的顺序问题：OIT 三代方案与各自的代价
-    </h2>
+<main class="main" id="main"><section class="concept-home" data-concept-directory>
+  <header class="concept-hero">
+    <div>
+      <h1>知识讲解</h1>
+      <p>按概念查阅图形学与实时渲染。每页讲清要点、一个例子和常见误区。</p>
+    </div>
+    <a class="concept-graph-link" href="/knowledge/">探索知识图谱</a>
   </header>
-  <div class="entry-content">
-    <p>旋转相机、反转提交顺序并检查单个像素，比较物体排序、深度剥离、双重剥离与加权混合。了解顺序无关透明的原理和代价。</p>
+  <div class="concept-filter" hidden data-concept-filter>
+    <label for="concept-query">搜索知识点</label>
+    <input type="search" autocomplete="off" id="concept-query" placeholder="例如 法线、四元数、OIT">
+    <p data-concept-count role="status"></p>
   </div>
-  <footer class="entry-footer">
-
-<span title='2026-10-20 00:00:00 +0800 CST'>2026-10-20</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>Froler27</span></footer>
-  <a class="entry-link" aria-label="post link to 透明的顺序问题：OIT 三代方案与各自的代价" href="https://quanpu.wang/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">骨骼蒙皮：三个引擎都不在顶点着色器里做
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>骨骼蒙皮的公式只有一条，但“在哪算”有三个层次——UE、Unity、Godot 的主流路径都不在场景顶点着色器里。逐字核对三家的蒙皮代码后，说清整条流程、关键实现，以及五个只有翻源码才知道的设计决定。</p>
-  </div>
-  <footer class="entry-footer">
-
-<span title='2026-09-22 00:00:00 +0800 CST'>2026-09-22</span>&nbsp;·&nbsp;<span>9 分钟</span>&nbsp;·&nbsp;<span>Froler27</span></footer>
-  <a class="entry-link" aria-label="post link to 骨骼蒙皮：三个引擎都不在顶点着色器里做" href="https://quanpu.wang/posts/%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">万向锁到底锁住了什么？
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>万向锁丢的是参数的自由度，不是姿态的自由度。从姿态雅可比矩阵的秩和条件数出发，说清锁死时的精确等价关系、为什么符号会变，以及为什么“别转到 90°”不是解法。</p>
-  </div>
-  <footer class="entry-footer">
-
-<span title='2026-09-22 00:00:00 +0800 CST'>2026-09-22</span>&nbsp;·&nbsp;<span>7 分钟</span>&nbsp;·&nbsp;<span>Froler27</span></footer>
-  <a class="entry-link" aria-label="post link to 万向锁到底锁住了什么？" href="https://quanpu.wang/posts/%E4%B8%87%E5%90%91%E9%94%81%E5%88%B0%E5%BA%95%E9%94%81%E4%BD%8F%E4%BA%86%E4%BB%80%E4%B9%88/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">为什么法线不能直接用模型矩阵变换？
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>从 n·t = 0 这个约束出发推导法线变换矩阵，说清它唯一到什么程度、什么时候可以省掉、以及矩阵奇异时该怎么办。</p>
-  </div>
-  <footer class="entry-footer">
-
-<span title='2026-09-22 00:00:00 +0800 CST'>2026-09-22</span>&nbsp;·&nbsp;<span>4 分钟</span>&nbsp;·&nbsp;<span>Froler27</span></footer>
-  <a class="entry-link" aria-label="post link to 为什么法线不能直接用模型矩阵变换？" href="https://quanpu.wang/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/"></a>
-</article>
+  <nav class="concept-domains" aria-label="按领域跳转">
+    <a href="#geometry"><span style="--topic-color:#38bdf8" aria-hidden="true"></span>几何与变换</a>
+    <a href="#rotation"><span style="--topic-color:#a78bfa" aria-hidden="true"></span>姿态与旋转</a>
+    <a href="#animation"><span style="--topic-color:#34d399" aria-hidden="true"></span>骨骼动画</a>
+    <a href="#math"><span style="--topic-color:#fbbf24" aria-hidden="true"></span>数学工具</a>
+    <a href="#transparency"><span style="--topic-color:#f472b6" aria-hidden="true"></span>透明渲染</a>
+  </nav>
+  <section class="concept-domain" id="geometry" data-concept-domain style="--topic-color:#38bdf8" aria-labelledby="geometry-title">
+    <header>
+      <h2 id="geometry-title">几何与变换</h2>
+      <p>法线、切线、矩阵与逆转置</p>
+    </header>
+    <ul class="concept-grid">
+      <li data-concept-item data-keywords="normal 法线向量">
+        <a href="/concepts/normal/">
+          <h3>法线</h3>
+          <p>法线描述表面朝向，与该点切平面中的所有方向垂直。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="tangent">
+        <a href="/concepts/tangent/">
+          <h3>切向量</h3>
+          <p>切向量描述沿着曲面在某一点移动的方向。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="局部平面">
+        <a href="/concepts/tangent-plane/">
+          <h3>切平面</h3>
+          <p>切平面是曲面在某一点的局部线性近似。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="垂直 点乘 n·t=0">
+        <a href="/concepts/orthogonal-constraint/">
+          <h3>正交约束</h3>
+          <p>要让方向始终垂直，最直接的条件是它们的点积等于零。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="model matrix M">
+        <a href="/concepts/model-matrix/">
+          <h3>模型矩阵</h3>
+          <p>模型矩阵把物体的顶点从模型空间变换到世界空间。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="M⁻ᵀ inverse transpose">
+        <a href="/concepts/inverse-transpose/">
+          <h3>逆转置</h3>
+          <p>逆转置变换法线，使它在非均匀缩放或剪切后仍垂直于表面。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="adjugate adj">
+        <a href="/concepts/adjugate/">
+          <h3>伴随矩阵</h3>
+          <p>经典伴随矩阵是代数余子式矩阵的转置，它在矩阵奇异时仍有定义。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="拉伸 挤压">
+        <a href="/concepts/non-uniform-scale/">
+          <h3>非均匀缩放</h3>
+          <p>当不同轴使用不同缩放系数时，向量之间的夹角可能改变。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="det M = 0 奇异">
+        <a href="/concepts/degenerate-transform/">
+          <h3>退化变换</h3>
+          <p>退化变换把至少一个独立方向压扁，线性部分无法求逆。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="vertex shader VS">
+        <a href="/concepts/vertex-shader/">
+          <h3>顶点着色器</h3>
+          <p>顶点着色器处理顶点属性，并输出裁剪空间位置等后续阶段需要的数据。</p>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="concept-domain" id="rotation" data-concept-domain style="--topic-color:#a78bfa" aria-labelledby="rotation-title">
+    <header>
+      <h2 id="rotation-title">姿态与旋转</h2>
+      <p>欧拉角、万向锁与四元数</p>
+    </header>
+    <ul class="concept-grid">
+      <li data-concept-item data-keywords="Euler angles 偏航 俯仰 滚转">
+        <a href="/concepts/euler-angles/">
+          <h3>欧拉角</h3>
+          <p>欧拉角用三个有顺序的基本旋转来表示三维朝向。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="gimbal lock">
+        <a href="/concepts/gimbal-lock/">
+          <h3>万向锁</h3>
+          <p>万向锁出现在特定欧拉角姿态，两个角度的微小变化只能产生同一条轴向的旋转。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="gimbal 嵌套环">
+        <a href="/concepts/gimbal/">
+          <h3>万向节</h3>
+          <p>嵌套的万向节环直观显示了三个旋转轴怎样随姿态变化。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="orientation 朝向">
+        <a href="/concepts/orientation/">
+          <h3>姿态</h3>
+          <p>这里的姿态指一个物体在三维空间中的朝向。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="Jacobian 导数">
+        <a href="/concepts/jacobian/">
+          <h3>雅可比矩阵</h3>
+          <p>雅可比矩阵描述输入的微小变化会怎样传到输出。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="singularity 奇点">
+        <a href="/concepts/singularity/">
+          <h3>奇异点</h3>
+          <p>参数映射的局部导数失去独立方向时，反推参数会变得不唯一或不稳定。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="quaternion">
+        <a href="/concepts/quaternion/">
+          <h3>四元数</h3>
+          <p>单位四元数能用四个分量表示三维旋转。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="yaw pitch roll">
+        <a href="/concepts/yaw-pitch-roll/">
+          <h3>偏航、俯仰与滚转</h3>
+          <p>偏航、俯仰、滚转分别描述转向、抬低头和侧倾。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="rotation matrix">
+        <a href="/concepts/rotation-matrix/">
+          <h3>旋转矩阵</h3>
+          <p>三维旋转矩阵保留向量长度和夹角，并保持坐标系定向。</p>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="concept-domain" id="animation" data-concept-domain style="--topic-color:#34d399" aria-labelledby="animation-title">
+    <header>
+      <h2 id="animation-title">骨骼动画</h2>
+      <p>蒙皮、双四元数与引擎实现</p>
+    </header>
+    <ul class="concept-grid">
+      <li data-concept-item data-keywords="skinning">
+        <a href="/concepts/skinning/">
+          <h3>骨骼蒙皮</h3>
+          <p>骨骼蒙皮根据各关节的姿态与顶点权重生成变形后的网格。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="LBS linear blend skinning">
+        <a href="/concepts/lbs/">
+          <h3>线性混合蒙皮</h3>
+          <p>线性混合蒙皮把同一顶点经各关节变换后的位置按权重求和。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="DQS dual quaternion">
+        <a href="/concepts/dqs/">
+          <h3>双四元数蒙皮</h3>
+          <p>双四元数蒙皮在刚体变换空间里混合旋转和平移，能减轻扭转时的收缩。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="candy wrapper 糖纸">
+        <a href="/concepts/candy-wrapper/">
+          <h3>糖果纸效应</h3>
+          <p>线性混合蒙皮在大角度扭转时收缩截面，看起来像被拧紧的糖纸。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="skinning matrix B M⁻¹">
+        <a href="/concepts/skin-matrix/">
+          <h3>蒙皮矩阵</h3>
+          <p>单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="bind pose 绑定姿态">
+        <a href="/concepts/bind-pose/">
+          <h3>绑定姿势</h3>
+          <p>绑定姿势是把网格顶点和关节建立对应关系时用的参考姿态。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="bone space 局部空间">
+        <a href="/concepts/bone-space/">
+          <h3>骨骼空间</h3>
+          <p>骨骼空间以某根关节的变换为参照，方便表达顶点相对这根骨骼的位置。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="convex hull">
+        <a href="/concepts/convex-hull/">
+          <h3>凸包</h3>
+          <p>一组点的凸包包含它们所有非负且权重和为 1 的加权平均。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="塌陷 压扁">
+        <a href="/concepts/volume-collapse/">
+          <h3>体积塌陷</h3>
+          <p>线性混合蒙皮在关节附近缩小局部截面，会造成可见的体积损失。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="weight normalize">
+        <a href="/concepts/weight-normalization/">
+          <h3>权重归一化</h3>
+          <p>权重归一化让顶点剩余影响权重的和为 1。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="joint 骨骼">
+        <a href="/concepts/joint/">
+          <h3>关节</h3>
+          <p>关节是骨骼层级中参与姿态计算和蒙皮变形的节点。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="compute shader CS">
+        <a href="/concepts/compute-shader/">
+          <h3>计算着色器</h3>
+          <p>计算着色器通过 Dispatch 运行通用的 GPU 并行任务。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="GPUSkinCache UE">
+        <a href="/concepts/gpu-skin-cache/">
+          <h3>GPU 蒙皮缓存</h3>
+          <p>GPU 蒙皮缓存把变形顶点写入缓冲区，使后续绘制可以直接复用。</p>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="concept-domain" id="math" data-concept-domain style="--topic-color:#fbbf24" aria-labelledby="math-title">
+    <header>
+      <h2 id="math-title">数学工具</h2>
+      <p>秩、条件数、行列式与逆</p>
+    </header>
+    <ul class="concept-grid">
+      <li data-concept-item data-keywords="M⁻¹ inverse">
+        <a href="/concepts/inverse/">
+          <h3>逆矩阵</h3>
+          <p>逆矩阵撤销一个可逆的线性变换。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="transpose T">
+        <a href="/concepts/transpose/">
+          <h3>转置</h3>
+          <p>转置把矩阵的行和列互换。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="determinant det">
+        <a href="/concepts/determinant/">
+          <h3>行列式</h3>
+          <p>行列式表示线性变换对有向面积或有向体积的缩放。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="normalize 单位向量">
+        <a href="/concepts/normalization/">
+          <h3>归一化</h3>
+          <p>向量归一化保留方向，把长度变成 1。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="rank">
+        <a href="/concepts/rank/">
+          <h3>秩</h3>
+          <p>矩阵的秩是它能产生的独立输出方向的数量。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="condition number 病态">
+        <a href="/concepts/condition-number/">
+          <h3>条件数</h3>
+          <p>条件数衡量输入扰动可能被放大多少，常用于判断求逆或参数反解是否稳定。</p>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="concept-domain" id="transparency" data-concept-domain style="--topic-color:#f472b6" aria-labelledby="transparency-title">
+    <header>
+      <h2 id="transparency-title">透明渲染</h2>
+      <p>深度测试、透明混合与顺序无关透明</p>
+    </header>
+    <ul class="concept-grid">
+      <li data-concept-item data-keywords="fragment 光栅化 像素 MSAA">
+        <a href="/concepts/fragment/">
+          <h3>片元</h3>
+          <p>片元是图元光栅化后，对某个屏幕采样位置产生的一份着色输入。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="depth buffer z buffer 深度测试 深度写入">
+        <a href="/concepts/depth-buffer/">
+          <h3>深度缓冲</h3>
+          <p>深度缓冲为屏幕采样位置保留深度值，让渲染器判断遮挡。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="alpha blending over 透明合成 混合因子">
+        <a href="/concepts/alpha-blend/">
+          <h3>Alpha 混合</h3>
+          <p>Alpha Over 按覆盖比例把前景颜色叠到底色上。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="transparent draw sorting 物体排序">
+        <a href="/concepts/object-sorting/">
+          <h3>透明物体排序</h3>
+          <p>普通 Alpha 混合常把透明物体按深度从远到近排序后提交。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="order independent transparency OIT">
+        <a href="/concepts/oit/">
+          <h3>顺序无关透明</h3>
+          <p>顺序无关透明允许改变透明片元的提交顺序，同时得到稳定的合成结果。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="depth peeling 深度层">
+        <a href="/concepts/depth-peeling/">
+          <h3>深度剥离</h3>
+          <p>深度剥离每趟取出当前还未处理的一层透明片元。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="dual depth peeling 双向剥离">
+        <a href="/concepts/dual-depth-peeling/">
+          <h3>双重深度剥离</h3>
+          <p>双重深度剥离每轮从尚未处理的区间同时取最近和最远两层。</p>
+        </a>
+      </li>
+      <li data-concept-item data-keywords="weighted blended OIT WBOIT 加权混合">
+        <a href="/concepts/weighted-blended-oit/">
+          <h3>加权混合 OIT</h3>
+          <p>加权混合 OIT 用颜色的加权累积与总透射率近似透明合成。</p>
+        </a>
+      </li>
+    </ul>
+  </section>
+  <section class="concept-essays" aria-labelledby="concept-essays-title">
+    <h2 id="concept-essays-title">专题文章与实验</h2>
+    <ul class="concept-grid">
+      <li><a href="/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/"><h3>透明的顺序问题：OIT 三代方案与各自的代价</h3><p>旋转相机、反转提交顺序并检查单个像素，比较物体排序、深度剥离、双重剥离与加权混合。了解顺序无关透明的原理和代价。</p></a></li>
+      <li><a href="/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/"><h3>为什么法线不能直接用模型矩阵变换？</h3><p>从 n·t = 0 这个约束出发推导法线变换矩阵，说清它唯一到什么程度、什么时候可以省掉、以及矩阵奇异时该怎么办。</p></a></li>
+      <li><a href="/posts/%E4%B8%87%E5%90%91%E9%94%81%E5%88%B0%E5%BA%95%E9%94%81%E4%BD%8F%E4%BA%86%E4%BB%80%E4%B9%88/"><h3>万向锁到底锁住了什么？</h3><p>万向锁丢的是参数的自由度，不是姿态的自由度。从姿态雅可比矩阵的秩和条件数出发，说清锁死时的精确等价关系、为什么符号会变，以及为什么“别转到 90°”不 …</p></a></li>
+      <li><a href="/posts/%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE/"><h3>骨骼蒙皮：三个引擎都不在顶点着色器里做</h3><p>骨骼蒙皮的公式只有一条，但“在哪算”有三个层次——UE、Unity、Godot 的主流路径都不在场景顶点着色器里。逐字核对三家的蒙皮代码后，说清整条流 …</p></a></li>
+    </ul>
+  </section>
+</section>
     </main>
     
 <footer class="footer">
@@ -273,6 +540,7 @@
     </svg>
 </a>
 <script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+<script defer src="/js/custom/concept-directory.e4aa3abef011a21d8a51dd73deee16d5373bb8d6200614d69ef28e9583cfec68.js"></script>
 
 
 <script>

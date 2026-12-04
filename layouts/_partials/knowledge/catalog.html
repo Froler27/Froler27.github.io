@@ -1,0 +1,27 @@
+{{- $raw := hugo.Data.knowledge -}}
+{{- $nodes := slice -}}
+{{- $byID := dict -}}
+{{- $domains := dict -}}
+{{- range $raw.domains -}}
+  {{- $domains = merge $domains (dict .id .) -}}
+{{- end -}}
+{{- range $raw.nodes -}}
+  {{- $page := site.GetPage (printf "/concepts/%s" .id) -}}
+  {{- if or (not $page) $page.Draft -}}
+    {{- errorf "Knowledge node %q requires a published concept page" .id -}}
+  {{- else if not (index $domains .domain) -}}
+    {{- errorf "Knowledge node %q has an unknown domain %q" .id .domain -}}
+  {{- else if index $byID .id -}}
+    {{- errorf "Duplicate knowledge node %q" .id -}}
+  {{- else -}}
+    {{- $node := dict "id" .id "label" $page.Title "desc" $page.Description "url" $page.RelPermalink "domain" .domain "article" .article "size" .size "kw" .kw -}}
+    {{- $nodes = $nodes | append $node -}}
+    {{- $byID = merge $byID (dict .id $node) -}}
+  {{- end -}}
+{{- end -}}
+{{- range $raw.edges -}}
+  {{- if or (not (index $byID (index . 0))) (not (index $byID (index . 1))) -}}
+    {{- errorf "Unknown knowledge edge endpoint in %v" . -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "nodes" $nodes "byID" $byID "domains" $raw.domains "domainByID" $domains "edges" $raw.edges) -}}

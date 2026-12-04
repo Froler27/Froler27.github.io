@@ -1,52 +1,17 @@
-{{- /* 知识图谱：数据来自 data/knowledge.yaml，节点点击跳转文章 */ -}}
 {{- define "main" }}
-{{- $raw := hugo.Data.knowledge }}
-{{- $domains := $raw.domains }}
-
-{{- /* 只保留能解析到正式文章的节点（草稿 / 缺失文章自动跳过） */ -}}
-{{- $nodes := slice }}
-{{- range $raw.nodes }}
-  {{- $page := site.GetPage (printf "posts/%s" .article) }}
-  {{- if and $page (not $page.Draft) }}
-    {{- $nodes = $nodes | append (dict
-      "id" .id
-      "label" .label
-      "domain" .domain
-      "desc" .desc
-      "size" (default 1 .size)
-      "kw" (default "" .kw)
-      "url" $page.RelPermalink
-      "article" $page.Title
-    ) }}
-  {{- end }}
-{{- end }}
-
-{{- /* 文章列表：去重后按日期倒序 */ -}}
-{{- $pages := slice }}
-{{- range $raw.nodes }}
-  {{- with site.GetPage (printf "posts/%s" .article) }}
-    {{- if not .Draft }}{{ $pages = $pages | append . }}{{ end }}
-  {{- end }}
-{{- end }}
-{{- $pages = $pages | uniq }}
-{{- $pages = $pages.ByDate.Reverse }}
-
-{{- $graphData := dict "domains" $domains "nodes" $nodes "edges" $raw.edges }}
-{{- $conceptCount := len $nodes }}
-{{- $articleCount := len $pages }}
-{{- $edgeCount := len $raw.edges }}
+{{- $catalog := partialCached "knowledge/catalog.html" . -}}
+{{- $domains := $catalog.domains -}}
+{{- $nodes := $catalog.nodes -}}
+{{- $graphData := dict "domains" $domains "nodes" $nodes "edges" $catalog.edges -}}
+{{- $conceptCount := len $nodes -}}
+{{- $edgeCount := len $catalog.edges -}}
 
 <section class="graph-page">
   <header class="graph-head">
-    <p class="eyebrow"><span class="chip-dot"></span> KNOWLEDGE MAP · 2D / 3D</p>
     <h1>知识<span class="gradient-text">图谱</span></h1>
-    <p class="graph-lead">
-      每篇笔记是一个知识点，这里把它们连成一张可旋转的 3D 图（也能切回 2D 平面）。<strong>点击任意名词</strong>可以跳到讲它的那篇文章；
-      拖动旋转、滚轮缩放，看看这些概念在空间里怎么互相咬合。
-    </p>
+    <p class="graph-lead">点击节点打开讲解。悬停可以看直接关联，也可以在旁边选一个知识点，只突出它和相邻节点。</p>
     <ul class="graph-meta" aria-label="图谱统计">
-      <li><span class="graph-meta-num">{{ $conceptCount }}</span><span class="graph-meta-label">概念</span></li>
-      <li><span class="graph-meta-num">{{ $articleCount }}</span><span class="graph-meta-label">文章</span></li>
+      <li><span class="graph-meta-num">{{ $conceptCount }}</span><span class="graph-meta-label">知识点</span></li>
       <li><span class="graph-meta-num">{{ $edgeCount }}</span><span class="graph-meta-label">连接</span></li>
       <li><span class="graph-meta-num">{{ len $domains }}</span><span class="graph-meta-label">领域</span></li>
     </ul>
@@ -67,13 +32,13 @@
 
       <div class="graph-search">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <label class="visually-hidden" for="graph-query">搜索概念</label>
-        <input id="graph-query" type="search" placeholder="搜索名词…" autocomplete="off" spellcheck="false">
+        <label class="visually-hidden" for="graph-query">搜索图谱知识点</label>
+        <input id="graph-query" type="search" placeholder="搜索知识点…" autocomplete="off" spellcheck="false">
       </div>
 
       <div class="graph-view" role="group" aria-label="视图模式">
-        <button type="button" data-view="3d" aria-pressed="true" title="3D 透视视图">3D</button>
-        <button type="button" data-view="2d" aria-pressed="false" title="2D 平面视图">2D</button>
+        <button type="button" data-view="3d" aria-pressed="false" title="3D 透视视图">3D</button>
+        <button type="button" data-view="2d" aria-pressed="true" title="2D 平面视图">2D</button>
       </div>
 
       <button type="button" class="graph-reset" id="graph-reset" title="重置筛选和视图">
@@ -81,48 +46,59 @@
         重置
       </button>
 
-      <button type="button" class="graph-motion" id="graph-motion" aria-pressed="true" title="暂停 / 继续动态效果">
+      <button type="button" class="graph-motion" id="graph-motion" aria-pressed="false" title="暂停 / 继续动态效果">
         <span class="graph-motion-dot" aria-hidden="true"></span>动态
       </button>
     </div>
 
+    <div class="graph-workspace">
     <div class="graph-stage" id="graph-stage">
       <canvas id="knowledge-canvas" role="img" aria-describedby="graph-help"
-        aria-label="可旋转的 3D 知识图谱画布：节点是概念，连线是关系，点击节点打开对应文章。完整的可点击列表在页面下方。"></canvas>
-      <p id="graph-help" class="visually-hidden">可以拖动旋转视角、滚轮缩放、点击节点打开文章。键盘用户请使用下方的领域和文章列表。</p>
+        aria-label="知识图谱。点击节点打开对应的知识点。页面下方提供完整链接。"></canvas>
+      <p id="graph-help" class="visually-hidden">拖动查看图谱，滚轮缩放。也可使用旁边的知识点列表或下方的领域索引。</p>
 
       <div class="graph-stats" aria-hidden="true">
-        <span><i class="graph-stats-dot"></i>{{ $conceptCount }} 概念</span>
+        <span><i class="graph-stats-dot"></i>{{ $conceptCount }} 知识点</span>
         <span>{{ $edgeCount }} 关系</span>
-        <span>{{ $articleCount }} 篇文章</span>
       </div>
 
       <div class="graph-hint" aria-hidden="true">
-        <span>拖动旋转</span><span>滚轮缩放</span><span>点击名词 → 文章</span>
+        <span>拖动平移</span><span>滚轮缩放</span>
       </div>
 
       <div class="graph-tooltip" id="graph-tooltip" hidden>
         <span class="graph-tooltip-domain"></span>
         <strong class="graph-tooltip-label"></strong>
         <p class="graph-tooltip-desc"></p>
-        <span class="graph-tooltip-article"></span>
-        <span class="graph-tooltip-cta">点击打开文章 →</span>
+        <span class="graph-tooltip-cta">点击查看讲解</span>
       </div>
 
       <div class="graph-empty" id="graph-empty" hidden>没有匹配的概念，换个词试试</div>
 
       <noscript>
-        <div class="graph-nojs">启用 JavaScript 后可以旋转浏览这张 3D 图谱；下面的完整索引同样可以点进文章。</div>
+        <div class="graph-nojs">可在下方索引中打开任何知识点。</div>
       </noscript>
+    </div>
+    <aside class="graph-results" id="graph-results" hidden aria-labelledby="graph-results-title">
+      <div class="graph-results-head">
+        <h2 id="graph-results-title">从这里开始</h2>
+        <button id="graph-clear-focus" type="button" hidden>显示全图</button>
+      </div>
+      <div id="graph-focus-detail" hidden>
+        <a id="graph-focus-title"></a>
+        <p id="graph-focus-summary"></p>
+      </div>
+      <p id="graph-result-status" role="status"></p>
+      <ul id="graph-result-list"></ul>
+      <a class="graph-results-directory" href="{{ "/posts/" | relURL }}">打开知识点目录</a>
+    </aside>
     </div>
   </div>
 
-  <section class="graph-section reveal" aria-labelledby="graph-domains-title">
+  <section class="graph-section" aria-labelledby="graph-domains-title">
     <header class="section-head">
       <div>
-        <p class="section-index">01 / Domains</p>
         <h2 id="graph-domains-title">按领域浏览</h2>
-        <p class="section-sub">每个名词都是一条到文章的入口。</p>
       </div>
     </header>
     <div class="graph-domains">
@@ -145,34 +121,6 @@
     </div>
   </section>
 
-  <section class="graph-section reveal" aria-labelledby="graph-articles-title">
-    <header class="section-head">
-      <div>
-        <p class="section-index">02 / Notes</p>
-        <h2 id="graph-articles-title">文章与概念</h2>
-        <p class="section-sub">反过来看：每篇文章撑起了哪些名词。</p>
-      </div>
-      <a class="section-link" href="{{ "/posts/" | relLangURL }}">全部文章
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-      </a>
-    </header>
-    <div class="graph-articles">
-      {{- range $pages }}
-      <article class="graph-article-card">
-        <p class="graph-article-meta">{{ .Date | time.Format "2006.01" }} · {{ .ReadingTime }} MIN</p>
-        <h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3>
-        <p class="graph-article-summary">{{ .Summary | plainify | truncate 110 }}</p>
-        <div class="graph-article-chips">
-          {{- range where $nodes "article" .Title }}
-          <a href="{{ .url }}">{{ .label }}</a>
-          {{- end }}
-        </div>
-      </article>
-      {{- end }}
-    </div>
-  </section>
-
-  <p class="graph-footnote reveal">概念和关系是手工维护的：每个节点都指向一篇已发布的笔记，不会出现空链接。</p>
 </section>
 
 <script type="application/json" id="knowledge-data">{{ $graphData | jsonify | safeJS }}</script>

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>法线 | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="法线描述表面朝向，与该点切平面中的所有方向垂直。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/concepts/normal/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.da1accd79f2fb900b03def2f272c8451852d90624b45b43f7843c5bea3ecf6ab.css" integrity="sha256-2hrM158vuQCwPe8vJyyEUYUtkGJLRbQ/eEPFvqPs9qs=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/concepts/normal/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/concepts.min.268a3c1fc755d23104c87b820fc6a450c6c81f3150156e35a372a854d4e82740.css" integrity="sha256-Joo8H8dV0jEEyHuCD8akUMbIHzFQFW41o3KoVNToJ0A=">
+<meta property="og:url" content="https://quanpu.wang/concepts/normal/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="法线">
+  <meta property="og:description" content="法线描述表面朝向，与该点切平面中的所有方向垂直。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="concepts">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="法线">
+  <meta name="twitter:description" content="法线描述表面朝向，与该点切平面中的所有方向垂直。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "法线",
+      "item": "https://quanpu.wang/concepts/normal/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "法线",
+  "name": "法线",
+  "description": "法线描述表面朝向，与该点切平面中的所有方向垂直。",
+  "keywords": [
+
+  ],
+  "articleBody": "要点 光照常用单位法线与光照方向的点积判断入射角。比较前先把它们变换到同一坐标空间。 非均匀缩放会改变切平面方向，法线要用线性变换的逆转置，再归一化。 例子 水平面上的切向可以是 (1,0,0) 和 (0,1,0)，取 (0,0,1) 就与两者都垂直。\n易错点 顶点法线经过插值后一般不再是单位向量，逐像素光照前应重新归一化。\n",
+  "wordCount" : "12",
+  "inLanguage": "zh",
+  "datePublished": "0001-01-01T00:00:00Z",
+  "dateModified": "0001-01-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Froler27"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://quanpu.wang/concepts/normal/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "幻域 · 渲染笔记",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quanpu.wang/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" aria-current="location" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<div class="concept-page" style="--topic-color:#38bdf8">
+  <nav class="concept-path" aria-label="位置">
+    <a href="/posts/">知识讲解</a>
+    <span aria-hidden="true">/</span>
+    <a href="/posts/#geometry">几何与变换</a>
+  </nav>
+  <div class="concept-layout">
+    <article class="concept-reading">
+      <header class="concept-title">
+        <h1>法线</h1>
+        <p>法线描述表面朝向，与该点切平面中的所有方向垂直。</p>
+      </header>
+      <div class="concept-mobile-links">
+        <a href="#concept-neighbors">关联知识点</a>
+        <a href="/knowledge/?focus=normal">在图谱中定位</a>
+      </div>
+      <div class="concept-copy"><h2 id="要点">要点</h2>
+<ul>
+<li>光照常用单位法线与光照方向的点积判断入射角。比较前先把它们变换到同一坐标空间。</li>
+<li>非均匀缩放会改变切平面方向，法线要用线性变换的逆转置，再归一化。</li>
+</ul>
+<h2 id="例子">例子</h2>
+<p>水平面上的切向可以是 <code>(1,0,0)</code> 和 <code>(0,1,0)</code>，取 <code>(0,0,1)</code> 就与两者都垂直。</p>
+<h2 id="易错点">易错点</h2>
+<p>顶点法线经过插值后一般不再是单位向量，逐像素光照前应重新归一化。</p>
+</div>
+      <footer class="concept-source">
+        <p>专题原文</p>
+        <a href="/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/">为什么法线不能直接用模型矩阵变换？</a>
+      </footer>
+    </article>
+    <aside class="concept-neighbors" id="concept-neighbors" aria-labelledby="concept-neighbors-title">
+      <h2 id="concept-neighbors-title">关联知识点</h2>
+      <div class="concept-group">
+        <h3>接着读</h3>
+        <ul>
+          <li><a href="/concepts/orthogonal-constraint/">正交约束</a></li>
+          <li><a href="/concepts/inverse-transpose/">逆转置</a></li>
+        </ul>
+      </div>
+      <div class="concept-group">
+        <h3>相关</h3>
+        <ul>
+          <li><a href="/concepts/tangent/">切向量</a></li>
+          <li><a href="/concepts/tangent-plane/">切平面</a></li>
+          <li><a href="/concepts/model-matrix/">模型矩阵</a></li>
+          <li><a href="/concepts/normalization/">归一化</a></li>
+          <li><a href="/concepts/vertex-shader/">顶点着色器</a></li>
+          <li><a href="/concepts/skinning/">骨骼蒙皮</a></li>
+        </ul>
+      </div>
+      <a class="concept-graph-link" href="/knowledge/?focus=normal">在图谱中定位</a>
+    </aside>
+  </div>
+</div>
+    </main>
+
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
+
+
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = '复制';
+
+        function copyingDone() {
+            copybutton.innerHTML = '已复制！';
+            setTimeout(() => {
+                copybutton.innerHTML = '复制';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

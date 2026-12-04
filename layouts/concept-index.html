@@ -1,0 +1,48 @@
+{{- define "main" }}
+{{- $catalog := partialCached "knowledge/catalog.html" . -}}
+<section class="concept-home" data-concept-directory>
+  <header class="concept-hero">
+    <div>
+      <h1>{{ .Title }}</h1>
+      <p>按概念查阅图形学与实时渲染。每页讲清要点、一个例子和常见误区。</p>
+    </div>
+    <a class="concept-graph-link" href="{{ "/knowledge/" | relURL }}">探索知识图谱</a>
+  </header>
+  <div class="concept-filter" hidden data-concept-filter>
+    <label for="concept-query">搜索知识点</label>
+    <input type="search" autocomplete="off" id="concept-query" placeholder="例如 法线、四元数、OIT">
+    <p data-concept-count role="status"></p>
+  </div>
+  <nav class="concept-domains" aria-label="按领域跳转">
+    {{- range $catalog.domains }}
+    <a href="#{{ .id }}"><span style="--topic-color:{{ .color }}" aria-hidden="true"></span>{{ .label }}</a>
+    {{- end }}
+  </nav>
+  {{- range $catalog.domains }}
+  <section class="concept-domain" id="{{ .id }}" data-concept-domain style="--topic-color:{{ .color }}" aria-labelledby="{{ .id }}-title">
+    <header>
+      <h2 id="{{ .id }}-title">{{ .label }}</h2>
+      <p>{{ .hint }}</p>
+    </header>
+    <ul class="concept-grid">
+      {{- range where $catalog.nodes "domain" .id }}
+      <li data-concept-item data-keywords="{{ .kw }}">
+        <a href="{{ .url }}">
+          <h3>{{ .label }}</h3>
+          <p>{{ .desc }}</p>
+        </a>
+      </li>
+      {{- end }}
+    </ul>
+  </section>
+  {{- end }}
+  <section class="concept-essays" aria-labelledby="concept-essays-title">
+    <h2 id="concept-essays-title">专题文章与实验</h2>
+    <ul class="concept-grid">
+      {{- range .RegularPages.ByDate.Reverse }}
+      <li><a href="{{ .RelPermalink }}"><h3>{{ .Title }}</h3><p>{{ .Summary | plainify | truncate 75 }}</p></a></li>
+      {{- end }}
+    </ul>
+  </section>
+</section>
+{{- end }}

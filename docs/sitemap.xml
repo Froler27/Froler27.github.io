@@ -55,18 +55,110 @@
   </url><url>
     <loc>https://quanpu.wang/history/ai/</loc>
   </url><url>
+    <loc>https://quanpu.wang/concepts/alpha-blend/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/gpu-skin-cache/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/adjugate/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/bind-pose/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/vertex-shader/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/normal/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/non-uniform-scale/</loc>
+  </url><url>
     <loc>https://quanpu.wang/categories/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/bone-space/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/skinning/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/joint/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/normalization/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/compute-shader/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/weighted-blended-oit/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/skin-matrix/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/model-matrix/</loc>
   </url><url>
     <loc>https://quanpu.wang/models/</loc>
   </url><url>
+    <loc>https://quanpu.wang/concepts/inverse/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/inverse-transpose/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/euler-angles/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/yaw-pitch-roll/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/fragment/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/singularity/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/tangent-plane/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/tangent/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/weight-normalization/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/depth-peeling/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/depth-buffer/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/dqs/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/dual-depth-peeling/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/oit/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/quaternion/</loc>
+  </url><url>
     <loc>https://quanpu.wang/search/</loc>
   </url><url>
+    <loc>https://quanpu.wang/concepts/candy-wrapper/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/volume-collapse/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/condition-number/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/object-sorting/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/convex-hull/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/degenerate-transform/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/gimbal/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/gimbal-lock/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/lbs/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/determinant/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/rotation-matrix/</loc>
+  </url><url>
     <loc>https://quanpu.wang/history/rendering/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/jacobian/</loc>
   </url><url>
     <loc>https://quanpu.wang/games/</loc>
   </url><url>
     <loc>https://quanpu.wang/history/games/</loc>
   </url><url>
+    <loc>https://quanpu.wang/concepts/orthogonal-constraint/</loc>
+  </url><url>
     <loc>https://quanpu.wang/knowledge/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/rank/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/transpose/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/concepts/orientation/</loc>
   </url>
 </urlset>

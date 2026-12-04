@@ -1,0 +1,70 @@
+{{- define "main" }}
+{{- $catalog := partialCached "knowledge/catalog.html" . -}}
+{{- $node := index $catalog.byID .File.TranslationBaseName -}}
+{{- if not $node }}{{ errorf "Concept page %q requires a knowledge node" .File.Path }}{{ end -}}
+{{- $domain := index $catalog.domainByID $node.domain -}}
+{{- $before := slice -}}
+{{- $after := slice -}}
+{{- $related := slice -}}
+{{- range $catalog.edges -}}
+  {{- $from := index . 0 -}}
+  {{- $to := index . 1 -}}
+  {{- if or (eq $from $node.id) (eq $to $node.id) -}}
+    {{- $other := index $catalog.byID (cond (eq $from $node.id) $to $from) -}}
+    {{- if and (eq (len .) 3) (eq (index . 2) "prerequisite") -}}
+      {{- if eq $to $node.id -}}
+        {{- $before = $before | append $other -}}
+      {{- else -}}
+        {{- $after = $after | append $other -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $related = $related | append $other -}}
+    {{- end -}}
+  {{- end -}}
+{{- end }}
+<div class="concept-page" style="--topic-color:{{ $domain.color }}">
+  <nav class="concept-path" aria-label="位置">
+    <a href="{{ "/posts/" | relURL }}">知识讲解</a>
+    <span aria-hidden="true">/</span>
+    <a href="{{ "/posts/" | relURL }}#{{ $domain.id }}">{{ $domain.label }}</a>
+  </nav>
+  <div class="concept-layout">
+    <article class="concept-reading">
+      <header class="concept-title">
+        <h1>{{ .Title }}</h1>
+        <p>{{ .Description }}</p>
+      </header>
+      <div class="concept-mobile-links">
+        <a href="#concept-neighbors">关联知识点</a>
+        <a href="{{ "/knowledge/" | relURL }}?focus={{ $node.id }}">在图谱中定位</a>
+      </div>
+      <div class="concept-copy">{{ .Content }}</div>
+      {{- with site.GetPage (printf "/posts/%s" $node.article) }}
+      <footer class="concept-source">
+        <p>专题原文</p>
+        <a href="{{ .RelPermalink }}">{{ .Title }}</a>
+        {{- if eq .File.TranslationBaseName "OIT三代方案" }}
+        <a href="{{ .RelPermalink }}#oit-lab">打开透明混合实验</a>
+        {{- end }}
+      </footer>
+      {{- end }}
+    </article>
+    <aside class="concept-neighbors" id="concept-neighbors" aria-labelledby="concept-neighbors-title">
+      <h2 id="concept-neighbors-title">关联知识点</h2>
+      {{- range slice (dict "label" "先读" "nodes" $before) (dict "label" "接着读" "nodes" $after) (dict "label" "相关" "nodes" $related) }}
+      {{- if .nodes }}
+      <div class="concept-group">
+        <h3>{{ .label }}</h3>
+        <ul>
+          {{- range .nodes }}
+          <li><a href="{{ .url }}">{{ .label }}</a></li>
+          {{- end }}
+        </ul>
+      </div>
+      {{- end }}
+      {{- end }}
+      <a class="concept-graph-link" href="{{ "/knowledge/" | relURL }}?focus={{ $node.id }}">在图谱中定位</a>
+    </aside>
+  </div>
+</div>
+{{- end }}

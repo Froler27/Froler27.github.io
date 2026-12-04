@@ -32,3 +32,8 @@
 {{- $history := resources.Get "js/custom/history.js" | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
 <script defer src="{{ $history.RelPermalink }}" integrity="{{ $history.Data.Integrity }}"></script>
 {{- end }}
+
+{{- if eq .Layout "concept-index" }}
+{{- $directory := resources.Get "js/custom/concept-directory.js" | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
+<script defer src="{{ $directory.RelPermalink }}"></script>
+{{- end }}
