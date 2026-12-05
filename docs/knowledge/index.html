@@ -10,7 +10,7 @@
 <meta name="description" content="按关系探索图形学与实时渲染。每个节点直达一个知识点的讲解。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/knowledge/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.da1accd79f2fb900b03def2f272c8451852d90624b45b43f7843c5bea3ecf6ab.css" integrity="sha256-2hrM158vuQCwPe8vJyyEUYUtkGJLRbQ/eEPFvqPs9qs=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -206,212 +206,285 @@
     </nav>
 </header>
 <main class="main" id="main"><section class="graph-page">
-  <header class="graph-head">
-    <h1>知识<span class="gradient-text">图谱</span></h1>
-    <p class="graph-lead">点击节点打开讲解。悬停可以看直接关联，也可以在旁边选一个知识点，只突出它和相邻节点。</p>
-    <ul class="graph-meta" aria-label="图谱统计">
-      <li><span class="graph-meta-num">46</span><span class="graph-meta-label">知识点</span></li>
-      <li><span class="graph-meta-num">84</span><span class="graph-meta-label">连接</span></li>
-      <li><span class="graph-meta-num">5</span><span class="graph-meta-label">领域</span></li>
-    </ul>
+  <header class="atlas-head">
+    <div>
+      <h1>知识<span class="gradient-text">图谱</span></h1>
+      <p>沿着概念之间的联系，找到下一步要学什么。</p>
+    </div>
+    <div class="atlas-head-detail">
+      <p>46 个知识点 · 5 个领域</p>
+      <a href="/posts/">知识讲解目录 <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
 
-  <div class="graph-shell" id="graph-shell">
-    <div class="graph-toolbar">
-      <div class="graph-filters" role="group" aria-label="按领域筛选">
-        <button type="button" class="graph-chip is-active" data-filter="all" aria-pressed="true">
-          <span class="graph-chip-dot" style="--dot:#e9f1ff"></span>全部
+  <div class="atlas" id="knowledge-atlas">
+    <div class="atlas-toolbar" id="atlas-toolbar" hidden>
+      <div class="atlas-filters" role="group" aria-label="按领域筛选">
+        <button type="button" data-domain="all" aria-pressed="true">全部</button>
+        <button type="button" data-domain="geometry" aria-pressed="false" style="--topic:#38bdf8">
+          <span class="atlas-dot" aria-hidden="true"></span>几何与变换
         </button>
-        <button type="button" class="graph-chip" data-filter="geometry" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:#38bdf8"></span>几何与变换
+        <button type="button" data-domain="rotation" aria-pressed="false" style="--topic:#a78bfa">
+          <span class="atlas-dot" aria-hidden="true"></span>姿态与旋转
         </button>
-        <button type="button" class="graph-chip" data-filter="rotation" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:#a78bfa"></span>姿态与旋转
+        <button type="button" data-domain="animation" aria-pressed="false" style="--topic:#34d399">
+          <span class="atlas-dot" aria-hidden="true"></span>骨骼动画
         </button>
-        <button type="button" class="graph-chip" data-filter="animation" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:#34d399"></span>骨骼动画
+        <button type="button" data-domain="math" aria-pressed="false" style="--topic:#fbbf24">
+          <span class="atlas-dot" aria-hidden="true"></span>数学工具
         </button>
-        <button type="button" class="graph-chip" data-filter="math" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:#fbbf24"></span>数学工具
-        </button>
-        <button type="button" class="graph-chip" data-filter="transparency" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:#f472b6"></span>透明渲染
+        <button type="button" data-domain="transparency" aria-pressed="false" style="--topic:#f472b6">
+          <span class="atlas-dot" aria-hidden="true"></span>透明渲染
         </button>
       </div>
-
-      <div class="graph-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <label class="visually-hidden" for="graph-query">搜索图谱知识点</label>
-        <input id="graph-query" type="search" placeholder="搜索知识点…" autocomplete="off" spellcheck="false">
+      <div class="atlas-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+        <label class="visually-hidden" for="atlas-query">搜索知识点</label>
+        <input id="atlas-query" type="search" placeholder="搜索知识点" autocomplete="off" spellcheck="false">
       </div>
-
-      <div class="graph-view" role="group" aria-label="视图模式">
-        <button type="button" data-view="3d" aria-pressed="false" title="3D 透视视图">3D</button>
-        <button type="button" data-view="2d" aria-pressed="true" title="2D 平面视图">2D</button>
-      </div>
-
-      <button type="button" class="graph-reset" id="graph-reset" title="重置筛选和视图">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        重置
-      </button>
-
-      <button type="button" class="graph-motion" id="graph-motion" aria-pressed="false" title="暂停 / 继续动态效果">
-        <span class="graph-motion-dot" aria-hidden="true"></span>动态
-      </button>
     </div>
 
-    <div class="graph-workspace">
-    <div class="graph-stage" id="graph-stage">
-      <canvas id="knowledge-canvas" role="img" aria-describedby="graph-help"
-        aria-label="知识图谱。点击节点打开对应的知识点。页面下方提供完整链接。"></canvas>
-      <p id="graph-help" class="visually-hidden">拖动查看图谱，滚轮缩放。也可使用旁边的知识点列表或下方的领域索引。</p>
-
-      <div class="graph-stats" aria-hidden="true">
-        <span><i class="graph-stats-dot"></i>46 知识点</span>
-        <span>84 关系</span>
-      </div>
-
-      <div class="graph-hint" aria-hidden="true">
-        <span>拖动平移</span><span>滚轮缩放</span>
-      </div>
-
-      <div class="graph-tooltip" id="graph-tooltip" hidden>
-        <span class="graph-tooltip-domain"></span>
-        <strong class="graph-tooltip-label"></strong>
-        <p class="graph-tooltip-desc"></p>
-        <span class="graph-tooltip-cta">点击查看讲解</span>
-      </div>
-
-      <div class="graph-empty" id="graph-empty" hidden>没有匹配的概念，换个词试试</div>
-
-      <noscript>
-        <div class="graph-nojs">可在下方索引中打开任何知识点。</div>
-      </noscript>
-    </div>
-    <aside class="graph-results" id="graph-results" hidden aria-labelledby="graph-results-title">
-      <div class="graph-results-head">
-        <h2 id="graph-results-title">从这里开始</h2>
-        <button id="graph-clear-focus" type="button" hidden>显示全图</button>
-      </div>
-      <div id="graph-focus-detail" hidden>
-        <a id="graph-focus-title"></a>
-        <p id="graph-focus-summary"></p>
-      </div>
-      <p id="graph-result-status" role="status"></p>
-      <ul id="graph-result-list"></ul>
-      <a class="graph-results-directory" href="/posts/">打开知识点目录</a>
-    </aside>
+    <div class="atlas-workspace">
+      <section class="atlas-viewport" aria-labelledby="atlas-title">
+        <header class="atlas-viewport-head">
+          <h2 id="atlas-title" tabindex="-1">全图概览</h2>
+          <button id="atlas-back" class="atlas-back" type="button" hidden>返回全图</button>
+          <div class="atlas-legend" id="atlas-legend" hidden>
+            <span><i class="atlas-legend-order" aria-hidden="true"></i>学习顺序</span>
+            <span><i class="atlas-legend-related" aria-hidden="true"></i>相关</span>
+          </div>
+        </header>
+        <div class="atlas-map" id="atlas-map">
+          <svg id="atlas-lines" class="atlas-lines" aria-hidden="true">
+            <defs>
+              <marker id="atlas-direction" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M1 1 5.5 3.5 1 6" fill="none" stroke="#7dd3fc" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+            <g id="atlas-paths"></g>
+          </svg>
+          <div class="atlas-zones" id="atlas-zones">
+            <section class="atlas-zone" data-zone="geometry" style="--topic:#38bdf8" aria-labelledby="atlas-zone-geometry">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-geometry">几何与变换</h3>
+                  <p>10 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                <li class="atlas-node" data-node="normal" data-entry>
+                  <a href="/concepts/normal/"><span class="atlas-dot" aria-hidden="true"></span>法线</a>
+                </li>
+                <li class="atlas-node" data-node="tangent">
+                  <a href="/concepts/tangent/"><span class="atlas-dot" aria-hidden="true"></span>切向量</a>
+                </li>
+                <li class="atlas-node" data-node="tangent-plane">
+                  <a href="/concepts/tangent-plane/"><span class="atlas-dot" aria-hidden="true"></span>切平面</a>
+                </li>
+                <li class="atlas-node" data-node="orthogonal-constraint">
+                  <a href="/concepts/orthogonal-constraint/"><span class="atlas-dot" aria-hidden="true"></span>正交约束</a>
+                </li>
+                <li class="atlas-node" data-node="model-matrix">
+                  <a href="/concepts/model-matrix/"><span class="atlas-dot" aria-hidden="true"></span>模型矩阵</a>
+                </li>
+                <li class="atlas-node" data-node="inverse-transpose">
+                  <a href="/concepts/inverse-transpose/"><span class="atlas-dot" aria-hidden="true"></span>逆转置</a>
+                </li>
+                <li class="atlas-node" data-node="adjugate">
+                  <a href="/concepts/adjugate/"><span class="atlas-dot" aria-hidden="true"></span>伴随矩阵</a>
+                </li>
+                <li class="atlas-node" data-node="non-uniform-scale">
+                  <a href="/concepts/non-uniform-scale/"><span class="atlas-dot" aria-hidden="true"></span>非均匀缩放</a>
+                </li>
+                <li class="atlas-node" data-node="degenerate-transform">
+                  <a href="/concepts/degenerate-transform/"><span class="atlas-dot" aria-hidden="true"></span>退化变换</a>
+                </li>
+                <li class="atlas-node" data-node="vertex-shader">
+                  <a href="/concepts/vertex-shader/"><span class="atlas-dot" aria-hidden="true"></span>顶点着色器</a>
+                </li>
+              </ul>
+            </section>
+            <section class="atlas-zone" data-zone="rotation" style="--topic:#a78bfa" aria-labelledby="atlas-zone-rotation">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="4.5" ry="9" transform="rotate(-38 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-rotation">姿态与旋转</h3>
+                  <p>9 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                <li class="atlas-node" data-node="euler-angles">
+                  <a href="/concepts/euler-angles/"><span class="atlas-dot" aria-hidden="true"></span>欧拉角</a>
+                </li>
+                <li class="atlas-node" data-node="gimbal-lock" data-entry>
+                  <a href="/concepts/gimbal-lock/"><span class="atlas-dot" aria-hidden="true"></span>万向锁</a>
+                </li>
+                <li class="atlas-node" data-node="gimbal">
+                  <a href="/concepts/gimbal/"><span class="atlas-dot" aria-hidden="true"></span>万向节</a>
+                </li>
+                <li class="atlas-node" data-node="orientation">
+                  <a href="/concepts/orientation/"><span class="atlas-dot" aria-hidden="true"></span>姿态</a>
+                </li>
+                <li class="atlas-node" data-node="jacobian">
+                  <a href="/concepts/jacobian/"><span class="atlas-dot" aria-hidden="true"></span>雅可比矩阵</a>
+                </li>
+                <li class="atlas-node" data-node="singularity">
+                  <a href="/concepts/singularity/"><span class="atlas-dot" aria-hidden="true"></span>奇异点</a>
+                </li>
+                <li class="atlas-node" data-node="quaternion">
+                  <a href="/concepts/quaternion/"><span class="atlas-dot" aria-hidden="true"></span>四元数</a>
+                </li>
+                <li class="atlas-node" data-node="yaw-pitch-roll">
+                  <a href="/concepts/yaw-pitch-roll/"><span class="atlas-dot" aria-hidden="true"></span>偏航、俯仰与滚转</a>
+                </li>
+                <li class="atlas-node" data-node="rotation-matrix">
+                  <a href="/concepts/rotation-matrix/"><span class="atlas-dot" aria-hidden="true"></span>旋转矩阵</a>
+                </li>
+              </ul>
+            </section>
+            <section class="atlas-zone" data-zone="animation" style="--topic:#34d399" aria-labelledby="atlas-zone-animation">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m6 18 6-6 6 2M12 12l2-6"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="14" r="1.7"/><circle cx="14.5" cy="4.5" r="1.7"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-animation">骨骼动画</h3>
+                  <p>13 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                <li class="atlas-node" data-node="skinning" data-entry>
+                  <a href="/concepts/skinning/"><span class="atlas-dot" aria-hidden="true"></span>骨骼蒙皮</a>
+                </li>
+                <li class="atlas-node" data-node="lbs">
+                  <a href="/concepts/lbs/"><span class="atlas-dot" aria-hidden="true"></span>线性混合蒙皮</a>
+                </li>
+                <li class="atlas-node" data-node="dqs">
+                  <a href="/concepts/dqs/"><span class="atlas-dot" aria-hidden="true"></span>双四元数蒙皮</a>
+                </li>
+                <li class="atlas-node" data-node="candy-wrapper">
+                  <a href="/concepts/candy-wrapper/"><span class="atlas-dot" aria-hidden="true"></span>糖果纸效应</a>
+                </li>
+                <li class="atlas-node" data-node="skin-matrix">
+                  <a href="/concepts/skin-matrix/"><span class="atlas-dot" aria-hidden="true"></span>蒙皮矩阵</a>
+                </li>
+                <li class="atlas-node" data-node="bind-pose">
+                  <a href="/concepts/bind-pose/"><span class="atlas-dot" aria-hidden="true"></span>绑定姿势</a>
+                </li>
+                <li class="atlas-node" data-node="bone-space">
+                  <a href="/concepts/bone-space/"><span class="atlas-dot" aria-hidden="true"></span>骨骼空间</a>
+                </li>
+                <li class="atlas-node" data-node="convex-hull">
+                  <a href="/concepts/convex-hull/"><span class="atlas-dot" aria-hidden="true"></span>凸包</a>
+                </li>
+                <li class="atlas-node" data-node="volume-collapse">
+                  <a href="/concepts/volume-collapse/"><span class="atlas-dot" aria-hidden="true"></span>体积塌陷</a>
+                </li>
+                <li class="atlas-node" data-node="weight-normalization">
+                  <a href="/concepts/weight-normalization/"><span class="atlas-dot" aria-hidden="true"></span>权重归一化</a>
+                </li>
+                <li class="atlas-node" data-node="joint">
+                  <a href="/concepts/joint/"><span class="atlas-dot" aria-hidden="true"></span>关节</a>
+                </li>
+                <li class="atlas-node" data-node="compute-shader">
+                  <a href="/concepts/compute-shader/"><span class="atlas-dot" aria-hidden="true"></span>计算着色器</a>
+                </li>
+                <li class="atlas-node" data-node="gpu-skin-cache">
+                  <a href="/concepts/gpu-skin-cache/"><span class="atlas-dot" aria-hidden="true"></span>GPU 蒙皮缓存</a>
+                </li>
+              </ul>
+            </section>
+            <section class="atlas-zone" data-zone="math" style="--topic:#fbbf24" aria-labelledby="atlas-zone-math">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4H4v16h3m10-16h3v16h-3M8.5 8.5h2m3 0h2m-7 7h2m3 0h2"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-math">数学工具</h3>
+                  <p>6 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                <li class="atlas-node" data-node="inverse" data-entry>
+                  <a href="/concepts/inverse/"><span class="atlas-dot" aria-hidden="true"></span>逆矩阵</a>
+                </li>
+                <li class="atlas-node" data-node="transpose">
+                  <a href="/concepts/transpose/"><span class="atlas-dot" aria-hidden="true"></span>转置</a>
+                </li>
+                <li class="atlas-node" data-node="determinant">
+                  <a href="/concepts/determinant/"><span class="atlas-dot" aria-hidden="true"></span>行列式</a>
+                </li>
+                <li class="atlas-node" data-node="normalization">
+                  <a href="/concepts/normalization/"><span class="atlas-dot" aria-hidden="true"></span>归一化</a>
+                </li>
+                <li class="atlas-node" data-node="rank">
+                  <a href="/concepts/rank/"><span class="atlas-dot" aria-hidden="true"></span>秩</a>
+                </li>
+                <li class="atlas-node" data-node="condition-number">
+                  <a href="/concepts/condition-number/"><span class="atlas-dot" aria-hidden="true"></span>条件数</a>
+                </li>
+              </ul>
+            </section>
+            <section class="atlas-zone" data-zone="transparency" style="--topic:#f472b6" aria-labelledby="atlas-zone-transparency">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"><path d="m12 4 9 4.5L12 13 3 8.5 12 4Zm-9 8.5L12 17l9-4.5m-18 4L12 21l9-4.5"/>
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-transparency">透明渲染</h3>
+                  <p>8 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                <li class="atlas-node" data-node="fragment">
+                  <a href="/concepts/fragment/"><span class="atlas-dot" aria-hidden="true"></span>片元</a>
+                </li>
+                <li class="atlas-node" data-node="depth-buffer">
+                  <a href="/concepts/depth-buffer/"><span class="atlas-dot" aria-hidden="true"></span>深度缓冲</a>
+                </li>
+                <li class="atlas-node" data-node="alpha-blend">
+                  <a href="/concepts/alpha-blend/"><span class="atlas-dot" aria-hidden="true"></span>Alpha 混合</a>
+                </li>
+                <li class="atlas-node" data-node="object-sorting">
+                  <a href="/concepts/object-sorting/"><span class="atlas-dot" aria-hidden="true"></span>透明物体排序</a>
+                </li>
+                <li class="atlas-node" data-node="oit" data-entry>
+                  <a href="/concepts/oit/"><span class="atlas-dot" aria-hidden="true"></span>顺序无关透明</a>
+                </li>
+                <li class="atlas-node" data-node="depth-peeling">
+                  <a href="/concepts/depth-peeling/"><span class="atlas-dot" aria-hidden="true"></span>深度剥离</a>
+                </li>
+                <li class="atlas-node" data-node="dual-depth-peeling">
+                  <a href="/concepts/dual-depth-peeling/"><span class="atlas-dot" aria-hidden="true"></span>双重深度剥离</a>
+                </li>
+                <li class="atlas-node" data-node="weighted-blended-oit">
+                  <a href="/concepts/weighted-blended-oit/"><span class="atlas-dot" aria-hidden="true"></span>加权混合 OIT</a>
+                </li>
+              </ul>
+            </section>
+          </div>
+          <div class="atlas-focus" id="atlas-focus" hidden></div>
+          <p class="atlas-empty" id="atlas-empty" hidden>没找到匹配的知识点。试试简称或英文关键词。</p>
+        </div>
+      </section>
+      <aside class="atlas-panel" id="atlas-panel" aria-label="探索图谱" hidden></aside>
     </div>
   </div>
-
-  <section class="graph-section" aria-labelledby="graph-domains-title">
-    <header class="section-head">
-      <div>
-        <h2 id="graph-domains-title">按领域浏览</h2>
-      </div>
-    </header>
-    <div class="graph-domains">
-      <article class="domain-card" style="--domain-color: #38bdf8">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>几何与变换</h3>
-          <span class="domain-count">10</span>
-        </header>
-        <p class="domain-hint">法线、切线、矩阵与逆转置</p>
-        <ul class="domain-concepts">
-          <li><a href="/concepts/normal/" title="法线描述表面朝向，与该点切平面中的所有方向垂直。">法线</a></li>
-          <li><a href="/concepts/tangent/" title="切向量描述沿着曲面在某一点移动的方向。">切向量</a></li>
-          <li><a href="/concepts/tangent-plane/" title="切平面是曲面在某一点的局部线性近似。">切平面</a></li>
-          <li><a href="/concepts/orthogonal-constraint/" title="要让方向始终垂直，最直接的条件是它们的点积等于零。">正交约束</a></li>
-          <li><a href="/concepts/model-matrix/" title="模型矩阵把物体的顶点从模型空间变换到世界空间。">模型矩阵</a></li>
-          <li><a href="/concepts/inverse-transpose/" title="逆转置变换法线，使它在非均匀缩放或剪切后仍垂直于表面。">逆转置</a></li>
-          <li><a href="/concepts/adjugate/" title="经典伴随矩阵是代数余子式矩阵的转置，它在矩阵奇异时仍有定义。">伴随矩阵</a></li>
-          <li><a href="/concepts/non-uniform-scale/" title="当不同轴使用不同缩放系数时，向量之间的夹角可能改变。">非均匀缩放</a></li>
-          <li><a href="/concepts/degenerate-transform/" title="退化变换把至少一个独立方向压扁，线性部分无法求逆。">退化变换</a></li>
-          <li><a href="/concepts/vertex-shader/" title="顶点着色器处理顶点属性，并输出裁剪空间位置等后续阶段需要的数据。">顶点着色器</a></li>
-        </ul>
-      </article>
-      <article class="domain-card" style="--domain-color: #a78bfa">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>姿态与旋转</h3>
-          <span class="domain-count">9</span>
-        </header>
-        <p class="domain-hint">欧拉角、万向锁与四元数</p>
-        <ul class="domain-concepts">
-          <li><a href="/concepts/euler-angles/" title="欧拉角用三个有顺序的基本旋转来表示三维朝向。">欧拉角</a></li>
-          <li><a href="/concepts/gimbal-lock/" title="万向锁出现在特定欧拉角姿态，两个角度的微小变化只能产生同一条轴向的旋转。">万向锁</a></li>
-          <li><a href="/concepts/gimbal/" title="嵌套的万向节环直观显示了三个旋转轴怎样随姿态变化。">万向节</a></li>
-          <li><a href="/concepts/orientation/" title="这里的姿态指一个物体在三维空间中的朝向。">姿态</a></li>
-          <li><a href="/concepts/jacobian/" title="雅可比矩阵描述输入的微小变化会怎样传到输出。">雅可比矩阵</a></li>
-          <li><a href="/concepts/singularity/" title="参数映射的局部导数失去独立方向时，反推参数会变得不唯一或不稳定。">奇异点</a></li>
-          <li><a href="/concepts/quaternion/" title="单位四元数能用四个分量表示三维旋转。">四元数</a></li>
-          <li><a href="/concepts/yaw-pitch-roll/" title="偏航、俯仰、滚转分别描述转向、抬低头和侧倾。">偏航、俯仰与滚转</a></li>
-          <li><a href="/concepts/rotation-matrix/" title="三维旋转矩阵保留向量长度和夹角，并保持坐标系定向。">旋转矩阵</a></li>
-        </ul>
-      </article>
-      <article class="domain-card" style="--domain-color: #34d399">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>骨骼动画</h3>
-          <span class="domain-count">13</span>
-        </header>
-        <p class="domain-hint">蒙皮、双四元数与引擎实现</p>
-        <ul class="domain-concepts">
-          <li><a href="/concepts/skinning/" title="骨骼蒙皮根据各关节的姿态与顶点权重生成变形后的网格。">骨骼蒙皮</a></li>
-          <li><a href="/concepts/lbs/" title="线性混合蒙皮把同一顶点经各关节变换后的位置按权重求和。">线性混合蒙皮</a></li>
-          <li><a href="/concepts/dqs/" title="双四元数蒙皮在刚体变换空间里混合旋转和平移，能减轻扭转时的收缩。">双四元数蒙皮</a></li>
-          <li><a href="/concepts/candy-wrapper/" title="线性混合蒙皮在大角度扭转时收缩截面，看起来像被拧紧的糖纸。">糖果纸效应</a></li>
-          <li><a href="/concepts/skin-matrix/" title="单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。">蒙皮矩阵</a></li>
-          <li><a href="/concepts/bind-pose/" title="绑定姿势是把网格顶点和关节建立对应关系时用的参考姿态。">绑定姿势</a></li>
-          <li><a href="/concepts/bone-space/" title="骨骼空间以某根关节的变换为参照，方便表达顶点相对这根骨骼的位置。">骨骼空间</a></li>
-          <li><a href="/concepts/convex-hull/" title="一组点的凸包包含它们所有非负且权重和为 1 的加权平均。">凸包</a></li>
-          <li><a href="/concepts/volume-collapse/" title="线性混合蒙皮在关节附近缩小局部截面，会造成可见的体积损失。">体积塌陷</a></li>
-          <li><a href="/concepts/weight-normalization/" title="权重归一化让顶点剩余影响权重的和为 1。">权重归一化</a></li>
-          <li><a href="/concepts/joint/" title="关节是骨骼层级中参与姿态计算和蒙皮变形的节点。">关节</a></li>
-          <li><a href="/concepts/compute-shader/" title="计算着色器通过 Dispatch 运行通用的 GPU 并行任务。">计算着色器</a></li>
-          <li><a href="/concepts/gpu-skin-cache/" title="GPU 蒙皮缓存把变形顶点写入缓冲区，使后续绘制可以直接复用。">GPU 蒙皮缓存</a></li>
-        </ul>
-      </article>
-      <article class="domain-card" style="--domain-color: #fbbf24">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>数学工具</h3>
-          <span class="domain-count">6</span>
-        </header>
-        <p class="domain-hint">秩、条件数、行列式与逆</p>
-        <ul class="domain-concepts">
-          <li><a href="/concepts/inverse/" title="逆矩阵撤销一个可逆的线性变换。">逆矩阵</a></li>
-          <li><a href="/concepts/transpose/" title="转置把矩阵的行和列互换。">转置</a></li>
-          <li><a href="/concepts/determinant/" title="行列式表示线性变换对有向面积或有向体积的缩放。">行列式</a></li>
-          <li><a href="/concepts/normalization/" title="向量归一化保留方向，把长度变成 1。">归一化</a></li>
-          <li><a href="/concepts/rank/" title="矩阵的秩是它能产生的独立输出方向的数量。">秩</a></li>
-          <li><a href="/concepts/condition-number/" title="条件数衡量输入扰动可能被放大多少，常用于判断求逆或参数反解是否稳定。">条件数</a></li>
-        </ul>
-      </article>
-      <article class="domain-card" style="--domain-color: #f472b6">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>透明渲染</h3>
-          <span class="domain-count">8</span>
-        </header>
-        <p class="domain-hint">深度测试、透明混合与顺序无关透明</p>
-        <ul class="domain-concepts">
-          <li><a href="/concepts/fragment/" title="片元是图元光栅化后，对某个屏幕采样位置产生的一份着色输入。">片元</a></li>
-          <li><a href="/concepts/depth-buffer/" title="深度缓冲为屏幕采样位置保留深度值，让渲染器判断遮挡。">深度缓冲</a></li>
-          <li><a href="/concepts/alpha-blend/" title="Alpha Over 按覆盖比例把前景颜色叠到底色上。">Alpha 混合</a></li>
-          <li><a href="/concepts/object-sorting/" title="普通 Alpha 混合常把透明物体按深度从远到近排序后提交。">透明物体排序</a></li>
-          <li><a href="/concepts/oit/" title="顺序无关透明允许改变透明片元的提交顺序，同时得到稳定的合成结果。">顺序无关透明</a></li>
-          <li><a href="/concepts/depth-peeling/" title="深度剥离每趟取出当前还未处理的一层透明片元。">深度剥离</a></li>
-          <li><a href="/concepts/dual-depth-peeling/" title="双重深度剥离每轮从尚未处理的区间同时取最近和最远两层。">双重深度剥离</a></li>
-          <li><a href="/concepts/weighted-blended-oit/" title="加权混合 OIT 用颜色的加权累积与总透射率近似透明合成。">加权混合 OIT</a></li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
 </section>
 
+<template id="atlas-focus-icon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 5.8h6.8m-6.8 0 5.1 11.5m4-10.2-2.4 10.1"/><circle cx="5.2" cy="5.8" r="1.5"/><circle cx="15.2" cy="5.8" r="1.8"/><circle cx="12.5" cy="19" r="1.8"/></svg>
+</template>
 <script type="application/json" id="knowledge-data">{"domains":[{"color":"#38bdf8","entry":"normal","hint":"法线、切线、矩阵与逆转置","id":"geometry","label":"几何与变换"},{"color":"#a78bfa","entry":"gimbal-lock","hint":"欧拉角、万向锁与四元数","id":"rotation","label":"姿态与旋转"},{"color":"#34d399","entry":"skinning","hint":"蒙皮、双四元数与引擎实现","id":"animation","label":"骨骼动画"},{"color":"#fbbf24","entry":"inverse","hint":"秩、条件数、行列式与逆","id":"math","label":"数学工具"},{"color":"#f472b6","entry":"oit","hint":"深度测试、透明混合与顺序无关透明","id":"transparency","label":"透明渲染"}],"edges":[["normal","tangent"],["normal","tangent-plane"],["normal","orthogonal-constraint","prerequisite"],["normal","model-matrix"],["normal","inverse-transpose","prerequisite"],["normal","normalization"],["normal","vertex-shader"],["tangent","orthogonal-constraint","prerequisite"],["tangent","tangent-plane","prerequisite"],["orthogonal-constraint","tangent-plane"],["model-matrix","rotation-matrix"],["model-matrix","inverse"],["model-matrix","transpose"],["inverse-transpose","adjugate"],["inverse-transpose","non-uniform-scale"],["inverse","inverse-transpose","prerequisite"],["transpose","inverse-transpose","prerequisite"],["inverse-transpose","vertex-shader"],["determinant","adjugate","prerequisite"],["adjugate","degenerate-transform"],["non-uniform-scale","degenerate-transform"],["determinant","degenerate-transform","prerequisite"],["determinant","inverse","prerequisite"],["inverse","transpose"],["inverse","bone-space"],["transpose","rotation-matrix","prerequisite"],["normalization","weight-normalization"],["euler-angles","gimbal-lock","prerequisite"],["euler-angles","yaw-pitch-roll"],["euler-angles","orientation"],["gimbal-lock","gimbal"],["gimbal-lock","jacobian"],["gimbal-lock","singularity"],["gimbal-lock","skinning"],["rank","jacobian","prerequisite"],["jacobian","condition-number"],["singularity","rank"],["singularity","condition-number"],["orientation","rotation-matrix","prerequisite"],["orientation","quaternion","prerequisite"],["quaternion","dqs","prerequisite"],["quaternion","rotation-matrix"],["yaw-pitch-roll","gimbal"],["rotation-matrix","skin-matrix"],["skinning","lbs","prerequisite"],["skinning","skin-matrix"],["skinning","bind-pose"],["skinning","vertex-shader"],["skinning","compute-shader"],["lbs","candy-wrapper","prerequisite"],["lbs","convex-hull"],["lbs","volume-collapse","prerequisite"],["weight-normalization","lbs","prerequisite"],["dqs","candy-wrapper"],["bind-pose","skin-matrix","prerequisite"],["bone-space","skin-matrix","prerequisite"],["inverse","skin-matrix","prerequisite"],["skin-matrix","joint"],["convex-hull","volume-collapse","prerequisite"],["compute-shader","gpu-skin-cache","prerequisite"],["joint","bone-space","prerequisite"],["normal","skinning"],["orthogonal-constraint","inverse-transpose","prerequisite"],["model-matrix","inverse-transpose","prerequisite"],["transpose","adjugate","prerequisite"],["orientation","gimbal-lock","prerequisite"],["jacobian","singularity","prerequisite"],["rank","condition-number","prerequisite"],["skin-matrix","lbs","prerequisite"],["skinning","dqs","prerequisite"],["skinning","gpu-skin-cache","prerequisite"],["fragment","depth-buffer","prerequisite"],["fragment","alpha-blend","prerequisite"],["alpha-blend","object-sorting","prerequisite"],["alpha-blend","oit","prerequisite"],["depth-buffer","oit","prerequisite"],["oit","depth-peeling","prerequisite"],["depth-buffer","depth-peeling","prerequisite"],["depth-peeling","dual-depth-peeling","prerequisite"],["oit","weighted-blended-oit","prerequisite"],["fragment","vertex-shader"],["object-sorting","oit"],["weighted-blended-oit","dual-depth-peeling"],["depth-peeling","alpha-blend"]],"nodes":[{"article":"法线矩阵","desc":"法线描述表面朝向，与该点切平面中的所有方向垂直。","domain":"geometry","id":"normal","kw":"normal 法线向量","label":"法线","size":3,"url":"/concepts/normal/"},{"article":"法线矩阵","desc":"切向量描述沿着曲面在某一点移动的方向。","domain":"geometry","id":"tangent","kw":"tangent","label":"切向量","size":2,"url":"/concepts/tangent/"},{"article":"法线矩阵","desc":"切平面是曲面在某一点的局部线性近似。","domain":"geometry","id":"tangent-plane","kw":"局部平面","label":"切平面","size":1,"url":"/concepts/tangent-plane/"},{"article":"法线矩阵","desc":"要让方向始终垂直，最直接的条件是它们的点积等于零。","domain":"geometry","id":"orthogonal-constraint","kw":"垂直 点乘 n·t=0","label":"正交约束","size":1,"url":"/concepts/orthogonal-constraint/"},{"article":"法线矩阵","desc":"模型矩阵把物体的顶点从模型空间变换到世界空间。","domain":"geometry","id":"model-matrix","kw":"model matrix M","label":"模型矩阵","size":2,"url":"/concepts/model-matrix/"},{"article":"法线矩阵","desc":"逆转置变换法线，使它在非均匀缩放或剪切后仍垂直于表面。","domain":"geometry","id":"inverse-transpose","kw":"M⁻ᵀ inverse transpose","label":"逆转置","size":3,"url":"/concepts/inverse-transpose/"},{"article":"法线矩阵","desc":"经典伴随矩阵是代数余子式矩阵的转置，它在矩阵奇异时仍有定义。","domain":"geometry","id":"adjugate","kw":"adjugate adj","label":"伴随矩阵","size":2,"url":"/concepts/adjugate/"},{"article":"法线矩阵","desc":"当不同轴使用不同缩放系数时，向量之间的夹角可能改变。","domain":"geometry","id":"non-uniform-scale","kw":"拉伸 挤压","label":"非均匀缩放","size":2,"url":"/concepts/non-uniform-scale/"},{"article":"法线矩阵","desc":"退化变换把至少一个独立方向压扁，线性部分无法求逆。","domain":"geometry","id":"degenerate-transform","kw":"det M = 0 奇异","label":"退化变换","size":2,"url":"/concepts/degenerate-transform/"},{"article":"骨骼蒙皮","desc":"顶点着色器处理顶点属性，并输出裁剪空间位置等后续阶段需要的数据。","domain":"geometry","id":"vertex-shader","kw":"vertex shader VS","label":"顶点着色器","size":2,"url":"/concepts/vertex-shader/"},{"article":"法线矩阵","desc":"逆矩阵撤销一个可逆的线性变换。","domain":"math","id":"inverse","kw":"M⁻¹ inverse","label":"逆矩阵","size":2,"url":"/concepts/inverse/"},{"article":"法线矩阵","desc":"转置把矩阵的行和列互换。","domain":"math","id":"transpose","kw":"transpose T","label":"转置","size":1,"url":"/concepts/transpose/"},{"article":"法线矩阵","desc":"行列式表示线性变换对有向面积或有向体积的缩放。","domain":"math","id":"determinant","kw":"determinant det","label":"行列式","size":1,"url":"/concepts/determinant/"},{"article":"法线矩阵","desc":"向量归一化保留方向，把长度变成 1。","domain":"math","id":"normalization","kw":"normalize 单位向量","label":"归一化","size":1,"url":"/concepts/normalization/"},{"article":"万向锁到底锁住了什么","desc":"欧拉角用三个有顺序的基本旋转来表示三维朝向。","domain":"rotation","id":"euler-angles","kw":"Euler angles 偏航 俯仰 滚转","label":"欧拉角","size":3,"url":"/concepts/euler-angles/"},{"article":"万向锁到底锁住了什么","desc":"万向锁出现在特定欧拉角姿态，两个角度的微小变化只能产生同一条轴向的旋转。","domain":"rotation","id":"gimbal-lock","kw":"gimbal lock","label":"万向锁","size":3,"url":"/concepts/gimbal-lock/"},{"article":"万向锁到底锁住了什么","desc":"嵌套的万向节环直观显示了三个旋转轴怎样随姿态变化。","domain":"rotation","id":"gimbal","kw":"gimbal 嵌套环","label":"万向节","size":1,"url":"/concepts/gimbal/"},{"article":"万向锁到底锁住了什么","desc":"这里的姿态指一个物体在三维空间中的朝向。","domain":"rotation","id":"orientation","kw":"orientation 朝向","label":"姿态","size":2,"url":"/concepts/orientation/"},{"article":"万向锁到底锁住了什么","desc":"雅可比矩阵描述输入的微小变化会怎样传到输出。","domain":"rotation","id":"jacobian","kw":"Jacobian 导数","label":"雅可比矩阵","size":2,"url":"/concepts/jacobian/"},{"article":"万向锁到底锁住了什么","desc":"参数映射的局部导数失去独立方向时，反推参数会变得不唯一或不稳定。","domain":"rotation","id":"singularity","kw":"singularity 奇点","label":"奇异点","size":2,"url":"/concepts/singularity/"},{"article":"万向锁到底锁住了什么","desc":"单位四元数能用四个分量表示三维旋转。","domain":"rotation","id":"quaternion","kw":"quaternion","label":"四元数","size":2,"url":"/concepts/quaternion/"},{"article":"万向锁到底锁住了什么","desc":"偏航、俯仰、滚转分别描述转向、抬低头和侧倾。","domain":"rotation","id":"yaw-pitch-roll","kw":"yaw pitch roll","label":"偏航、俯仰与滚转","size":1,"url":"/concepts/yaw-pitch-roll/"},{"article":"骨骼蒙皮","desc":"三维旋转矩阵保留向量长度和夹角，并保持坐标系定向。","domain":"rotation","id":"rotation-matrix","kw":"rotation matrix","label":"旋转矩阵","size":1,"url":"/concepts/rotation-matrix/"},{"article":"万向锁到底锁住了什么","desc":"矩阵的秩是它能产生的独立输出方向的数量。","domain":"math","id":"rank","kw":"rank","label":"秩","size":1,"url":"/concepts/rank/"},{"article":"万向锁到底锁住了什么","desc":"条件数衡量输入扰动可能被放大多少，常用于判断求逆或参数反解是否稳定。","domain":"math","id":"condition-number","kw":"condition number 病态","label":"条件数","size":2,"url":"/concepts/condition-number/"},{"article":"骨骼蒙皮","desc":"骨骼蒙皮根据各关节的姿态与顶点权重生成变形后的网格。","domain":"animation","id":"skinning","kw":"skinning","label":"骨骼蒙皮","size":3,"url":"/concepts/skinning/"},{"article":"骨骼蒙皮","desc":"线性混合蒙皮把同一顶点经各关节变换后的位置按权重求和。","domain":"animation","id":"lbs","kw":"LBS linear blend skinning","label":"线性混合蒙皮","size":2,"url":"/concepts/lbs/"},{"article":"骨骼蒙皮","desc":"双四元数蒙皮在刚体变换空间里混合旋转和平移，能减轻扭转时的收缩。","domain":"animation","id":"dqs","kw":"DQS dual quaternion","label":"双四元数蒙皮","size":2,"url":"/concepts/dqs/"},{"article":"骨骼蒙皮","desc":"线性混合蒙皮在大角度扭转时收缩截面，看起来像被拧紧的糖纸。","domain":"animation","id":"candy-wrapper","kw":"candy wrapper 糖纸","label":"糖果纸效应","size":2,"url":"/concepts/candy-wrapper/"},{"article":"骨骼蒙皮","desc":"单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。","domain":"animation","id":"skin-matrix","kw":"skinning matrix B M⁻¹","label":"蒙皮矩阵","size":3,"url":"/concepts/skin-matrix/"},{"article":"骨骼蒙皮","desc":"绑定姿势是把网格顶点和关节建立对应关系时用的参考姿态。","domain":"animation","id":"bind-pose","kw":"bind pose 绑定姿态","label":"绑定姿势","size":2,"url":"/concepts/bind-pose/"},{"article":"骨骼蒙皮","desc":"骨骼空间以某根关节的变换为参照，方便表达顶点相对这根骨骼的位置。","domain":"animation","id":"bone-space","kw":"bone space 局部空间","label":"骨骼空间","size":1,"url":"/concepts/bone-space/"},{"article":"骨骼蒙皮","desc":"一组点的凸包包含它们所有非负且权重和为 1 的加权平均。","domain":"animation","id":"convex-hull","kw":"convex hull","label":"凸包","size":1,"url":"/concepts/convex-hull/"},{"article":"骨骼蒙皮","desc":"线性混合蒙皮在关节附近缩小局部截面，会造成可见的体积损失。","domain":"animation","id":"volume-collapse","kw":"塌陷 压扁","label":"体积塌陷","size":1,"url":"/concepts/volume-collapse/"},{"article":"骨骼蒙皮","desc":"权重归一化让顶点剩余影响权重的和为 1。","domain":"animation","id":"weight-normalization","kw":"weight normalize","label":"权重归一化","size":1,"url":"/concepts/weight-normalization/"},{"article":"骨骼蒙皮","desc":"关节是骨骼层级中参与姿态计算和蒙皮变形的节点。","domain":"animation","id":"joint","kw":"joint 骨骼","label":"关节","size":1,"url":"/concepts/joint/"},{"article":"骨骼蒙皮","desc":"计算着色器通过 Dispatch 运行通用的 GPU 并行任务。","domain":"animation","id":"compute-shader","kw":"compute shader CS","label":"计算着色器","size":1,"url":"/concepts/compute-shader/"},{"article":"骨骼蒙皮","desc":"GPU 蒙皮缓存把变形顶点写入缓冲区，使后续绘制可以直接复用。","domain":"animation","id":"gpu-skin-cache","kw":"GPUSkinCache UE","label":"GPU 蒙皮缓存","size":1,"url":"/concepts/gpu-skin-cache/"},{"article":"OIT三代方案","desc":"片元是图元光栅化后，对某个屏幕采样位置产生的一份着色输入。","domain":"transparency","id":"fragment","kw":"fragment 光栅化 像素 MSAA","label":"片元","size":1,"url":"/concepts/fragment/"},{"article":"OIT三代方案","desc":"深度缓冲为屏幕采样位置保留深度值，让渲染器判断遮挡。","domain":"transparency","id":"depth-buffer","kw":"depth buffer z buffer 深度测试 深度写入","label":"深度缓冲","size":2,"url":"/concepts/depth-buffer/"},{"article":"OIT三代方案","desc":"Alpha Over 按覆盖比例把前景颜色叠到底色上。","domain":"transparency","id":"alpha-blend","kw":"alpha blending over 透明合成 混合因子","label":"Alpha 混合","size":3,"url":"/concepts/alpha-blend/"},{"article":"OIT三代方案","desc":"普通 Alpha 混合常把透明物体按深度从远到近排序后提交。","domain":"transparency","id":"object-sorting","kw":"transparent draw sorting 物体排序","label":"透明物体排序","size":1,"url":"/concepts/object-sorting/"},{"article":"OIT三代方案","desc":"顺序无关透明允许改变透明片元的提交顺序，同时得到稳定的合成结果。","domain":"transparency","id":"oit","kw":"order independent transparency OIT","label":"顺序无关透明","size":3,"url":"/concepts/oit/"},{"article":"OIT三代方案","desc":"深度剥离每趟取出当前还未处理的一层透明片元。","domain":"transparency","id":"depth-peeling","kw":"depth peeling 深度层","label":"深度剥离","size":2,"url":"/concepts/depth-peeling/"},{"article":"OIT三代方案","desc":"双重深度剥离每轮从尚未处理的区间同时取最近和最远两层。","domain":"transparency","id":"dual-depth-peeling","kw":"dual depth peeling 双向剥离","label":"双重深度剥离","size":2,"url":"/concepts/dual-depth-peeling/"},{"article":"OIT三代方案","desc":"加权混合 OIT 用颜色的加权累积与总透射率近似透明合成。","domain":"transparency","id":"weighted-blended-oit","kw":"weighted blended OIT WBOIT 加权混合","label":"加权混合 OIT","size":2,"url":"/concepts/weighted-blended-oit/"}]}</script>
     </main>
     
@@ -434,7 +507,7 @@
     </svg>
 </a>
 <script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
-<script defer src="/js/custom/knowledge-graph.db6b77929a4092c488cd53add3930d64a622d6f10872768e587cd4e03204feae.js"></script>
+<script defer src="/js/custom/knowledge-graph.c21997407bea81941fc88caf6433078cbda187596222661b13407f8d5745129a.js"></script>
 
 
 <script>

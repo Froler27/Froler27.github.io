@@ -1,127 +1,97 @@
 {{- define "main" }}
 {{- $catalog := partialCached "knowledge/catalog.html" . -}}
-{{- $domains := $catalog.domains -}}
-{{- $nodes := $catalog.nodes -}}
-{{- $graphData := dict "domains" $domains "nodes" $nodes "edges" $catalog.edges -}}
-{{- $conceptCount := len $nodes -}}
-{{- $edgeCount := len $catalog.edges -}}
+{{- $data := dict "domains" $catalog.domains "nodes" $catalog.nodes "edges" $catalog.edges -}}
 
 <section class="graph-page">
-  <header class="graph-head">
-    <h1>知识<span class="gradient-text">图谱</span></h1>
-    <p class="graph-lead">点击节点打开讲解。悬停可以看直接关联，也可以在旁边选一个知识点，只突出它和相邻节点。</p>
-    <ul class="graph-meta" aria-label="图谱统计">
-      <li><span class="graph-meta-num">{{ $conceptCount }}</span><span class="graph-meta-label">知识点</span></li>
-      <li><span class="graph-meta-num">{{ $edgeCount }}</span><span class="graph-meta-label">连接</span></li>
-      <li><span class="graph-meta-num">{{ len $domains }}</span><span class="graph-meta-label">领域</span></li>
-    </ul>
+  <header class="atlas-head">
+    <div>
+      <h1>知识<span class="gradient-text">图谱</span></h1>
+      <p>沿着概念之间的联系，找到下一步要学什么。</p>
+    </div>
+    <div class="atlas-head-detail">
+      <p>{{ len $catalog.nodes }} 个知识点 · {{ len $catalog.domains }} 个领域</p>
+      <a href="{{ "/posts/" | relURL }}">知识讲解目录 <span aria-hidden="true">↗</span></a>
+    </div>
   </header>
 
-  <div class="graph-shell" id="graph-shell">
-    <div class="graph-toolbar">
-      <div class="graph-filters" role="group" aria-label="按领域筛选">
-        <button type="button" class="graph-chip is-active" data-filter="all" aria-pressed="true">
-          <span class="graph-chip-dot" style="--dot:#e9f1ff"></span>全部
-        </button>
-        {{- range $domains }}
-        <button type="button" class="graph-chip" data-filter="{{ .id }}" aria-pressed="false">
-          <span class="graph-chip-dot" style="--dot:{{ .color }}"></span>{{ .label }}
+  <div class="atlas" id="knowledge-atlas">
+    <div class="atlas-toolbar" id="atlas-toolbar" hidden>
+      <div class="atlas-filters" role="group" aria-label="按领域筛选">
+        <button type="button" data-domain="all" aria-pressed="true">全部</button>
+        {{- range $catalog.domains }}
+        <button type="button" data-domain="{{ .id }}" aria-pressed="false" style="--topic:{{ .color }}">
+          <span class="atlas-dot" aria-hidden="true"></span>{{ .label }}
         </button>
         {{- end }}
       </div>
-
-      <div class="graph-search">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <label class="visually-hidden" for="graph-query">搜索图谱知识点</label>
-        <input id="graph-query" type="search" placeholder="搜索知识点…" autocomplete="off" spellcheck="false">
+      <div class="atlas-search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.5 15.5 4.2 4.2"/></svg>
+        <label class="visually-hidden" for="atlas-query">搜索知识点</label>
+        <input id="atlas-query" type="search" placeholder="搜索知识点" autocomplete="off" spellcheck="false">
       </div>
-
-      <div class="graph-view" role="group" aria-label="视图模式">
-        <button type="button" data-view="3d" aria-pressed="false" title="3D 透视视图">3D</button>
-        <button type="button" data-view="2d" aria-pressed="true" title="2D 平面视图">2D</button>
-      </div>
-
-      <button type="button" class="graph-reset" id="graph-reset" title="重置筛选和视图">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
-        重置
-      </button>
-
-      <button type="button" class="graph-motion" id="graph-motion" aria-pressed="false" title="暂停 / 继续动态效果">
-        <span class="graph-motion-dot" aria-hidden="true"></span>动态
-      </button>
     </div>
 
-    <div class="graph-workspace">
-    <div class="graph-stage" id="graph-stage">
-      <canvas id="knowledge-canvas" role="img" aria-describedby="graph-help"
-        aria-label="知识图谱。点击节点打开对应的知识点。页面下方提供完整链接。"></canvas>
-      <p id="graph-help" class="visually-hidden">拖动查看图谱，滚轮缩放。也可使用旁边的知识点列表或下方的领域索引。</p>
-
-      <div class="graph-stats" aria-hidden="true">
-        <span><i class="graph-stats-dot"></i>{{ $conceptCount }} 知识点</span>
-        <span>{{ $edgeCount }} 关系</span>
-      </div>
-
-      <div class="graph-hint" aria-hidden="true">
-        <span>拖动平移</span><span>滚轮缩放</span>
-      </div>
-
-      <div class="graph-tooltip" id="graph-tooltip" hidden>
-        <span class="graph-tooltip-domain"></span>
-        <strong class="graph-tooltip-label"></strong>
-        <p class="graph-tooltip-desc"></p>
-        <span class="graph-tooltip-cta">点击查看讲解</span>
-      </div>
-
-      <div class="graph-empty" id="graph-empty" hidden>没有匹配的概念，换个词试试</div>
-
-      <noscript>
-        <div class="graph-nojs">可在下方索引中打开任何知识点。</div>
-      </noscript>
-    </div>
-    <aside class="graph-results" id="graph-results" hidden aria-labelledby="graph-results-title">
-      <div class="graph-results-head">
-        <h2 id="graph-results-title">从这里开始</h2>
-        <button id="graph-clear-focus" type="button" hidden>显示全图</button>
-      </div>
-      <div id="graph-focus-detail" hidden>
-        <a id="graph-focus-title"></a>
-        <p id="graph-focus-summary"></p>
-      </div>
-      <p id="graph-result-status" role="status"></p>
-      <ul id="graph-result-list"></ul>
-      <a class="graph-results-directory" href="{{ "/posts/" | relURL }}">打开知识点目录</a>
-    </aside>
+    <div class="atlas-workspace">
+      <section class="atlas-viewport" aria-labelledby="atlas-title">
+        <header class="atlas-viewport-head">
+          <h2 id="atlas-title" tabindex="-1">全图概览</h2>
+          <button id="atlas-back" class="atlas-back" type="button" hidden>返回全图</button>
+          <div class="atlas-legend" id="atlas-legend" hidden>
+            <span><i class="atlas-legend-order" aria-hidden="true"></i>学习顺序</span>
+            <span><i class="atlas-legend-related" aria-hidden="true"></i>相关</span>
+          </div>
+        </header>
+        <div class="atlas-map" id="atlas-map">
+          <svg id="atlas-lines" class="atlas-lines" aria-hidden="true">
+            <defs>
+              <marker id="atlas-direction" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+                <path d="M1 1 5.5 3.5 1 6" fill="none" stroke="#7dd3fc" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+              </marker>
+            </defs>
+            <g id="atlas-paths"></g>
+          </svg>
+          <div class="atlas-zones" id="atlas-zones">
+            {{- range $catalog.domains }}
+            {{- $items := where $catalog.nodes "domain" .id }}
+            {{- $entry := .entry }}
+            <section class="atlas-zone" data-zone="{{ .id }}" style="--topic:{{ .color }}" aria-labelledby="atlas-zone-{{ .id }}">
+              <header class="atlas-zone-head">
+                <span class="atlas-emblem" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round">
+                  {{- if eq .id "geometry" }}<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5M12 12v9"/>
+                  {{- else if eq .id "rotation" }}<ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-38 12 12)"/><ellipse cx="12" cy="12" rx="4.5" ry="9" transform="rotate(-38 12 12)"/><circle cx="12" cy="12" r="1" fill="currentColor"/>
+                  {{- else if eq .id "animation" }}<path d="m6 18 6-6 6 2M12 12l2-6"/><circle cx="5" cy="19" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="19" cy="14" r="1.7"/><circle cx="14.5" cy="4.5" r="1.7"/>
+                  {{- else if eq .id "math" }}<path d="M7 4H4v16h3m10-16h3v16h-3M8.5 8.5h2m3 0h2m-7 7h2m3 0h2"/>
+                  {{- else }}<path d="m12 4 9 4.5L12 13 3 8.5 12 4Zm-9 8.5L12 17l9-4.5m-18 4L12 21l9-4.5"/>
+                  {{- end }}
+                  </svg>
+                </span>
+                <div>
+                  <h3 id="atlas-zone-{{ .id }}">{{ .label }}</h3>
+                  <p>{{ len $items }} 个知识点</p>
+                </div>
+              </header>
+              <ul class="atlas-node-list">
+                {{- range $items }}
+                <li class="atlas-node" data-node="{{ .id }}"{{ if eq .id $entry }} data-entry{{ end }}>
+                  <a href="{{ .url }}"><span class="atlas-dot" aria-hidden="true"></span>{{ .label }}</a>
+                </li>
+                {{- end }}
+              </ul>
+            </section>
+            {{- end }}
+          </div>
+          <div class="atlas-focus" id="atlas-focus" hidden></div>
+          <p class="atlas-empty" id="atlas-empty" hidden>没找到匹配的知识点。试试简称或英文关键词。</p>
+        </div>
+      </section>
+      <aside class="atlas-panel" id="atlas-panel" aria-label="探索图谱" hidden></aside>
     </div>
   </div>
-
-  <section class="graph-section" aria-labelledby="graph-domains-title">
-    <header class="section-head">
-      <div>
-        <h2 id="graph-domains-title">按领域浏览</h2>
-      </div>
-    </header>
-    <div class="graph-domains">
-      {{- range $domains }}
-      {{- $domainNodes := where $nodes "domain" .id }}
-      <article class="domain-card" style="--domain-color: {{ .color }}">
-        <header class="domain-card-head">
-          <span class="domain-dot" aria-hidden="true"></span>
-          <h3>{{ .label }}</h3>
-          <span class="domain-count">{{ len $domainNodes }}</span>
-        </header>
-        <p class="domain-hint">{{ .hint }}</p>
-        <ul class="domain-concepts">
-          {{- range $domainNodes }}
-          <li><a href="{{ .url }}" title="{{ .desc }}">{{ .label }}</a></li>
-          {{- end }}
-        </ul>
-      </article>
-      {{- end }}
-    </div>
-  </section>
-
 </section>
 
-<script type="application/json" id="knowledge-data">{{ $graphData | jsonify | safeJS }}</script>
+<template id="atlas-focus-icon">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.6 5.8h6.8m-6.8 0 5.1 11.5m4-10.2-2.4 10.1"/><circle cx="5.2" cy="5.8" r="1.5"/><circle cx="15.2" cy="5.8" r="1.8"/><circle cx="12.5" cy="19" r="1.8"/></svg>
+</template>
+<script type="application/json" id="knowledge-data">{{ $data | jsonify | safeJS }}</script>
 {{- end }}
