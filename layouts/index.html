@@ -1,188 +1,130 @@
-{{- /* 首页：Hero + 跑马灯 + 笔记卡片流 + 交互实验 + 关于条 */ -}}
 {{- define "main" }}
-{{- $pages := where site.RegularPages "Type" "in" site.Params.mainSections }}
-{{- $paginator := .Paginate $pages }}
-{{- $isFirst := eq $paginator.PageNumber 1 }}
-{{- $hero := site.Params.hero }}
-{{- $noteCount := len $pages }}
-{{- $tagCount := len site.Taxonomies.tags }}
-{{- $keywords := site.Params.keywords | default (slice "实时渲染" "图形学" "GPU" "Vulkan" "Shader" "渲染管线") }}
+{{- $notes := .Paginate (where site.RegularPages "Type" "in" site.Params.mainSections) }}
+{{- $isFirst := eq $notes.PageNumber 1 }}
+{{- $catalog := partialCached "knowledge/catalog.html" . }}
+{{- $knowledge := site.GetPage "/knowledge" }}
+{{- $posts := site.GetPage "/posts" }}
+{{- $games := site.GetPage "/games" }}
+{{- $models := site.GetPage "/models" }}
+{{- $oit := site.GetPage "/posts/OIT三代方案" }}
+{{- $labs := slice
+    (dict "topic" "姿态与旋转" "kind" "rotation" "concept" "gimbal-lock" "title" "三个转轴，什么时候只剩两个？" "description" "把俯仰拉到 90°，观察偏航轴和滚转轴重合。" "url" ("/demo/gimbal-lock.html" | relURL))
+    (dict "topic" "骨骼动画" "kind" "skinning" "concept" "candy-wrapper" "title" "角色的手臂为什么越扭越细？" "description" "把关节拧到 170°，并排看线性混合与双四元数蒙皮的差别。" "url" ("/demo/skinning.html" | relURL))
+    (dict "topic" "透明渲染" "kind" "transparency" "concept" "oit" "title" "画透明物体，为什么怕顺序颠倒？" "description" "反转透明薄片的提交顺序，对比 Alpha 混合与深度剥离。" "url" (printf "%s#oit-lab" $oit.RelPermalink))
+}}
 
-{{- if $isFirst }}
-<section class="hero" id="hero">
-    <canvas id="hero-bg" class="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-inner home-wrap">
-        <div class="hero-copy">
-            <p class="hero-kicker"><span class="chip"><span class="chip-dot"></span><span class="kicker-full">{{ $hero.kicker | default "RENDERING NOTES · 实时渲染 / 图形学 / 跨平台" }}</span><span class="kicker-short">{{ $hero.kickerShort | default "实时渲染 / 图形学 / 跨平台" }}</span></span></p>
-
-            {{- $titleParts := split site.Title "·" }}
-            <h1 class="hero-title">
-                {{- if gt (len $titleParts) 1 }}
-                <span class="title-line">{{ trim (index $titleParts 0) " " }}<span class="title-dot">·</span></span>
-                <span class="title-line title-line-grad gradient-text">{{ trim (delimit (after 1 $titleParts) "·") " " }}</span>
-                {{- else }}
-                <span class="title-line gradient-text">{{ site.Title }}</span>
-                {{- end }}
-            </h1>
-
-            <p class="hero-lead">{{ $hero.lead | default site.Params.description | markdownify }}</p>
-
-            <div class="hero-actions">
-                <a class="btn btn-primary" href="{{ $hero.primaryURL | default "/posts/" | relLangURL }}">
-                    {{ $hero.primaryText | default "进入笔记" }}
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                </a>
-                <a class="btn btn-ghost" href="{{ $hero.secondaryURL | default "/about/" | relLangURL }}">
-                    {{ $hero.secondaryText | default "关于我" }}
-                </a>
-                <div class="hero-socials">
-                    {{ partial "social_icons.html" (dict "align" "") }}
-                </div>
-            </div>
-
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="{{ $noteCount }}">{{ $noteCount }}</span><span class="unit">篇</span></span>
-                    <span class="hero-stat-label">Notes</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="{{ $tagCount }}">{{ $tagCount }}</span><span class="unit">个</span></span>
-                    <span class="hero-stat-label">Tags</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="2">2</span><span class="unit">个</span></span>
-                    <span class="hero-stat-label">Lab Demos</span>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="hero-scroll" aria-hidden="true"><span>Scroll</span><span class="scroll-line"></span></div>
-</section>
-
-<div class="marquee full-bleed" aria-hidden="true">
-    <div class="marquee-track">
-        {{- range seq 2 }}
-        <div class="marquee-group">
-            {{- range $keywords }}<span class="marquee-item">{{ . }}</span>{{ end }}
-        </div>
-        {{- end }}
-    </div>
-</div>
-{{- end }}
-
-<div class="home-wrap">
+<div class="discovery">
     {{- if $isFirst }}
-    {{- with site.GetPage "/games" }}
-    {{- $games := .RegularPages.ByWeight }}
-    {{- if $games }}
-    <link rel="stylesheet" href="{{ "play/games.css" | relURL }}">
-    <section class="home-section" aria-labelledby="home-games-title">
-        <header class="section-head">
-            <h2 id="home-games-title">{{ .Title }}</h2>
-            <a class="section-link" href="{{ .RelPermalink }}">全部游戏</a>
+    <section class="discovery-hero" aria-labelledby="discovery-title">
+        <div class="discovery-hero-copy">
+            <h1 id="discovery-title">图形学，<br><span>从原理到画面</span></h1>
+            <p>查一个渲染知识点，动手验证算法，再到浏览器游戏里看看实际效果。</p>
+            <div class="discovery-actions">
+                <a class="discovery-action discovery-action--primary" href="{{ $posts.RelPermalink }}">浏览知识讲解</a>
+                <a class="discovery-action" href="{{ $knowledge.RelPermalink }}">打开知识图谱</a>
+            </div>
+            <p class="discovery-coverage">{{ len $catalog.nodes }} 个知识点 · {{ len $catalog.domains }} 个领域</p>
+        </div>
+        {{- with resources.Get "images/home/rendering-hero.webp" }}
+        {{- $art := . | fingerprint }}
+        <img class="discovery-hero-art" src="{{ $art.RelPermalink }}" width="{{ $art.Width }}" height="{{ $art.Height }}" alt="" fetchpriority="high" decoding="async">
+        {{- end }}
+    </section>
+
+    <nav class="discovery-jump" aria-label="首页内容">
+        <a href="#home-labs"><strong>交互实验</strong><small>动手验证图形学</small></a>
+        <a href="#home-history"><strong>发展脉络</strong><small>渲染、游戏与 AI</small></a>
+        <a href="#home-games"><strong>浏览器游戏</strong><small>直接开玩</small></a>
+        <a href="{{ $models.RelPermalink }}"><strong>{{ $models.Title }}</strong><small>对比成本与能力</small></a>
+    </nav>
+
+    <section class="discovery-section" id="home-labs" aria-labelledby="home-labs-title">
+        <header class="discovery-section-head">
+            <h2 id="home-labs-title">动手做个实验</h2>
+        </header>
+        <div class="discovery-labs">
+            {{- range $labs }}
+            {{- $node := index $catalog.byID .concept }}
+            <article class="discovery-lab" data-lab="{{ .kind }}">
+                <div class="discovery-lab-art" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="discovery-lab-copy">
+                    <p class="discovery-lab-topic">{{ .topic }}</p>
+                    <h3>{{ .title }}</h3>
+                    <p>{{ .description }}</p>
+                    <div class="discovery-lab-links">
+                        <a href="{{ .url }}">打开实验<span class="visually-hidden"> · {{ .topic }}</span></a>
+                        <a href="{{ $node.url }}">读讲解<span class="visually-hidden"> · {{ $node.label }}</span></a>
+                    </div>
+                </div>
+            </article>
+            {{- end }}
+        </div>
+    </section>
+
+    <section class="discovery-section" id="home-history" aria-labelledby="home-history-title">
+        <header class="discovery-section-head">
+            <h2 id="home-history-title">发展脉络</h2>
+        </header>
+        <div class="discovery-histories">
+            {{- $tracks := slice
+                (dict "id" "rendering" "title" "渲染" "detail" "从交互线框到实时光线追踪")
+                (dict "id" "games" "title" "游戏" "detail" "从实验室对战到开放世界")
+                (dict "id" "ai" "title" "AI" "detail" "从手写规则到模型调用工具")
+            }}
+            {{- range $tracks }}
+            {{- $page := site.GetPage (printf "/history/%s" .id) }}
+            <a class="discovery-history" href="{{ $page.RelPermalink }}">
+                {{- with resources.Get (printf "images/history/%s.webp" .id) }}
+                {{- $art := . | fingerprint }}
+                <img src="{{ $art.RelPermalink }}" width="{{ $art.Width }}" height="{{ $art.Height }}" alt="" loading="lazy" decoding="async">
+                {{- end }}
+                <div class="discovery-history-copy">
+                    <h3>{{ .title }}</h3>
+                    <p>{{ .detail }}</p>
+                </div>
+            </a>
+            {{- end }}
+        </div>
+    </section>
+
+    <section class="discovery-section" id="home-games" aria-labelledby="home-games-title">
+        <header class="discovery-section-head">
+            <h2 id="home-games-title">浏览器游戏</h2>
+            <a class="discovery-text-link" href="{{ $games.RelPermalink }}">全部游戏</a>
         </header>
         <div class="game-grid">
-            {{- range first 3 $games }}
-            {{ partial "game_card.html" (dict "page" . "home" true) }}
+            {{- range first 3 $games.RegularPages.ByWeight }}
+            {{- partial "game_card.html" (dict "page" . "home" true) }}
             {{- end }}
         </div>
     </section>
     {{- end }}
-    {{- end }}
-    {{- end }}
-    <section class="home-section" aria-labelledby="notes-title">
-        <header class="section-head reveal">
-            <div>
-                <p class="section-index">01 / Notes</p>
-                <h2 id="notes-title">{{ if $isFirst }}最新笔记{{ else }}笔记 · 第 {{ $paginator.PageNumber }} 页{{ end }}</h2>
-                <p class="section-sub">读论文、读源码、写渲染器——每篇都留一条能被验证的线索。</p>
-            </div>
-            <a class="section-link" href="{{ "/posts/" | relLangURL }}">
-                全部文章
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </a>
-        </header>
 
-        <div class="post-grid">
-            {{- $count := len $paginator.Pages }}
-            {{- range $i, $page := $paginator.Pages }}
-            {{- $featured := and $isFirst (eq $i 0) }}
-            {{- $wide := and $isFirst (eq (mod $count 2) 0) (eq $i (sub $count 1)) }}
-            {{- partial "post_card.html" (dict "page" $page "index" $i "featured" $featured "wide" $wide "offset" (mul $i 70)) }}
+    <section class="discovery-section discovery-notes" id="home-notes" aria-labelledby="home-notes-title">
+        <header class="discovery-section-head">
+            {{- if $isFirst }}
+            <h2 id="home-notes-title">最新专题笔记</h2>
+            {{- else }}
+            <h1 id="home-notes-title">专题笔记 · 第 {{ $notes.PageNumber }} 页</h1>
             {{- end }}
-        </div>
-
-        {{- if gt $paginator.TotalPages 1 }}
-        <footer class="page-footer">
-            <nav class="pagination" aria-label="分页">
-                {{- if $paginator.HasPrev }}
-                <a class="prev" href="{{ $paginator.Prev.URL }}">← 上一页</a>
-                {{- end }}
-                {{- if $paginator.HasNext }}
-                <a class="next" href="{{ $paginator.Next.URL }}">下一页 →</a>
-                {{- end }}
-            </nav>
-        </footer>
+            <a class="discovery-text-link" href="{{ $posts.RelPermalink }}#concept-essays-title">全部专题文章</a>
+        </header>
+        <ul class="discovery-note-list">
+            {{- range $notes.Pages }}
+            <li>
+                <a href="{{ .RelPermalink }}">
+                    <h3>{{ .Title }}</h3>
+                    <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+                </a>
+            </li>
+            {{- end }}
+        </ul>
+        {{- if gt $notes.TotalPages 1 }}
+        <nav class="pagination" aria-label="笔记分页">
+            {{- if $notes.HasPrev }}<a href="{{ $notes.Prev.URL }}">上一页</a>{{ end }}
+            {{- if $notes.HasNext }}<a href="{{ $notes.Next.URL }}">下一页</a>{{ end }}
+        </nav>
         {{- end }}
     </section>
-
-    {{- if $isFirst }}
-    <section class="home-section" aria-labelledby="lab-title">
-        <header class="section-head reveal">
-            <div>
-                <p class="section-index">02 / Lab</p>
-                <h2 id="lab-title">交互实验</h2>
-                <p class="section-sub">文章里说不清的东西，就做成能拖动的。</p>
-            </div>
-        </header>
-        <div class="demo-grid">
-            <a class="demo-card reveal" href="{{ "/demo/gimbal-lock.html" | relURL }}" target="_blank" rel="noopener">
-                <div class="demo-visual demo-visual--gimbal" aria-hidden="true">
-                    <span class="demo-ghost">01</span>
-                    <span class="ring ring-a"></span>
-                    <span class="ring ring-b"></span>
-                    <span class="ring ring-c"></span>
-                </div>
-                <div class="demo-body">
-                    <span class="eyebrow">INTERACTIVE · 姿态</span>
-                    <h3 class="demo-title">万向锁 · 三轴旋转</h3>
-                    <p class="demo-desc">拖动偏航 / 俯仰 / 滚转，观察欧拉角退化时参数自由度如何丢失。</p>
-                    <span class="demo-cta">打开演示
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-                    </span>
-                </div>
-            </a>
-            <a class="demo-card reveal" href="{{ "/demo/skinning.html" | relURL }}" target="_blank" rel="noopener" style="--reveal-delay: 70ms">
-                <div class="demo-visual demo-visual--skin" aria-hidden="true">
-                    <span class="demo-ghost">02</span>
-                    <span class="bone bone-a"></span>
-                    <span class="bone bone-b"></span>
-                    <span class="joint joint-a"></span>
-                    <span class="joint joint-b"></span>
-                    <span class="joint joint-c"></span>
-                </div>
-                <div class="demo-body">
-                    <span class="eyebrow">INTERACTIVE · 蒙皮</span>
-                    <h3 class="demo-title">骨骼蒙皮 · 两种插值</h3>
-                    <p class="demo-desc">并排对比线性混合与双四元数，扭到 170° 时看糖纸效应的临界点。</p>
-                    <span class="demo-cta">打开演示
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-                    </span>
-                </div>
-            </a>
-        </div>
-    </section>
-
-    <section class="about-strip reveal" aria-labelledby="about-title">
-        <div class="about-mark">
-            <img src="{{ "/images/brand/mark.svg" | relURL }}" alt="" width="42" height="42" loading="lazy">
-        </div>
-        <div class="about-copy">
-            <h2 id="about-title">把想清楚的东西说清楚</h2>
-            <p>图形程序开发者，桌面与移动两端的实时渲染都做。能贴代码就贴代码，能给数字就给数字。</p>
-        </div>
-        <a class="btn btn-ghost" href="{{ "/about/" | relLangURL }}">关于我</a>
-    </section>
-    {{- end }}
 </div>
 {{- end }}

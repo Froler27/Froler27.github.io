@@ -95,6 +95,8 @@
   ]
 }
 </script>
+<link rel="stylesheet" href="/css/discovery.min.af1780bdfe95fc7772493a30a62767e29b2e852390e89a64258ae86d2e187c67.css" integrity="sha256-rxeAvf6V/HdySTowpidn4psuhSOQ6JpkJYrobS4YfGc=">
+<link rel="stylesheet" href="/play/games.css">
 </head>
 
 <body class="home list wide" id="top">
@@ -174,88 +176,107 @@
     </nav>
 </header>
 <main class="main" id="main">
-<section class="hero" id="hero">
-    <canvas id="hero-bg" class="hero-canvas" aria-hidden="true"></canvas>
-    <div class="hero-inner home-wrap">
-        <div class="hero-copy">
-            <p class="hero-kicker"><span class="chip"><span class="chip-dot"></span><span class="kicker-full">RENDERING NOTES · 实时渲染 / 图形学 / 跨平台</span><span class="kicker-short">实时渲染 / 图形学 / 跨平台</span></span></p>
-            <h1 class="hero-title">
-                <span class="title-line">幻域<span class="title-dot">·</span></span>
-                <span class="title-line title-line-grad gradient-text">渲染笔记</span>
-            </h1>
 
-            <p class="hero-lead">用交互实验学图形学，也可以打开游戏玩一局。</p>
-
-            <div class="hero-actions">
-                <a class="btn btn-primary" href="/posts/">
-                    知识讲解
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-                </a>
-                <a class="btn btn-ghost" href="/games/">
-                    玩游戏
-                </a>
-                <div class="hero-socials">
-                    <div class="social-icons" >
-    <a href="https://github.com/Froler27" target="_blank" rel="noopener noreferrer me"
-        title="Github">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round">
-    <path
-        d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22">
-    </path>
-</svg>
-    </a>
-    <a href="/index.xml" target="_blank" rel="noopener noreferrer me"
-        title="Rss">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-    stroke-linecap="round" stroke-linejoin="round">
-    <path d="M4 11a9 9 0 0 1 9 9" />
-    <path d="M4 4a16 16 0 0 1 16 16" />
-    <circle cx="5" cy="19" r="1" />
-</svg>
-    </a>
-</div>
-
-                </div>
+<div class="discovery">
+    <section class="discovery-hero" aria-labelledby="discovery-title">
+        <div class="discovery-hero-copy">
+            <h1 id="discovery-title">图形学，<br><span>从原理到画面</span></h1>
+            <p>查一个渲染知识点，动手验证算法，再到浏览器游戏里看看实际效果。</p>
+            <div class="discovery-actions">
+                <a class="discovery-action discovery-action--primary" href="/posts/">浏览知识讲解</a>
+                <a class="discovery-action" href="/knowledge/">打开知识图谱</a>
             </div>
-
-            <div class="hero-stats">
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="4">4</span><span class="unit">篇</span></span>
-                    <span class="hero-stat-label">Notes</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="7">7</span><span class="unit">个</span></span>
-                    <span class="hero-stat-label">Tags</span>
-                </div>
-                <div class="hero-stat">
-                    <span class="hero-stat-num"><span class="stat-value" data-count="2">2</span><span class="unit">个</span></span>
-                    <span class="hero-stat-label">Lab Demos</span>
-                </div>
-            </div>
+            <p class="discovery-coverage">46 个知识点 · 5 个领域</p>
         </div>
-    </div>
-    <div class="hero-scroll" aria-hidden="true"><span>Scroll</span><span class="scroll-line"></span></div>
-</section>
+        <img class="discovery-hero-art" src="/images/home/rendering-hero.30e26e3a8fefb85cf0891f01bbf5c3525fe230c6b050ed8b625956f9019511e1.webp" width="1280" height="853" alt="" fetchpriority="high" decoding="async">
+    </section>
 
-<div class="marquee full-bleed" aria-hidden="true">
-    <div class="marquee-track">
-        <div class="marquee-group"><span class="marquee-item">实时渲染</span><span class="marquee-item">图形学</span><span class="marquee-item">GPU</span><span class="marquee-item">Vulkan</span><span class="marquee-item">Shader</span><span class="marquee-item">渲染管线</span>
-        </div>
-        <div class="marquee-group"><span class="marquee-item">实时渲染</span><span class="marquee-item">图形学</span><span class="marquee-item">GPU</span><span class="marquee-item">Vulkan</span><span class="marquee-item">Shader</span><span class="marquee-item">渲染管线</span>
-        </div>
-    </div>
-</div>
+    <nav class="discovery-jump" aria-label="首页内容">
+        <a href="#home-labs"><strong>交互实验</strong><small>动手验证图形学</small></a>
+        <a href="#home-history"><strong>发展脉络</strong><small>渲染、游戏与 AI</small></a>
+        <a href="#home-games"><strong>浏览器游戏</strong><small>直接开玩</small></a>
+        <a href="/models/"><strong>模型雷达</strong><small>对比成本与能力</small></a>
+    </nav>
 
-<div class="home-wrap">
-    <link rel="stylesheet" href="/play/games.css">
-    <section class="home-section" aria-labelledby="home-games-title">
-        <header class="section-head">
-            <h2 id="home-games-title">游戏</h2>
-            <a class="section-link" href="/games/">全部游戏</a>
+    <section class="discovery-section" id="home-labs" aria-labelledby="home-labs-title">
+        <header class="discovery-section-head">
+            <h2 id="home-labs-title">动手做个实验</h2>
         </header>
-        <div class="game-grid">
-            <article class="game-card">
+        <div class="discovery-labs">
+            <article class="discovery-lab" data-lab="rotation">
+                <div class="discovery-lab-art" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="discovery-lab-copy">
+                    <p class="discovery-lab-topic">姿态与旋转</p>
+                    <h3>三个转轴，什么时候只剩两个？</h3>
+                    <p>把俯仰拉到 90°，观察偏航轴和滚转轴重合。</p>
+                    <div class="discovery-lab-links">
+                        <a href="/demo/gimbal-lock.html">打开实验<span class="visually-hidden"> · 姿态与旋转</span></a>
+                        <a href="/concepts/gimbal-lock/">读讲解<span class="visually-hidden"> · 万向锁</span></a>
+                    </div>
+                </div>
+            </article>
+            <article class="discovery-lab" data-lab="skinning">
+                <div class="discovery-lab-art" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="discovery-lab-copy">
+                    <p class="discovery-lab-topic">骨骼动画</p>
+                    <h3>角色的手臂为什么越扭越细？</h3>
+                    <p>把关节拧到 170°，并排看线性混合与双四元数蒙皮的差别。</p>
+                    <div class="discovery-lab-links">
+                        <a href="/demo/skinning.html">打开实验<span class="visually-hidden"> · 骨骼动画</span></a>
+                        <a href="/concepts/candy-wrapper/">读讲解<span class="visually-hidden"> · 糖果纸效应</span></a>
+                    </div>
+                </div>
+            </article>
+            <article class="discovery-lab" data-lab="transparency">
+                <div class="discovery-lab-art" aria-hidden="true"><i></i><i></i><i></i></div>
+                <div class="discovery-lab-copy">
+                    <p class="discovery-lab-topic">透明渲染</p>
+                    <h3>画透明物体，为什么怕顺序颠倒？</h3>
+                    <p>反转透明薄片的提交顺序，对比 Alpha 混合与深度剥离。</p>
+                    <div class="discovery-lab-links">
+                        <a href="/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/#oit-lab">打开实验<span class="visually-hidden"> · 透明渲染</span></a>
+                        <a href="/concepts/oit/">读讲解<span class="visually-hidden"> · 顺序无关透明</span></a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="discovery-section" id="home-history" aria-labelledby="home-history-title">
+        <header class="discovery-section-head">
+            <h2 id="home-history-title">发展脉络</h2>
+        </header>
+        <div class="discovery-histories">
+            <a class="discovery-history" href="/history/rendering/">
+                <img src="/images/history/rendering.24f2f7eafe6c6772318fae5475f9e5e77649328df5003575b0ba072710ba7769.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+                <div class="discovery-history-copy">
+                    <h3>渲染</h3>
+                    <p>从交互线框到实时光线追踪</p>
+                </div>
+            </a>
+            <a class="discovery-history" href="/history/games/">
+                <img src="/images/history/games.6f2c4925196eef76e91e7b80fea777684a6e27af2f768054ba1cf93eb9207376.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+                <div class="discovery-history-copy">
+                    <h3>游戏</h3>
+                    <p>从实验室对战到开放世界</p>
+                </div>
+            </a>
+            <a class="discovery-history" href="/history/ai/">
+                <img src="/images/history/ai.aa8bacced09ea1f84908fe8c99c55389e0ee73754f6caeeb1063e24c048fb100.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+                <div class="discovery-history-copy">
+                    <h3>AI</h3>
+                    <p>从手写规则到模型调用工具</p>
+                </div>
+            </a>
+        </div>
+    </section>
+
+    <section class="discovery-section" id="home-games" aria-labelledby="home-games-title">
+        <header class="discovery-section-head">
+            <h2 id="home-games-title">浏览器游戏</h2>
+            <a class="discovery-text-link" href="/games/">全部游戏</a>
+        </header>
+        <div class="game-grid"><article class="game-card">
     <div class="blocks-cover" aria-hidden="true"><span></span><span></span><span></span></div>
     <div class="game-card-copy">
         <h3>幻域落块</h3>
@@ -263,8 +284,7 @@
         <a class="btn btn-primary" href="/games/blocks/" aria-label="开始玩幻域落块">开始玩</a>
     </div>
 </article>
-
-            <article class="game-card">
+<article class="game-card">
     <div class="prism-cover" aria-hidden="true"><span></span></div>
     <div class="game-card-copy">
         <h3>棱镜回廊</h3>
@@ -272,8 +292,7 @@
         <a class="btn btn-primary" href="/games/prism/" aria-label="开始玩棱镜回廊">开始玩</a>
     </div>
 </article>
-
-            <article class="game-card">
+<article class="game-card">
     <div class="island-cover" aria-hidden="true"><span></span></div>
     <div class="game-card-copy">
         <h3>潮汐岛</h3>
@@ -284,149 +303,38 @@
 
         </div>
     </section>
-    <section class="home-section" aria-labelledby="notes-title">
-        <header class="section-head reveal">
-            <div>
-                <p class="section-index">01 / Notes</p>
-                <h2 id="notes-title">最新笔记</h2>
-                <p class="section-sub">读论文、读源码、写渲染器——每篇都留一条能被验证的线索。</p>
-            </div>
-            <a class="section-link" href="/posts/">
-                全部文章
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></svg>
-            </a>
+
+    <section class="discovery-section discovery-notes" id="home-notes" aria-labelledby="home-notes-title">
+        <header class="discovery-section-head">
+            <h2 id="home-notes-title">最新专题笔记</h2>
+            <a class="discovery-text-link" href="/posts/#concept-essays-title">全部专题文章</a>
         </header>
-
-        <div class="post-grid">
-<article class="note-card reveal note-card--featured" style="--reveal-delay: 0ms"><span class="note-visual" aria-hidden="true"></span>
-    <a class="note-card-link" href="/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/">
-        <div class="note-card-top">
-            <span class="note-card-index">01</span>
-            <span class="note-card-date">2026.10.20 · 4 MIN</span>
-        </div>
-        <h3 class="note-card-title">透明的顺序问题：OIT 三代方案与各自的代价</h3>
-        <p class="note-card-summary">旋转相机、反转提交顺序并检查单个像素，比较物体排序、深度剥离、双重剥离与加权混合。了解顺序无关透明的原理和代价。</p>
-        <div class="note-card-foot">
-            <div class="note-tags"><span class="note-tag">图形学</span><span class="note-tag">渲染</span><span class="note-tag">透明度</span>
-            </div>
-            <span class="note-card-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-            </span>
-        </div>
-    </a>
-</article>
-
-<article class="note-card reveal" style="--reveal-delay: 70ms">
-    <a class="note-card-link" href="/posts/%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE/">
-        <div class="note-card-top">
-            <span class="note-card-index">02</span>
-            <span class="note-card-date">2026.09.22 · 9 MIN</span>
-        </div>
-        <h3 class="note-card-title">骨骼蒙皮：三个引擎都不在顶点着色器里做</h3>
-        <p class="note-card-summary">骨骼蒙皮的公式只有一条，但“在哪算”有三个层次——UE、Unity、Godot 的主流路径都不在场景顶点着色器里。逐字核对三家的蒙皮代码后，说清整条流程、关键实现，以及五个只有翻源码才知道的设计决定。</p>
-        <div class="note-card-foot">
-            <div class="note-tags"><span class="note-tag">图形学</span><span class="note-tag">渲染</span><span class="note-tag">动画</span>
-            </div>
-            <span class="note-card-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-            </span>
-        </div>
-    </a>
-</article>
-
-<article class="note-card reveal" style="--reveal-delay: 140ms">
-    <a class="note-card-link" href="/posts/%E4%B8%87%E5%90%91%E9%94%81%E5%88%B0%E5%BA%95%E9%94%81%E4%BD%8F%E4%BA%86%E4%BB%80%E4%B9%88/">
-        <div class="note-card-top">
-            <span class="note-card-index">03</span>
-            <span class="note-card-date">2026.09.22 · 7 MIN</span>
-        </div>
-        <h3 class="note-card-title">万向锁到底锁住了什么？</h3>
-        <p class="note-card-summary">万向锁丢的是参数的自由度，不是姿态的自由度。从姿态雅可比矩阵的秩和条件数出发，说清锁死时的精确等价关系、为什么符号会变，以及为什么“别转到 90°”不是解法。</p>
-        <div class="note-card-foot">
-            <div class="note-tags"><span class="note-tag">图形学</span><span class="note-tag">渲染</span><span class="note-tag">数学</span>
-            </div>
-            <span class="note-card-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-            </span>
-        </div>
-    </a>
-</article>
-
-<article class="note-card reveal note-card--wide" style="--reveal-delay: 210ms">
-    <a class="note-card-link" href="/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/">
-        <div class="note-card-top">
-            <span class="note-card-index">04</span>
-            <span class="note-card-date">2026.09.22 · 4 MIN</span>
-        </div>
-        <h3 class="note-card-title">为什么法线不能直接用模型矩阵变换？</h3>
-        <p class="note-card-summary">从 n·t = 0 这个约束出发推导法线变换矩阵，说清它唯一到什么程度、什么时候可以省掉、以及矩阵奇异时该怎么办。</p>
-        <div class="note-card-foot">
-            <div class="note-tags"><span class="note-tag">图形学</span><span class="note-tag">渲染</span><span class="note-tag">数学</span>
-            </div>
-            <span class="note-card-arrow" aria-hidden="true">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-            </span>
-        </div>
-    </a>
-</article>
-
-        </div>
-    </section>
-    <section class="home-section" aria-labelledby="lab-title">
-        <header class="section-head reveal">
-            <div>
-                <p class="section-index">02 / Lab</p>
-                <h2 id="lab-title">交互实验</h2>
-                <p class="section-sub">文章里说不清的东西，就做成能拖动的。</p>
-            </div>
-        </header>
-        <div class="demo-grid">
-            <a class="demo-card reveal" href="/demo/gimbal-lock.html" target="_blank" rel="noopener">
-                <div class="demo-visual demo-visual--gimbal" aria-hidden="true">
-                    <span class="demo-ghost">01</span>
-                    <span class="ring ring-a"></span>
-                    <span class="ring ring-b"></span>
-                    <span class="ring ring-c"></span>
-                </div>
-                <div class="demo-body">
-                    <span class="eyebrow">INTERACTIVE · 姿态</span>
-                    <h3 class="demo-title">万向锁 · 三轴旋转</h3>
-                    <p class="demo-desc">拖动偏航 / 俯仰 / 滚转，观察欧拉角退化时参数自由度如何丢失。</p>
-                    <span class="demo-cta">打开演示
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-                    </span>
-                </div>
-            </a>
-            <a class="demo-card reveal" href="/demo/skinning.html" target="_blank" rel="noopener" style="--reveal-delay: 70ms">
-                <div class="demo-visual demo-visual--skin" aria-hidden="true">
-                    <span class="demo-ghost">02</span>
-                    <span class="bone bone-a"></span>
-                    <span class="bone bone-b"></span>
-                    <span class="joint joint-a"></span>
-                    <span class="joint joint-b"></span>
-                    <span class="joint joint-c"></span>
-                </div>
-                <div class="demo-body">
-                    <span class="eyebrow">INTERACTIVE · 蒙皮</span>
-                    <h3 class="demo-title">骨骼蒙皮 · 两种插值</h3>
-                    <p class="demo-desc">并排对比线性混合与双四元数，扭到 170° 时看糖纸效应的临界点。</p>
-                    <span class="demo-cta">打开演示
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"/><path d="M9 7h8v8"/></svg>
-                    </span>
-                </div>
-            </a>
-        </div>
-    </section>
-
-    <section class="about-strip reveal" aria-labelledby="about-title">
-        <div class="about-mark">
-            <img src="/images/brand/mark.svg" alt="" width="42" height="42" loading="lazy">
-        </div>
-        <div class="about-copy">
-            <h2 id="about-title">把想清楚的东西说清楚</h2>
-            <p>图形程序开发者，桌面与移动两端的实时渲染都做。能贴代码就贴代码，能给数字就给数字。</p>
-        </div>
-        <a class="btn btn-ghost" href="/about/">关于我</a>
+        <ul class="discovery-note-list">
+            <li>
+                <a href="/posts/oit%E4%B8%89%E4%BB%A3%E6%96%B9%E6%A1%88/">
+                    <h3>透明的顺序问题：OIT 三代方案与各自的代价</h3>
+                    <time datetime="2026-10-20">2026.10.20</time>
+                </a>
+            </li>
+            <li>
+                <a href="/posts/%E9%AA%A8%E9%AA%BC%E8%92%99%E7%9A%AE/">
+                    <h3>骨骼蒙皮：三个引擎都不在顶点着色器里做</h3>
+                    <time datetime="2026-09-22">2026.09.22</time>
+                </a>
+            </li>
+            <li>
+                <a href="/posts/%E4%B8%87%E5%90%91%E9%94%81%E5%88%B0%E5%BA%95%E9%94%81%E4%BD%8F%E4%BA%86%E4%BB%80%E4%B9%88/">
+                    <h3>万向锁到底锁住了什么？</h3>
+                    <time datetime="2026-09-22">2026.09.22</time>
+                </a>
+            </li>
+            <li>
+                <a href="/posts/%E6%B3%95%E7%BA%BF%E7%9F%A9%E9%98%B5/">
+                    <h3>为什么法线不能直接用模型矩阵变换？</h3>
+                    <time datetime="2026-09-22">2026.09.22</time>
+                </a>
+            </li>
+        </ul>
     </section>
 </div>
     </main>
@@ -450,7 +358,6 @@
     </svg>
 </a>
 <script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
-<script defer src="/js/custom/hero-init.e4def03121a1cd3ad2eddb8836ba85fc3d287920eadd1d820872fd3763cd121a.js"></script>
 
 
 <script>

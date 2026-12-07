@@ -34,3 +34,9 @@
 {{- $topics := resources.Get "css/concepts.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $topics.RelPermalink }}" integrity="{{ $topics.Data.Integrity }}">
 {{- end }}
+
+{{- if .IsHome }}
+{{- $discovery := resources.Get "css/discovery.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $discovery.RelPermalink }}" integrity="{{ $discovery.Data.Integrity }}">
+<link rel="stylesheet" href="{{ "play/games.css" | relURL }}">
+{{- end }}
