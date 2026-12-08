@@ -88,10 +88,10 @@
 - 模型雷达只在 `/models/` 加载；Canvas 随容器尺寸重绘，数据 JSON 内嵌在页面，不额外请求；无 JS 时展示静态完整表格
 - 所有动画在 `prefers-reduced-motion: reduce` 下关闭；无 JS 时内容默认可见（`.reveal` 只在 `html.js` 下隐藏）
 - 卡片光斑、数字滚动均做 IntersectionObserver / rAF 节流
-- 不引入任何外部字体、CDN、框架；新增体积只有 CSS 与自托管脚本
+- 字体与前端脚本均由站点提供。Shader Lab 的 CodeMirror 编辑器只在工具页加载。
 
 ## 已知约定
 
 - 资源指纹已开启（`disableFingerprinting = false`）：CSS/JS 文件名带内容哈希，新 HTML 不会配到旧缓存样式。**`.gitattributes` 里的 `docs/** -text` 不能删**——Windows 的 autocrlf 会改写产物换行，导致 SRI 哈希与线上文件不一致、浏览器拒绝加载 CSS。
-- 发布产物在 `docs/`，改完后用 `hugo --cleanDestinationDir` 重新构建
+- 发布产物在 `docs/`。先运行 `npm ci` 安装 Shader Lab 的编辑器依赖，再运行 `hugo --environment production` 构建。
 - 主题符号、配色源仍然以 `BRAND.md` 为准；`--accent*` 三个值要和品牌色保持一致

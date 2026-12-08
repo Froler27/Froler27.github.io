@@ -14,5 +14,12 @@
       <guid>https://quanpu.wang/tools/calculator/</guid>
       <description>支持四则运算、括号、小数和百分比。</description>
     </item>
+    <item>
+      <title>Shader Lab</title>
+      <link>https://quanpu.wang/tools/shader-lab/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/shader-lab/</guid>
+      <description>在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。</description>
+    </item>
   </channel>
 </rss>

@@ -40,6 +40,11 @@
 <link rel="stylesheet" href="{{ $toolsStyle.RelPermalink }}" integrity="{{ $toolsStyle.Data.Integrity }}">
 {{- end }}
 
+{{- if eq .Layout "shader-lab" }}
+{{- $labStyle := resources.Get "css/shader-lab.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $labStyle.RelPermalink }}" integrity="{{ $labStyle.Data.Integrity }}">
+{{- end }}
+
 {{- if .IsHome }}
 {{- $discovery := resources.Get "css/discovery.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $discovery.RelPermalink }}" integrity="{{ $discovery.Data.Integrity }}">

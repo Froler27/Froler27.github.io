@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Shader Lab | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/tools/shader-lab/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/tools/shader-lab/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/tools.min.727aed7c73645f26b0aea99f9f899bc2f2594f91b1fe32c30b4741239c3e7982.css" integrity="sha256-cnrtfHNkXyawrqmfn4mbwvJZT5Gx/jLDC0dBI5w&#43;eYI=">
+<link rel="stylesheet" href="/css/shader-lab.min.849d4f0d5e3b030c02f8a02564398e68bf6e0f6f0440a758a97ead2b1072aaf9.css" integrity="sha256-hJ1PDV47AwwC&#43;KAlZDmOaL9uD28EQKdYqX6tKxByqvk=">
+<meta property="og:url" content="https://quanpu.wang/tools/shader-lab/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="Shader Lab">
+  <meta property="og:description" content="在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="tools">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Shader Lab">
+  <meta name="twitter:description" content="在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "工具",
+      "item": "https://quanpu.wang/tools/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Shader Lab",
+      "item": "https://quanpu.wang/tools/shader-lab/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Shader Lab",
+  "name": "Shader Lab",
+  "description": "在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。",
+  "keywords": [
+    
+  ],
+  "articleBody": "",
+  "wordCount" : "0",
+  "inLanguage": "zh",
+  "datePublished": "0001-01-01T00:00:00Z",
+  "dateModified": "0001-01-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Froler27"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://quanpu.wang/tools/shader-lab/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "幻域 · 渲染笔记",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quanpu.wang/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tools/" aria-current="location" title="工具">
+                    <span>工具</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" aria-labelledby="shader-lab-title">
+    <a class="tool-back" href="/tools/">返回工具</a>
+    <header class="page-header tool-heading shader-lab-heading">
+        <div>
+            <h1 id="shader-lab-title">Shader Lab</h1>
+            <p>在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。</p>
+        </div>
+        <div class="shader-lab-toolbar">
+            <button type="button" id="lab-export" disabled>导出源码</button>
+            <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
+        </div>
+    </header>
+
+    <nav class="shader-lab-tabs" aria-label="工作区">
+        <button type="button" data-pane-button="editor" aria-pressed="false" aria-controls="lab-editor-pane">代码</button>
+        <button type="button" data-pane-button="preview" aria-pressed="true" aria-controls="lab-preview-pane">预览</button>
+        <button type="button" data-pane-button="resources" aria-pressed="false" aria-controls="lab-resources-pane">资源</button>
+    </nav>
+
+    <div class="shader-lab-workspace">
+        <section class="shader-lab-panel shader-lab-resources" id="lab-resources-pane" aria-labelledby="lab-resources-title">
+            <h2 class="shader-lab-panel-title" id="lab-resources-title">本地资源</h2>
+            <div class="shader-lab-resources-body">
+                <label class="shader-lab-file-label" for="lab-source-file">导入 Shader</label>
+                <input type="file" class="shader-lab-file" id="lab-source-file" accept=".frag,.glsl,.fs,.txt" disabled>
+                <p class="shader-lab-file-name" id="lab-source-name">示例源码</p>
+
+                <label class="shader-lab-example-label" for="lab-example">载入示例</label>
+                <select id="lab-example" disabled>
+                    <option value="">选择示例</option>
+                    <option value="waves">干涉波纹</option>
+                    <option value="texture">纹理扭曲</option>
+                    <option value="standalone">完整 GLSL</option>
+                </select>
+
+                <h3>纹理通道</h3>
+                <p class="shader-lab-help" id="lab-texture-help">选择或拖入 PNG、JPG、WebP 图片。</p>
+                
+                <div class="shader-lab-channel" data-channel="0">
+                    <label for="lab-texture-0">iChannel0</label>
+                    <input type="file" class="shader-lab-file" id="lab-texture-0"
+                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="lab-texture-help" disabled>
+                    <span data-channel-name class="shader-lab-file-name">未绑定</span>
+                    <button type="button" data-channel-remove aria-label="移除 iChannel0" hidden>移除</button>
+                </div>
+                
+                <div class="shader-lab-channel" data-channel="1">
+                    <label for="lab-texture-1">iChannel1</label>
+                    <input type="file" class="shader-lab-file" id="lab-texture-1"
+                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="lab-texture-help" disabled>
+                    <span data-channel-name class="shader-lab-file-name">未绑定</span>
+                    <button type="button" data-channel-remove aria-label="移除 iChannel1" hidden>移除</button>
+                </div>
+                
+                <div class="shader-lab-channel" data-channel="2">
+                    <label for="lab-texture-2">iChannel2</label>
+                    <input type="file" class="shader-lab-file" id="lab-texture-2"
+                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="lab-texture-help" disabled>
+                    <span data-channel-name class="shader-lab-file-name">未绑定</span>
+                    <button type="button" data-channel-remove aria-label="移除 iChannel2" hidden>移除</button>
+                </div>
+                
+                <div class="shader-lab-channel" data-channel="3">
+                    <label for="lab-texture-3">iChannel3</label>
+                    <input type="file" class="shader-lab-file" id="lab-texture-3"
+                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="lab-texture-help" disabled>
+                    <span data-channel-name class="shader-lab-file-name">未绑定</span>
+                    <button type="button" data-channel-remove aria-label="移除 iChannel3" hidden>移除</button>
+                </div>
+                
+                <p class="shader-lab-help shader-lab-local">导入的文件在浏览器中处理。</p>
+            </div>
+        </section>
+
+        <section class="shader-lab-panel shader-lab-editor" id="lab-editor-pane" aria-labelledby="lab-editor-title">
+            <div class="shader-lab-panel-bar">
+                <h2 id="lab-editor-title">片元着色器</h2>
+                <select id="lab-mode" aria-label="源码模式" disabled>
+                    <option value="toy">mainImage</option>
+                    <option value="standalone">完整 GLSL</option>
+                </select>
+            </div>
+            <div id="lab-editor"></div>
+            <p class="shader-lab-help shader-lab-editor-help" id="lab-mode-help"></p>
+        </section>
+
+        <section class="shader-lab-panel shader-lab-preview" id="lab-preview-pane" aria-labelledby="lab-preview-title">
+            <div class="shader-lab-panel-bar">
+                <h2 id="lab-preview-title">渲染预览</h2>
+                <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+            </div>
+            <div class="shader-lab-screen">
+                <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
+            </div>
+            <div class="shader-lab-preview-controls">
+                <button type="button" id="lab-play" disabled>暂停</button>
+                <button type="button" id="lab-reset" disabled>重置时间</button>
+                <label for="lab-scale">渲染比例</label>
+                <select id="lab-scale" disabled>
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.5">1.5×</option>
+                </select>
+            </div>
+        </section>
+    </div>
+
+    <section class="shader-lab-panel shader-lab-diagnostics" aria-labelledby="lab-diagnostic-title">
+        <div class="shader-lab-panel-bar">
+            <h2 id="lab-diagnostic-title">编译信息</h2>
+            <p id="lab-status" role="status">正在初始化 WebGL 2</p>
+        </div>
+        <ul id="lab-errors" hidden></ul>
+    </section>
+    <noscript><p>请启用 JavaScript 后使用 Shader Lab。</p></noscript>
+</section>
+<script type="module" src="/js/shader-lab/main.4d5dabee0e59d07608f22b676cab19dd5d0937fb59792acec3a29dc1e2c6c391.js" integrity="sha256-TV2r7g5Z0HYI8itnbKsZ3V0JN/tZeSrOw6KdweLGw5E="></script>
+
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = '复制';
+
+        function copyingDone() {
+            copybutton.innerHTML = '已复制！';
+            setTimeout(() => {
+                copybutton.innerHTML = '复制';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>

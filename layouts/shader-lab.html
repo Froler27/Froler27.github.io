@@ -1,0 +1,96 @@
+{{ define "main" }}
+<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" aria-labelledby="shader-lab-title">
+    <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
+    <header class="page-header tool-heading shader-lab-heading">
+        <div>
+            <h1 id="shader-lab-title">{{ .Title }}</h1>
+            <p>{{ .Description }}</p>
+        </div>
+        <div class="shader-lab-toolbar">
+            <button type="button" id="lab-export" disabled>导出源码</button>
+            <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
+        </div>
+    </header>
+
+    <nav class="shader-lab-tabs" aria-label="工作区">
+        <button type="button" data-pane-button="editor" aria-pressed="false" aria-controls="lab-editor-pane">代码</button>
+        <button type="button" data-pane-button="preview" aria-pressed="true" aria-controls="lab-preview-pane">预览</button>
+        <button type="button" data-pane-button="resources" aria-pressed="false" aria-controls="lab-resources-pane">资源</button>
+    </nav>
+
+    <div class="shader-lab-workspace">
+        <section class="shader-lab-panel shader-lab-resources" id="lab-resources-pane" aria-labelledby="lab-resources-title">
+            <h2 class="shader-lab-panel-title" id="lab-resources-title">本地资源</h2>
+            <div class="shader-lab-resources-body">
+                <label class="shader-lab-file-label" for="lab-source-file">导入 Shader</label>
+                <input type="file" class="shader-lab-file" id="lab-source-file" accept=".frag,.glsl,.fs,.txt" disabled>
+                <p class="shader-lab-file-name" id="lab-source-name">示例源码</p>
+
+                <label class="shader-lab-example-label" for="lab-example">载入示例</label>
+                <select id="lab-example" disabled>
+                    <option value="">选择示例</option>
+                    <option value="waves">干涉波纹</option>
+                    <option value="texture">纹理扭曲</option>
+                    <option value="standalone">完整 GLSL</option>
+                </select>
+
+                <h3>纹理通道</h3>
+                <p class="shader-lab-help" id="lab-texture-help">选择或拖入 PNG、JPG、WebP 图片。</p>
+                {{ range seq 0 3 }}
+                <div class="shader-lab-channel" data-channel="{{ . }}">
+                    <label for="lab-texture-{{ . }}">iChannel{{ . }}</label>
+                    <input type="file" class="shader-lab-file" id="lab-texture-{{ . }}"
+                        accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp" aria-describedby="lab-texture-help" disabled>
+                    <span data-channel-name class="shader-lab-file-name">未绑定</span>
+                    <button type="button" data-channel-remove aria-label="移除 iChannel{{ . }}" hidden>移除</button>
+                </div>
+                {{ end }}
+                <p class="shader-lab-help shader-lab-local">导入的文件在浏览器中处理。</p>
+            </div>
+        </section>
+
+        <section class="shader-lab-panel shader-lab-editor" id="lab-editor-pane" aria-labelledby="lab-editor-title">
+            <div class="shader-lab-panel-bar">
+                <h2 id="lab-editor-title">片元着色器</h2>
+                <select id="lab-mode" aria-label="源码模式" disabled>
+                    <option value="toy">mainImage</option>
+                    <option value="standalone">完整 GLSL</option>
+                </select>
+            </div>
+            <div id="lab-editor"></div>
+            <p class="shader-lab-help shader-lab-editor-help" id="lab-mode-help"></p>
+        </section>
+
+        <section class="shader-lab-panel shader-lab-preview" id="lab-preview-pane" aria-labelledby="lab-preview-title">
+            <div class="shader-lab-panel-bar">
+                <h2 id="lab-preview-title">渲染预览</h2>
+                <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+            </div>
+            <div class="shader-lab-screen">
+                <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
+            </div>
+            <div class="shader-lab-preview-controls">
+                <button type="button" id="lab-play" disabled>暂停</button>
+                <button type="button" id="lab-reset" disabled>重置时间</button>
+                <label for="lab-scale">渲染比例</label>
+                <select id="lab-scale" disabled>
+                    <option value="0.5">0.5×</option>
+                    <option value="1" selected>1×</option>
+                    <option value="1.5">1.5×</option>
+                </select>
+            </div>
+        </section>
+    </div>
+
+    <section class="shader-lab-panel shader-lab-diagnostics" aria-labelledby="lab-diagnostic-title">
+        <div class="shader-lab-panel-bar">
+            <h2 id="lab-diagnostic-title">编译信息</h2>
+            <p id="lab-status" role="status">正在初始化 WebGL 2</p>
+        </div>
+        <ul id="lab-errors" hidden></ul>
+    </section>
+    <noscript><p>请启用 JavaScript 后使用 Shader Lab。</p></noscript>
+</section>
+{{- $lab := resources.Get "js/shader-lab/main.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}
+<script type="module" src="{{ $lab.RelPermalink }}" integrity="{{ $lab.Data.Integrity }}"></script>
+{{ end }}
