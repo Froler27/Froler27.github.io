@@ -49,7 +49,26 @@
 }
 
 .calculator-page {
-    max-width: 470px;
+    max-width: 960px;
+}
+
+.calculator-heading,
+.calculator-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.calculator-heading {
+    flex-wrap: wrap;
+}
+
+.calculator-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 350px), 1fr));
+    align-items: start;
+    gap: 16px;
 }
 
 .tool-back {
@@ -68,14 +87,31 @@
 }
 
 .calculator {
+    min-width: 0;
     padding: clamp(12px, 4vw, 22px);
 }
 
-.calculator fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
-    min-inline-size: 0;
+.calculator-card-header {
+    margin-bottom: 12px;
+}
+
+.calculator-card-header h2 {
+    font-size: 1.125rem;
+}
+
+.calculator-add {
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid #0369a1;
+    border-radius: 10px;
+    background: #0369a1;
+    color: #fff;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.calculator-add:hover:enabled {
+    background: #075985;
 }
 
 .calculator-display {
@@ -138,6 +174,15 @@
     line-height: 1.25;
 }
 
+.calculator-error {
+    margin-top: 8px;
+    color: var(--primary);
+}
+
+.calculator-error:empty {
+    margin: 0;
+}
+
 .calculator input[aria-invalid="true"] {
     border-color: var(--accent);
 }
@@ -178,14 +223,58 @@
     color: #fff;
 }
 
-.calculator :is(button, input):focus-visible {
+.calculator button.calculator-close {
+    padding: 0 12px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+}
+
+.calculator :is(button, input):focus-visible,
+.calculator-add:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
 }
 
-.calculator-help,
-.calculator noscript {
-    margin-top: 12px;
+.calculator-help {
+    margin-bottom: 12px;
     color: var(--secondary);
     font-size: 0.875rem;
+}
+
+.calculator-history {
+    margin-top: 16px;
+}
+
+.calculator-history h3 {
+    font-size: 0.9375rem;
+}
+
+.calculator-history p {
+    margin-top: 6px;
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.calculator-history ol {
+    list-style: none;
+    padding: 0;
+}
+
+.calculator-history li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+}
+
+.calculator-history li:first-child {
+    margin-top: 4px;
+}
+
+.calculator-history li strong {
+    text-align: right;
 }

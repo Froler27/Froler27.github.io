@@ -20,7 +20,7 @@
 {{- $bodyClass = "wide" }}
 {{- else if (or (ne .Kind `page` ) (eq .Layout `archives`) (eq .Layout `search`)) }}
 {{- $bodyClass = "list wide" }}
-{{- else if or (eq .Layout `knowledge`) (eq .Layout `history`) }}
+{{- else if in (slice `knowledge` `history` `calculator`) .Layout }}
 {{- $bodyClass = "wide" }}
 {{- else if eq .Layout `models` }}
 {{- $bodyClass = "wide models-body" }}

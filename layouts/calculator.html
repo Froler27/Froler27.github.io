@@ -1,52 +1,69 @@
 {{ define "main" }}
 <section class="tool-page calculator-page" aria-labelledby="calculator-title">
     <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
-    <header class="page-header tool-heading">
-        <h1 id="calculator-title">{{ .Title }}</h1>
-        <p>{{ .Description }}</p>
+    <header class="page-header tool-heading calculator-heading">
+        <div>
+            <h1 id="calculator-title">{{ .Title }}</h1>
+            <p>{{ .Description }}</p>
+        </div>
+        <button type="button" class="calculator-add" id="calculator-add" disabled>新建计算器</button>
     </header>
 
-    <form class="calculator" id="calculator">
-        <fieldset disabled>
-            <div class="calculator-display">
-                <label for="expression">算式</label>
-                <div class="calculator-input">
-                    <input id="expression" type="text" maxlength="160" placeholder="例如 (12 + 8) × 50%"
-                        autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
-                        aria-describedby="calculator-help">
-                    <button type="button" data-action="backspace" aria-label="退格">⌫</button>
+    <p class="calculator-help" id="calculator-help">按 Enter 或等号确认结果，按 Esc 清空当前算式。50% 按 0.5 计算。</p>
+    <div class="calculator-grid" id="calculator-grid"></div>
+    <noscript><p>请启用 JavaScript 后使用计算器。</p></noscript>
+
+    <template id="calculator-template">
+        <article class="calculator">
+            <header class="calculator-card-header">
+                <h2></h2>
+                <button type="button" class="calculator-close" data-action="close">关闭</button>
+            </header>
+            <form>
+                <div class="calculator-display">
+                    <label data-expression-label>算式</label>
+                    <div class="calculator-input">
+                        <input type="text" maxlength="160" placeholder="例如 (12 + 8) × 50%"
+                            autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"
+                            aria-describedby="calculator-help">
+                        <button type="button" data-action="backspace" aria-label="退格">⌫</button>
+                    </div>
+                    <div class="calculator-result">
+                        <span data-preview-label>实时预览</span>
+                        <output data-preview aria-live="off">—</output>
+                    </div>
+                    <p class="calculator-error" data-error role="status"></p>
                 </div>
-                <div class="calculator-result">
-                    <span id="result-label">结果</span>
-                    <output id="result" for="expression" aria-labelledby="result-label">—</output>
+                <div class="calculator-keypad" role="group" aria-label="计算器按键">
+                    <button type="button" data-action="clear" class="calculator-operator" aria-label="清空算式">AC</button>
+                    <button type="button" data-key="(" class="calculator-operator" aria-label="左括号">(</button>
+                    <button type="button" data-key=")" class="calculator-operator" aria-label="右括号">)</button>
+                    <button type="button" data-key="÷" class="calculator-operator" aria-label="除以">÷</button>
+                    <button type="button" data-key="7">7</button>
+                    <button type="button" data-key="8">8</button>
+                    <button type="button" data-key="9">9</button>
+                    <button type="button" data-key="×" class="calculator-operator" aria-label="乘以">×</button>
+                    <button type="button" data-key="4">4</button>
+                    <button type="button" data-key="5">5</button>
+                    <button type="button" data-key="6">6</button>
+                    <button type="button" data-key="−" class="calculator-operator" aria-label="减">−</button>
+                    <button type="button" data-key="1">1</button>
+                    <button type="button" data-key="2">2</button>
+                    <button type="button" data-key="3">3</button>
+                    <button type="button" data-key="+" class="calculator-operator" aria-label="加">+</button>
+                    <button type="button" data-key="0">0</button>
+                    <button type="button" data-key="." aria-label="小数点">.</button>
+                    <button type="button" data-key="%" class="calculator-operator" aria-label="百分号">%</button>
+                    <button type="submit" class="calculator-equals" aria-label="确认结果">=</button>
                 </div>
+            </form>
+            <div class="calculator-history">
+                <h3>已确认结果</h3>
+                <p data-history-empty>还没有确认结果</p>
+                <ol data-history aria-live="polite" aria-relevant="additions"></ol>
             </div>
-            <div class="calculator-keypad" role="group" aria-label="计算器按键">
-                <button type="button" data-action="clear" class="calculator-operator" aria-label="清空">AC</button>
-                <button type="button" data-key="(" class="calculator-operator" aria-label="左括号">(</button>
-                <button type="button" data-key=")" class="calculator-operator" aria-label="右括号">)</button>
-                <button type="button" data-key="÷" class="calculator-operator" aria-label="除以">÷</button>
-                <button type="button" data-key="7">7</button>
-                <button type="button" data-key="8">8</button>
-                <button type="button" data-key="9">9</button>
-                <button type="button" data-key="×" class="calculator-operator" aria-label="乘以">×</button>
-                <button type="button" data-key="4">4</button>
-                <button type="button" data-key="5">5</button>
-                <button type="button" data-key="6">6</button>
-                <button type="button" data-key="−" class="calculator-operator" aria-label="减">−</button>
-                <button type="button" data-key="1">1</button>
-                <button type="button" data-key="2">2</button>
-                <button type="button" data-key="3">3</button>
-                <button type="button" data-key="+" class="calculator-operator" aria-label="加">+</button>
-                <button type="button" data-key="0">0</button>
-                <button type="button" data-key="." aria-label="小数点">.</button>
-                <button type="button" data-key="%" class="calculator-operator" aria-label="百分号">%</button>
-                <button type="submit" class="calculator-equals" aria-label="计算">=</button>
-            </div>
-        </fieldset>
-        <p class="calculator-help" id="calculator-help">按 Enter 计算，按 Esc 清空。50% 按 0.5 计算。</p>
-        <noscript><p>请启用 JavaScript 后使用计算器。</p></noscript>
-    </form>
+        </article>
+    </template>
 </section>
 {{- $calculator := resources.Get "js/tools/calculator.js" | js.Build (dict "minify" true) | fingerprint }}
 <script type="module" src="{{ $calculator.RelPermalink }}" integrity="{{ $calculator.Data.Integrity }}"></script>
