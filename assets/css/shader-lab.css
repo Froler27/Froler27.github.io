@@ -1,0 +1,338 @@
+.shader-lab {
+    max-width: none;
+}
+
+.shader-lab-heading,
+.shader-lab-panel-bar,
+.shader-lab-toolbar,
+.shader-lab-preview-controls,
+.shader-lab-tabs {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.shader-lab-heading,
+.shader-lab-panel-bar {
+    justify-content: space-between;
+    flex-wrap: wrap;
+}
+
+.shader-lab .shader-lab-heading {
+    margin-bottom: 18px;
+}
+
+.shader-lab h1 {
+    font-size: clamp(2.2rem, 5vw, 3.25rem);
+}
+
+.shader-lab button,
+.shader-lab select,
+.shader-lab-file-label {
+    min-height: 40px;
+    padding: 0 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: 7px;
+    background: var(--entry);
+    color: var(--primary);
+    font: 600 0.875rem var(--font-sans);
+}
+
+.shader-lab button:hover:enabled,
+.shader-lab-file-label:hover {
+    border-color: var(--accent);
+}
+
+.shader-lab button:disabled,
+.shader-lab select:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.shader-lab button.shader-lab-primary {
+    padding-inline: 18px;
+    background: #0369a1;
+    color: white;
+    border-color: #0369a1;
+}
+
+.shader-lab-workspace {
+    display: grid;
+    grid-template-columns: minmax(162px, 0.52fr) minmax(0, 1.2fr) minmax(0, 1.15fr);
+    align-items: stretch;
+    gap: 10px;
+}
+
+.shader-lab-panel {
+    min-width: 0;
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    background: var(--entry);
+    box-shadow: var(--shadow-card);
+}
+
+.shader-lab-panel-bar,
+.shader-lab-panel-title {
+    min-height: 50px;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--border);
+}
+
+.shader-lab-panel-title {
+    display: flex;
+    align-items: center;
+}
+
+.shader-lab-panel h2 {
+    font-size: 1rem;
+}
+
+.shader-lab-panel h3 {
+    margin-top: 8px;
+    font-size: 0.875rem;
+}
+
+.shader-lab-resources-body {
+    display: grid;
+    gap: 7px;
+    padding: 12px;
+}
+
+.shader-lab-file-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.shader-lab-file {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+}
+
+.shader-lab label:has(+ .shader-lab-file:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.shader-lab-example-label,
+.shader-lab-preview-controls label,
+.shader-lab-help {
+    font-size: 0.875rem;
+    color: var(--secondary);
+}
+
+.shader-lab-example-label {
+    margin-top: 4px;
+}
+
+.shader-lab-resources select {
+    width: 100%;
+}
+
+.shader-lab-channel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 3px 4px;
+    min-height: 54px;
+    padding: 6px 8px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 7px;
+}
+
+.shader-lab-channel.is-dragging {
+    border-color: var(--accent);
+    background: var(--code-bg);
+}
+
+.shader-lab-channel label {
+    grid-column: 1;
+    width: fit-content;
+    cursor: pointer;
+    color: var(--primary);
+    font: 600 0.875rem var(--font-mono);
+}
+
+.shader-lab-channel [data-channel-name] {
+    grid-column: 1;
+}
+
+.shader-lab-channel button {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    min-height: 32px;
+    padding-inline: 4px;
+}
+
+.shader-lab-file-name,
+.shader-lab-frame-info {
+    min-width: 0;
+    color: var(--secondary);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+.shader-lab-local {
+    margin-top: 5px;
+}
+
+.shader-lab-editor,
+.shader-lab-preview {
+    display: flex;
+    flex-direction: column;
+}
+
+.shader-lab-editor #lab-editor {
+    flex: 1;
+    min-height: 0;
+}
+
+.shader-lab-editor .cm-editor {
+    height: 470px;
+    height: clamp(370px, 51vh, 560px);
+}
+
+.shader-lab-editor .cm-content,
+.shader-lab-editor .cm-gutter {
+    font-family: var(--font-mono);
+}
+
+.shader-lab-editor .cm-content {
+    padding-block: 12px;
+}
+
+.shader-lab-editor .cm-gutters {
+    background: var(--code-bg);
+    color: var(--secondary);
+}
+
+.shader-lab-editor .cm-lineNumbers .cm-gutterElement {
+    padding-inline: 8px;
+}
+
+.shader-lab-editor .cm-focused {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+
+.shader-lab-editor .cm-activeLine,
+.shader-lab-editor .cm-activeLineGutter {
+    background: var(--code-bg);
+}
+
+.shader-lab-editor-help {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-top: 1px solid var(--border);
+}
+
+.shader-lab-screen {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    contain: size layout;
+    background: #0b1120;
+}
+
+.shader-lab-screen canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+
+.shader-lab-frame-info {
+    font-family: var(--font-mono);
+}
+
+.shader-lab-preview-controls {
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-top: 1px solid var(--border);
+}
+
+.shader-lab-preview-controls label {
+    margin-inline-start: auto;
+}
+
+.shader-lab-tabs {
+    display: none;
+    margin-bottom: 10px;
+}
+
+.shader-lab-tabs button {
+    flex: 1;
+}
+
+.shader-lab-tabs [aria-pressed="true"] {
+    border-color: var(--accent);
+}
+
+.shader-lab-diagnostics {
+    margin-top: 10px;
+}
+
+.shader-lab-diagnostics #lab-status {
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.shader-lab-diagnostics #lab-status[data-error="true"] {
+    color: var(--primary);
+    font-weight: 650;
+}
+
+.shader-lab-diagnostics ul {
+    padding: 9px 12px;
+    list-style: none;
+}
+
+.shader-lab-diagnostics li {
+    padding-block: 4px;
+    font: 0.875rem var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+.shader-lab-diagnostics li button {
+    min-height: 32px;
+    margin-right: 8px;
+}
+
+@media (max-width: 860px) {
+    .shader-lab-tabs,
+    .shader-lab-workspace {
+        display: flex;
+    }
+
+    .shader-lab-workspace > .shader-lab-panel {
+        width: 100%;
+    }
+
+    .shader-lab[data-pane="editor"] .shader-lab-workspace > :not(.shader-lab-editor),
+    .shader-lab[data-pane="preview"] .shader-lab-workspace > :not(.shader-lab-preview),
+    .shader-lab[data-pane="resources"] .shader-lab-workspace > :not(.shader-lab-resources) {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shader-lab .cm-editor * {
+        scroll-behavior: auto;
+    }
+}
+
+.shader-lab {
+    --lab-keyword: #813b9d;
+    --lab-type: #036986;
+    --lab-number: #a04818;
+}
+
+:root[data-theme="dark"] .shader-lab {
+    --lab-keyword: #d5aff6;
+    --lab-type: #7dd3fc;
+    --lab-number: #f3b482;
+}
