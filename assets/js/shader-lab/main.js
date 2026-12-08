@@ -16,6 +16,12 @@ const runButton = find("#lab-run");
 const playButton = find("#lab-play");
 const resetButton = find("#lab-reset");
 const scaleInput = find("#lab-scale");
+const fontSizeInput = find("#lab-font-size");
+const previewSizeInput = find("#lab-preview-size");
+const previewPane = find("#lab-preview-pane");
+const fullscreenButton = find("#lab-fullscreen");
+const fullscreenDialog = find("#lab-fullscreen-dialog");
+const workspace = find(".shader-lab-workspace");
 const frameInfo = find("#lab-frame-info");
 const modeInput = find("#lab-mode");
 const modeHelp = find("#lab-mode-help");
@@ -62,6 +68,49 @@ function showPane(pane) {
     }
     if (pane === "editor") editor.requestMeasure();
     if (pane === "preview") draw();
+}
+
+function updateEditorSize() {
+    lab.style.setProperty("--lab-editor-size", `${fontSizeInput.value}px`);
+    editor.requestMeasure();
+}
+
+function updatePreviewSize() {
+    lab.dataset.previewSize = previewSizeInput.value;
+    editor.requestMeasure();
+}
+
+function updateFullscreen() {
+    const expanded = document.fullscreenElement === previewPane || fullscreenDialog.open;
+    fullscreenButton.textContent = expanded ? "退出全屏" : "全屏";
+    previewSizeInput.disabled = expanded;
+}
+
+async function toggleFullscreen() {
+    if (fullscreenDialog.open) {
+        fullscreenDialog.close();
+        return;
+    }
+    if (document.fullscreenElement === previewPane) {
+        await document.exitFullscreen();
+        return;
+    }
+    if (document.fullscreenEnabled && typeof previewPane.requestFullscreen === "function") {
+        try {
+            await previewPane.requestFullscreen();
+            return;
+        } catch (error) {
+            if (typeof fullscreenDialog.showModal !== "function") throw error;
+        }
+    }
+    fullscreenDialog.append(previewPane);
+    try {
+        fullscreenDialog.showModal();
+    } catch (error) {
+        workspace.append(previewPane);
+        throw error;
+    }
+    updateFullscreen();
 }
 
 const highlighting = HighlightStyle.define([
@@ -331,6 +380,25 @@ runButton.addEventListener("click", run);
 playButton.addEventListener("click", () => { playing = !playing; updatePlay(); });
 resetButton.addEventListener("click", resetTime);
 scaleInput.addEventListener("change", () => draw());
+fontSizeInput.addEventListener("change", updateEditorSize);
+previewSizeInput.addEventListener("change", updatePreviewSize);
+fullscreenButton.addEventListener("click", async () => {
+    fullscreenButton.disabled = true;
+    try {
+        await toggleFullscreen();
+    } catch {
+        setStatus("当前浏览器无法切换全屏。", true);
+    } finally {
+        fullscreenButton.disabled = false;
+        fullscreenButton.focus();
+    }
+});
+document.addEventListener("fullscreenchange", updateFullscreen);
+fullscreenDialog.addEventListener("close", () => {
+    workspace.append(previewPane);
+    updateFullscreen();
+    fullscreenButton.focus();
+});
 modeInput.addEventListener("change", () => {
     updateMode();
     showIssues([]);
@@ -391,5 +459,9 @@ new ResizeObserver(() => {
     scheduleFrame();
 }).observe(canvas.parentElement);
 sourceInput.disabled = exampleInput.disabled = exportButton.disabled = modeInput.disabled = false;
+fontSizeInput.disabled = previewSizeInput.disabled = false;
+fullscreenButton.disabled = !document.fullscreenEnabled && typeof fullscreenDialog.showModal !== "function";
+updateEditorSize();
+updatePreviewSize();
 updateMode();
 initRenderer();

@@ -1,15 +1,9 @@
 {{ define "main" }}
-<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" aria-labelledby="shader-lab-title">
+<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" data-preview-size="standard" aria-labelledby="shader-lab-title">
     <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
     <header class="page-header tool-heading shader-lab-heading">
-        <div>
-            <h1 id="shader-lab-title">{{ .Title }}</h1>
-            <p>{{ .Description }}</p>
-        </div>
-        <div class="shader-lab-toolbar">
-            <button type="button" id="lab-export" disabled>导出源码</button>
-            <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
-        </div>
+        <h1 id="shader-lab-title">{{ .Title }}</h1>
+        <p>{{ .Description }}</p>
     </header>
 
     <nav class="shader-lab-tabs" aria-label="工作区">
@@ -52,19 +46,38 @@
         <section class="shader-lab-panel shader-lab-editor" id="lab-editor-pane" aria-labelledby="lab-editor-title">
             <div class="shader-lab-panel-bar">
                 <h2 id="lab-editor-title">片元着色器</h2>
-                <select id="lab-mode" aria-label="源码模式" disabled>
-                    <option value="toy">mainImage</option>
-                    <option value="standalone">完整 GLSL</option>
-                </select>
+                <div class="shader-lab-toolbar">
+                    <label for="lab-font-size">字号</label>
+                    <select id="lab-font-size" disabled>
+                        <option value="12">12 px</option>
+                        <option value="14">14 px</option>
+                        <option value="16" selected>16 px</option>
+                        <option value="18">18 px</option>
+                        <option value="20">20 px</option>
+                        <option value="22">22 px</option>
+                        <option value="24">24 px</option>
+                    </select>
+                    <select id="lab-mode" aria-label="源码模式" disabled>
+                        <option value="toy">mainImage</option>
+                        <option value="standalone">完整 GLSL</option>
+                    </select>
+                </div>
             </div>
             <div id="lab-editor"></div>
+            <div class="shader-lab-toolbar shader-lab-editor-actions">
+                <button type="button" id="lab-export" disabled>导出源码</button>
+                <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
+            </div>
             <p class="shader-lab-help shader-lab-editor-help" id="lab-mode-help"></p>
         </section>
 
         <section class="shader-lab-panel shader-lab-preview" id="lab-preview-pane" aria-labelledby="lab-preview-title">
             <div class="shader-lab-panel-bar">
                 <h2 id="lab-preview-title">渲染预览</h2>
-                <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+                <div class="shader-lab-toolbar">
+                    <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+                    <button type="button" id="lab-fullscreen" disabled>全屏</button>
+                </div>
             </div>
             <div class="shader-lab-screen">
                 <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
@@ -72,6 +85,12 @@
             <div class="shader-lab-preview-controls">
                 <button type="button" id="lab-play" disabled>暂停</button>
                 <button type="button" id="lab-reset" disabled>重置时间</button>
+                <label for="lab-preview-size">预览大小</label>
+                <select id="lab-preview-size" disabled>
+                    <option value="compact">小</option>
+                    <option value="standard" selected>标准</option>
+                    <option value="large">大</option>
+                </select>
                 <label for="lab-scale">渲染比例</label>
                 <select id="lab-scale" disabled>
                     <option value="0.5">0.5×</option>
@@ -81,6 +100,7 @@
             </div>
         </section>
     </div>
+    <dialog class="shader-lab-fullscreen" id="lab-fullscreen-dialog" aria-labelledby="lab-preview-title"></dialog>
 
     <section class="shader-lab-panel shader-lab-diagnostics" aria-labelledby="lab-diagnostic-title">
         <div class="shader-lab-panel-bar">
