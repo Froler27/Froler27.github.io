@@ -16,6 +16,13 @@
       <description>移动、旋转并堆叠落下的方块。连续消行可获得连击加分。</description>
     </item>
     <item>
+      <title>计算器</title>
+      <link>https://quanpu.wang/tools/calculator/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/calculator/</guid>
+      <description>支持四则运算、括号、小数和百分比。</description>
+    </item>
+    <item>
       <title>棱镜回廊</title>
       <link>https://quanpu.wang/games/prism/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>

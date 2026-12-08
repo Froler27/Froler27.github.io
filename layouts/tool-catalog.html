@@ -1,0 +1,18 @@
+{{ define "main" }}
+<section class="tool-page" aria-labelledby="tools-title">
+    <header class="page-header tool-heading">
+        <h1 id="tools-title">{{ .Title }}</h1>
+        <p>{{ .Description }}</p>
+    </header>
+    <ul class="tool-grid">
+        {{ range .RegularPages.ByWeight }}
+        <li>
+            <a class="tool-card" href="{{ .RelPermalink }}">
+                <h2>{{ .Title }}</h2>
+                <p>{{ .Description }}</p>
+            </a>
+        </li>
+        {{ end }}
+    </ul>
+</section>
+{{ end }}

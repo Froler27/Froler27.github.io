@@ -35,6 +35,11 @@
 <link rel="stylesheet" href="{{ $topics.RelPermalink }}" integrity="{{ $topics.Data.Integrity }}">
 {{- end }}
 
+{{- if eq .Section "tools" }}
+{{- $toolsStyle := resources.Get "css/tools.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $toolsStyle.RelPermalink }}" integrity="{{ $toolsStyle.Data.Integrity }}">
+{{- end }}
+
 {{- if .IsHome }}
 {{- $discovery := resources.Get "css/discovery.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $discovery.RelPermalink }}" integrity="{{ $discovery.Data.Integrity }}">

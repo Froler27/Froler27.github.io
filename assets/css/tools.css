@@ -1,0 +1,191 @@
+.tool-page {
+    max-width: 1120px;
+    margin-inline: auto;
+}
+
+.tool-page .tool-heading {
+    margin-bottom: 24px;
+}
+
+.tool-heading p {
+    margin-top: 8px;
+    color: var(--secondary);
+}
+
+.tool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+    gap: 16px;
+    list-style: none;
+    padding: 0;
+}
+
+.tool-card,
+.calculator {
+    background: var(--entry);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+}
+
+.tool-card {
+    display: block;
+    height: 100%;
+    padding: 24px;
+}
+
+.tool-card:hover,
+.tool-card:focus-visible {
+    border-color: var(--accent);
+}
+
+.tool-card h2 {
+    font-size: 1.25rem;
+}
+
+.tool-card p {
+    margin-top: 8px;
+    color: var(--secondary);
+}
+
+.calculator-page {
+    max-width: 470px;
+}
+
+.tool-back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: 8px;
+    color: var(--secondary);
+}
+
+.tool-back:hover,
+.tool-back:focus-visible {
+    color: var(--primary);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.calculator {
+    padding: clamp(12px, 4vw, 22px);
+}
+
+.calculator fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+}
+
+.calculator-display {
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--code-bg);
+    color: var(--secondary);
+    font-size: 0.875rem;
+}
+
+.calculator-input,
+.calculator-result {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.calculator-input {
+    margin-top: 4px;
+}
+
+.calculator-input input,
+.calculator button,
+.calculator output {
+    font-family: var(--font-mono);
+    color: var(--primary);
+}
+
+.calculator-input input {
+    min-width: 0;
+    flex: 1;
+    min-height: 44px;
+    padding: 0 8px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--entry);
+    font-size: 1rem;
+}
+
+.calculator-input input::placeholder {
+    color: var(--secondary);
+    opacity: 1;
+}
+
+.calculator-result {
+    justify-content: space-between;
+    margin-top: 12px;
+}
+
+.calculator-result span {
+    flex-shrink: 0;
+}
+
+.calculator output {
+    text-align: right;
+    overflow-wrap: anywhere;
+    font-size: clamp(1.25rem, 6vw, 1.8rem);
+    font-weight: 650;
+    line-height: 1.25;
+}
+
+.calculator input[aria-invalid="true"] {
+    border-color: var(--accent);
+}
+
+.calculator-keypad {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.calculator button {
+    min-width: 44px;
+    min-height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--code-bg);
+    font-size: 1.125rem;
+    font-weight: 650;
+}
+
+.calculator button:hover:enabled {
+    border-color: var(--accent);
+}
+
+.calculator button:active:enabled {
+    box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.calculator button.calculator-operator {
+    color: var(--primary);
+    background: color-mix(in srgb, var(--code-bg) 85%, var(--accent));
+}
+
+.calculator button.calculator-equals {
+    background: #0369a1;
+    border-color: #0369a1;
+    color: #fff;
+}
+
+.calculator :is(button, input):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+
+.calculator-help,
+.calculator noscript {
+    margin-top: 12px;
+    color: var(--secondary);
+    font-size: 0.875rem;
+}

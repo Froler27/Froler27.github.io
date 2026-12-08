@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+  <channel>
+    <title>工具 on 幻域 · 渲染笔记</title>
+    <link>https://quanpu.wang/tools/</link>
+    <description>Recent content in 工具 on 幻域 · 渲染笔记</description>
+    <generator>Hugo</generator>
+    <language>zh-cn</language>
+    <atom:link href="https://quanpu.wang/tools/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>计算器</title>
+      <link>https://quanpu.wang/tools/calculator/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/calculator/</guid>
+      <description>支持四则运算、括号、小数和百分比。</description>
+    </item>
+  </channel>
+</rss>
