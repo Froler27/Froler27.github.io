@@ -68,7 +68,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="/css/tools.min.727aed7c73645f26b0aea99f9f899bc2f2594f91b1fe32c30b4741239c3e7982.css" integrity="sha256-cnrtfHNkXyawrqmfn4mbwvJZT5Gx/jLDC0dBI5w&#43;eYI=">
-<link rel="stylesheet" href="/css/shader-lab.min.849d4f0d5e3b030c02f8a02564398e68bf6e0f6f0440a758a97ead2b1072aaf9.css" integrity="sha256-hJ1PDV47AwwC&#43;KAlZDmOaL9uD28EQKdYqX6tKxByqvk=">
+<link rel="stylesheet" href="/css/shader-lab.min.a3a067371480927812472037ef77164002f89f6a78aebf166261548bc0591ec7.css" integrity="sha256-o6BnNxSAkngSRyA373cWQAL4n2p4rr8WYmFUi8BZHsc=">
 <meta property="og:url" content="https://quanpu.wang/tools/shader-lab/">
   <meta property="og:site_name" content="幻域 · 渲染笔记">
   <meta property="og:title" content="Shader Lab">
@@ -219,17 +219,11 @@
     </nav>
 </header>
 <main class="main" id="main">
-<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" aria-labelledby="shader-lab-title">
+<section class="tool-page shader-lab" id="shader-lab" data-pane="preview" data-preview-size="standard" aria-labelledby="shader-lab-title">
     <a class="tool-back" href="/tools/">返回工具</a>
     <header class="page-header tool-heading shader-lab-heading">
-        <div>
-            <h1 id="shader-lab-title">Shader Lab</h1>
-            <p>在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。</p>
-        </div>
-        <div class="shader-lab-toolbar">
-            <button type="button" id="lab-export" disabled>导出源码</button>
-            <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
-        </div>
+        <h1 id="shader-lab-title">Shader Lab</h1>
+        <p>在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。</p>
     </header>
 
     <nav class="shader-lab-tabs" aria-label="工作区">
@@ -296,19 +290,38 @@
         <section class="shader-lab-panel shader-lab-editor" id="lab-editor-pane" aria-labelledby="lab-editor-title">
             <div class="shader-lab-panel-bar">
                 <h2 id="lab-editor-title">片元着色器</h2>
-                <select id="lab-mode" aria-label="源码模式" disabled>
-                    <option value="toy">mainImage</option>
-                    <option value="standalone">完整 GLSL</option>
-                </select>
+                <div class="shader-lab-toolbar">
+                    <label for="lab-font-size">字号</label>
+                    <select id="lab-font-size" disabled>
+                        <option value="12">12 px</option>
+                        <option value="14">14 px</option>
+                        <option value="16" selected>16 px</option>
+                        <option value="18">18 px</option>
+                        <option value="20">20 px</option>
+                        <option value="22">22 px</option>
+                        <option value="24">24 px</option>
+                    </select>
+                    <select id="lab-mode" aria-label="源码模式" disabled>
+                        <option value="toy">mainImage</option>
+                        <option value="standalone">完整 GLSL</option>
+                    </select>
+                </div>
             </div>
             <div id="lab-editor"></div>
+            <div class="shader-lab-toolbar shader-lab-editor-actions">
+                <button type="button" id="lab-export" disabled>导出源码</button>
+                <button type="button" id="lab-run" class="shader-lab-primary" title="Ctrl / ⌘ + Enter" disabled>运行</button>
+            </div>
             <p class="shader-lab-help shader-lab-editor-help" id="lab-mode-help"></p>
         </section>
 
         <section class="shader-lab-panel shader-lab-preview" id="lab-preview-pane" aria-labelledby="lab-preview-title">
             <div class="shader-lab-panel-bar">
                 <h2 id="lab-preview-title">渲染预览</h2>
-                <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+                <div class="shader-lab-toolbar">
+                    <span id="lab-frame-info" class="shader-lab-frame-info">等待运行</span>
+                    <button type="button" id="lab-fullscreen" disabled>全屏</button>
+                </div>
             </div>
             <div class="shader-lab-screen">
                 <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
@@ -316,6 +329,12 @@
             <div class="shader-lab-preview-controls">
                 <button type="button" id="lab-play" disabled>暂停</button>
                 <button type="button" id="lab-reset" disabled>重置时间</button>
+                <label for="lab-preview-size">预览大小</label>
+                <select id="lab-preview-size" disabled>
+                    <option value="compact">小</option>
+                    <option value="standard" selected>标准</option>
+                    <option value="large">大</option>
+                </select>
                 <label for="lab-scale">渲染比例</label>
                 <select id="lab-scale" disabled>
                     <option value="0.5">0.5×</option>
@@ -325,6 +344,7 @@
             </div>
         </section>
     </div>
+    <dialog class="shader-lab-fullscreen" id="lab-fullscreen-dialog" aria-labelledby="lab-preview-title"></dialog>
 
     <section class="shader-lab-panel shader-lab-diagnostics" aria-labelledby="lab-diagnostic-title">
         <div class="shader-lab-panel-bar">
@@ -335,7 +355,7 @@
     </section>
     <noscript><p>请启用 JavaScript 后使用 Shader Lab。</p></noscript>
 </section>
-<script type="module" src="/js/shader-lab/main.4d5dabee0e59d07608f22b676cab19dd5d0937fb59792acec3a29dc1e2c6c391.js" integrity="sha256-TV2r7g5Z0HYI8itnbKsZ3V0JN/tZeSrOw6KdweLGw5E="></script>
+<script type="module" src="/js/shader-lab/main.6ad22f117c92752958e3538b7011a70a854d3521440fc6c21277dd131cc337ee.js" integrity="sha256-atIvEXySdSlY41OLcBGnCoVNNSFED8bCEnfdExzDN&#43;4="></script>
 
     </main>
     
