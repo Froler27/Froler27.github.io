@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>工具 | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="打开浏览器就能用的实用工具。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/tools/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" type="application/rss+xml" href="https://quanpu.wang/tools/index.xml" title="rss">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/tools/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/tools.min.693dcce14d81ebb88acbc3c7d56fe099d4eb296ef6e97c27d2f560ab5921fbe7.css" integrity="sha256-aT3M4U2B67iKy8PH1W/gmdTrKW726Xwn0vVgq1kh&#43;&#43;c=">
+<meta property="og:url" content="https://quanpu.wang/tools/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="工具">
+  <meta property="og:description" content="打开浏览器就能用的实用工具。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="website">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="工具">
+  <meta name="twitter:description" content="打开浏览器就能用的实用工具。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "工具",
+      "item": "https://quanpu.wang/tools/"
+    }
+  ]
+}
+</script>
+</head>
+
+<body class="list wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tools/" aria-current="page" title="工具">
+                    <span>工具</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<section class="tool-page" aria-labelledby="tools-title">
+    <header class="page-header tool-heading">
+        <h1 id="tools-title">工具</h1>
+        <p>打开浏览器就能用的实用工具。</p>
+    </header>
+    <ul class="tool-grid">
+        
+        <li>
+            <a class="tool-card" href="/tools/calculator/">
+                <h2>计算器</h2>
+                <p>支持四则运算、括号、小数和百分比。</p>
+            </a>
+        </li>
+        
+    </ul>
+</section>
+
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

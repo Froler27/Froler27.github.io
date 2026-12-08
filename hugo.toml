@@ -115,6 +115,11 @@ pagination.pagerSize = 10
     url = "/history/games/"
     weight = 16
   [[menu.main]]
+    identifier = "tools"
+    name = "工具"
+    url = "/tools/"
+    weight = 18
+  [[menu.main]]
     identifier = "tags"
     name = "标签"
     url = "/tags/"
