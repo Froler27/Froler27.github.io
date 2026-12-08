@@ -28,6 +28,9 @@
             <h2 id="history-explorer-title">关键转折</h2>
             <button class="history-mode" type="button" data-history-mode aria-pressed="false" hidden>连续阅读</button>
         </div>
+        {{- with .Params.summary }}
+        <p class="history-explorer-intro">{{ . }}</p>
+        {{- end }}
         <div class="history-rail" role="group" aria-label="选择年份和阶段" data-history-rail hidden></div>
         <div class="history-stages" data-history-stages>{{ .Content }}</div>
         <div class="history-controls" data-history-controls hidden>
