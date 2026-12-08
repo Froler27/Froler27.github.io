@@ -77,8 +77,13 @@ if (explorer) {
             continuous = !continuous;
             render();
         });
-        previous.addEventListener('click', () => select(active - 1));
-        next.addEventListener('click', () => select(active + 1));
+        controls.addEventListener('click', (event) => {
+            const button = event.target.closest('[data-history-step]');
+            if (!button || button.disabled) return;
+            select(active + Number(button.dataset.historyStep));
+            stages[active].focus({ preventScroll: true });
+            stages[active].scrollIntoView({ block: 'start' });
+        });
         window.addEventListener('hashchange', () => {
             const index = stageIndex(location.hash.slice(1));
             if (index < 0) return;
