@@ -50,3 +50,8 @@
 <link rel="stylesheet" href="{{ $discovery.RelPermalink }}" integrity="{{ $discovery.Data.Integrity }}">
 <link rel="stylesheet" href="{{ "play/games.css" | relURL }}">
 {{- end }}
+
+{{- if eq .RelPermalink "/privacy/" }}
+{{- $privacyStyle := resources.Get "css/analytics-privacy.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $privacyStyle.RelPermalink }}" integrity="{{ $privacyStyle.Data.Integrity }}">
+{{- end }}

@@ -80,6 +80,9 @@ pagination.pagerSize = 10
 读论文、读引擎源码、写渲染器——然后把想清楚的东西说清楚。
 """
 
+  [params.footer]
+    text = "[隐私与访问统计](/privacy/)"
+
   [[params.socialIcons]]
     name = "github"
     url = "https://github.com/Froler27"

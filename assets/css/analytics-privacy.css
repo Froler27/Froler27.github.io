@@ -1,0 +1,24 @@
+/* 隐私与访问统计 */
+.analytics-preferences {
+    margin-block: 1.25rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--entry);
+}
+.analytics-preferences button {
+    min-height: 44px;
+    margin-inline-end: 0.5rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    color: var(--primary);
+    background: var(--theme);
+}
+.analytics-preferences button:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+}
+.analytics-preferences button:not(:disabled) { cursor: pointer; }
+.analytics-preferences button:disabled { opacity: 0.65; }
+.analytics-preferences button[hidden] { display: none; }

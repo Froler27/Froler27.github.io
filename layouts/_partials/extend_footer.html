@@ -27,3 +27,7 @@
 {{- $directory := resources.Get "js/custom/concept-directory.js" | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
 <script defer src="{{ $directory.RelPermalink }}"></script>
 {{- end }}
+
+{{- /* 同源统计脚本尊重浏览器隐私信号和用户退出设置。 */ -}}
+{{- $analytics := resources.Get "js/custom/analytics.js" | js.Build (dict "minify" true "target" "es2019") | fingerprint }}
+<script defer src="{{ $analytics.RelPermalink }}" integrity="{{ $analytics.Data.Integrity }}"></script>
