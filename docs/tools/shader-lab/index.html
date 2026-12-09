@@ -68,7 +68,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
 <meta name="color-scheme" content="light dark">
 <link rel="stylesheet" href="/css/tools.min.727aed7c73645f26b0aea99f9f899bc2f2594f91b1fe32c30b4741239c3e7982.css" integrity="sha256-cnrtfHNkXyawrqmfn4mbwvJZT5Gx/jLDC0dBI5w&#43;eYI=">
-<link rel="stylesheet" href="/css/shader-lab.min.a3a067371480927812472037ef77164002f89f6a78aebf166261548bc0591ec7.css" integrity="sha256-o6BnNxSAkngSRyA373cWQAL4n2p4rr8WYmFUi8BZHsc=">
+<link rel="stylesheet" href="/css/shader-lab.min.c0e7a84c6a4e7a596c6336f52f8f715f1cbcba53d5ee6d8abacabb715bca6827.css" integrity="sha256-wOeoTGpOellsYzb1L49xXxy8ulPV7m2Kusq7cVvKaCc=">
 <meta property="og:url" content="https://quanpu.wang/tools/shader-lab/">
   <meta property="og:site_name" content="幻域 · 渲染笔记">
   <meta property="og:title" content="Shader Lab">
@@ -307,6 +307,13 @@
                     </select>
                 </div>
             </div>
+            <div class="shader-lab-inline-error" id="lab-inline-error" hidden>
+                <div class="shader-lab-inline-error-head">
+                    <strong id="lab-error-summary"></strong>
+                    <button type="button" id="lab-error-jump" hidden></button>
+                </div>
+                <p id="lab-error-message"></p>
+            </div>
             <div id="lab-editor"></div>
             <div class="shader-lab-toolbar shader-lab-editor-actions">
                 <button type="button" id="lab-export" disabled>导出源码</button>
@@ -325,6 +332,7 @@
             </div>
             <div class="shader-lab-screen">
                 <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
+                <span class="shader-lab-previous-preview" id="lab-previous-preview" hidden>上次成功的画面</span>
             </div>
             <div class="shader-lab-preview-controls">
                 <button type="button" id="lab-play" disabled>暂停</button>
@@ -355,13 +363,13 @@
     </section>
     <noscript><p>请启用 JavaScript 后使用 Shader Lab。</p></noscript>
 </section>
-<script type="module" src="/js/shader-lab/main.6ad22f117c92752958e3538b7011a70a854d3521440fc6c21277dd131cc337ee.js" integrity="sha256-atIvEXySdSlY41OLcBGnCoVNNSFED8bCEnfdExzDN&#43;4="></script>
+<script type="module" src="/js/shader-lab/main.84e501c6ff5e2b2915ba4a7fa183e1d6fd065cfd9fff7a02165adae0841bf6e2.js" integrity="sha256-hOUBxv9eKykVukp/oYPh1v0GXP2f/3oCFlra4IQb9uI="></script>
 
     </main>
     
 <footer class="footer">
         <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <a href="/privacy/">隐私与访问统计</a> · 
 
     
     
