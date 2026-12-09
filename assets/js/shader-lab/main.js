@@ -2,7 +2,8 @@ import { autocompletion, completeFromList } from "@codemirror/autocomplete";
 import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { HighlightStyle, StreamLanguage, syntaxHighlighting } from "@codemirror/language";
 import { shader } from "@codemirror/legacy-modes/mode/clike";
-import { EditorView, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumbers } from "@codemirror/view";
+import { RangeSet, StateEffect, StateField } from "@codemirror/state";
+import { Decoration, EditorView, GutterMarker, drawSelection, highlightActiveLine, highlightActiveLineGutter, keymap, lineNumberMarkers, lineNumbers } from "@codemirror/view";
 import { tags } from "@lezer/highlight";
 import { ShaderRenderer } from "./renderer.js";
 import { detectMode, examples } from "./shaders.js";
@@ -12,6 +13,12 @@ const find = selector => lab.querySelector(selector);
 const canvas = find("#lab-canvas");
 const status = find("#lab-status");
 const issues = find("#lab-errors");
+const editorPane = find("#lab-editor-pane");
+const inlineError = find("#lab-inline-error");
+const errorSummary = find("#lab-error-summary");
+const errorMessage = find("#lab-error-message");
+const errorJump = find("#lab-error-jump");
+const previousPreview = find("#lab-previous-preview");
 const runButton = find("#lab-run");
 const playButton = find("#lab-play");
 const resetButton = find("#lab-reset");
@@ -122,11 +129,35 @@ const highlighting = HighlightStyle.define([
     { tag: [tags.definition(tags.variableName), tags.standard(tags.variableName)], color: "var(--lab-type)" }
 ]);
 
+const setErrorLines = StateEffect.define();
+const errorLine = Decoration.line({ class: "cm-shader-error-line" });
+class ErrorLineNumber extends GutterMarker {
+    elementClass = "cm-shader-error-number";
+}
+const errorLineNumber = new ErrorLineNumber();
+const noErrorLines = { decorations: Decoration.none, markers: RangeSet.empty };
+const compileMarkers = StateField.define({
+    create: () => noErrorLines,
+    update(value, transaction) {
+        const effect = transaction.effects.find(item => item.is(setErrorLines));
+        if (!effect) return transaction.docChanged ? noErrorLines : value;
+        const starts = effect.value.map(line => transaction.newDoc.line(line).from);
+        return {
+            decorations: Decoration.set(starts.map(start => errorLine.range(start))),
+            markers: RangeSet.of(starts.map(start => errorLineNumber.range(start)))
+        };
+    },
+    provide: field => [
+        EditorView.decorations.from(field, value => value.decorations),
+        lineNumberMarkers.from(field, value => value.markers)
+    ]
+});
+
 const editor = new EditorView({
     doc: examples.waves.source,
     parent: find("#lab-editor"),
     extensions: [
-        lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), drawSelection(), history(),
+        lineNumbers(), highlightActiveLine(), highlightActiveLineGutter(), drawSelection(), history(), compileMarkers,
         StreamLanguage.define(shader), syntaxHighlighting(highlighting),
         autocompletion({ override: [completeFromList(shaderWords.map(label => ({ label })))] }),
         EditorView.contentAttributes.of({ "aria-label": "GLSL 源码", spellcheck: "false" }),
@@ -134,34 +165,65 @@ const editor = new EditorView({
             if (update.docChanged) {
                 importRequest++;
                 if (renderer) setStatus("源码已修改，运行后更新预览。");
-                showIssues([]);
+                renderIssues([]);
             }
         }),
         keymap.of([{ key: "Mod-Enter", run: () => { run(); return true; } }, ...defaultKeymap, ...historyKeymap])
     ]
 });
 
-function showIssues(errors) {
+function jumpToError(lineNumber) {
+    showPane("editor");
+    const { from } = editor.state.doc.line(lineNumber);
+    editor.dispatch({ selection: { anchor: from }, effects: EditorView.scrollIntoView(from, { y: "center" }) });
+    editor.focus();
+}
+
+function renderIssues(errors, showingPrevious = false) {
     issues.replaceChildren();
+    const first = errors.find(error => error.line) ?? errors[0];
+    const failed = Boolean(first);
+    inlineError.hidden = !failed;
+    previousPreview.hidden = !failed || !showingPrevious;
+    editorPane.classList.toggle("has-compile-error", failed);
+    errorSummary.textContent = failed ? `编译失败 · ${errors.length} 条诊断` : "";
+    errorMessage.textContent = first?.message ?? "";
+    errorJump.hidden = !first?.line;
+    errorJump.textContent = first?.line ? `跳转到第 ${first.line} 行` : "";
+    errorJump.dataset.line = first?.line ?? "";
+
     for (const error of errors) {
         const item = document.createElement("li");
-        const lineNumber = error.line;
-        if (lineNumber > 0 && lineNumber <= editor.state.doc.lines) {
+        if (error.line) {
             const jump = document.createElement("button");
             jump.type = "button";
-            jump.textContent = `第 ${lineNumber} 行`;
-            jump.addEventListener("click", () => {
-                showPane("editor");
-                const line = editor.state.doc.line(lineNumber);
-                editor.dispatch({ selection: { anchor: line.from }, scrollIntoView: true });
-                editor.focus();
-            });
+            jump.textContent = `第 ${error.line} 行`;
+            jump.addEventListener("click", () => jumpToError(error.line));
             item.append(jump);
         }
         item.append(document.createTextNode(error.message));
         issues.append(item);
     }
     issues.hidden = errors.length === 0;
+}
+
+function showIssues(errors, { reveal = false, showingPrevious = false, currentSource = true } = {}) {
+    const located = errors.map(error => ({
+        ...error,
+        line: currentSource && error.line > 0 && error.line <= editor.state.doc.lines ? error.line : 0
+    }));
+    renderIssues(located, showingPrevious);
+    const lines = [...new Set(located.map(error => error.line).filter(Boolean))].sort((a, b) => a - b);
+    const effects = [setErrorLines.of(lines)];
+    if (reveal && located.length) {
+        showPane("editor");
+        const first = located.find(error => error.line);
+        if (first) {
+            const { from } = editor.state.doc.line(first.line);
+            effects.push(EditorView.scrollIntoView(from, { y: "center" }));
+        }
+    }
+    editor.dispatch({ effects });
 }
 
 function updateMode() {
@@ -246,7 +308,7 @@ function run() {
     const source = editor.state.doc.toString();
     const mode = modeInput.value;
     const errors = renderer.compile(source, mode);
-    showIssues(errors);
+    showIssues(errors, { reveal: true, showingPrevious: Boolean(activeShader) });
     if (errors.length) {
         setStatus(activeShader ? "编译失败，预览继续使用上一次成功的版本。" : "编译失败。", true);
         return;
@@ -322,7 +384,9 @@ function initRenderer() {
         if (activeShader) {
             const errors = renderer.compile(activeShader.source, activeShader.mode);
             if (errors.length) {
-                showIssues(errors);
+                showIssues(errors, {
+                    currentSource: editor.state.doc.toString() === activeShader.source && modeInput.value === activeShader.mode
+                });
                 setStatus("WebGL 2 已恢复，请重新运行 Shader。", true);
                 return;
             }
@@ -377,6 +441,7 @@ canvas.addEventListener("webglcontextrestored", initRenderer);
 
 for (const button of panes) button.addEventListener("click", () => showPane(button.dataset.paneButton));
 runButton.addEventListener("click", run);
+errorJump.addEventListener("click", () => jumpToError(Number(errorJump.dataset.line)));
 playButton.addEventListener("click", () => { playing = !playing; updatePlay(); });
 resetButton.addEventListener("click", resetTime);
 scaleInput.addEventListener("change", () => draw());

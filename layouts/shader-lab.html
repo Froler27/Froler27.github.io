@@ -63,6 +63,13 @@
                     </select>
                 </div>
             </div>
+            <div class="shader-lab-inline-error" id="lab-inline-error" hidden>
+                <div class="shader-lab-inline-error-head">
+                    <strong id="lab-error-summary"></strong>
+                    <button type="button" id="lab-error-jump" hidden></button>
+                </div>
+                <p id="lab-error-message"></p>
+            </div>
             <div id="lab-editor"></div>
             <div class="shader-lab-toolbar shader-lab-editor-actions">
                 <button type="button" id="lab-export" disabled>导出源码</button>
@@ -81,6 +88,7 @@
             </div>
             <div class="shader-lab-screen">
                 <canvas id="lab-canvas" aria-label="Shader 渲染画面"></canvas>
+                <span class="shader-lab-previous-preview" id="lab-previous-preview" hidden>上次成功的画面</span>
             </div>
             <div class="shader-lab-preview-controls">
                 <button type="button" id="lab-play" disabled>暂停</button>

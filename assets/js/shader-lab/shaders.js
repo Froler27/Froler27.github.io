@@ -93,8 +93,10 @@ export function detectMode(source) {
 }
 
 export function diagnostics(log) {
-    return log.trim().split("\n").filter(Boolean).map(message => {
-        const issue = /^(?:ERROR|WARNING):\s*(\d+):(\d+):\s*(.*)$/i.exec(message);
+    return log.replaceAll("\0", "").split("\n").map(line => line.trim()).filter(Boolean).map(message => {
+        const issue = /^(?:ERROR|WARNING):\s*(\d+):(\d+):\s*(?:\d+:\s*)?(.*)$/i.exec(message)
+            ?? /^(\d+):(\d+)(?:\(\d+\))?:\s*(.*)$/.exec(message)
+            ?? /^(\d+)\((\d+)\)\s*:\s*(.*)$/.exec(message);
         const line = issue && Number(issue[1]) <= 1 ? Number(issue[2]) : 0;
         return { line, message: issue && line ? issue[3] : message };
     });

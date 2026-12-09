@@ -243,6 +243,61 @@
     background: var(--code-bg);
 }
 
+.shader-lab-editor.has-compile-error {
+    border-color: color-mix(in srgb, var(--lab-error) 55%, var(--border-strong));
+}
+
+.shader-lab-editor.has-compile-error #lab-run {
+    border-color: #a12638;
+    background: #a12638;
+}
+
+.shader-lab-inline-error {
+    padding: 9px 12px;
+    border-bottom: 1px solid var(--lab-error);
+    border-inline-start: 3px solid var(--lab-error);
+    background: var(--lab-error-tint);
+    color: var(--primary);
+}
+
+.shader-lab-inline-error-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    color: var(--lab-error);
+    font-size: 0.875rem;
+}
+
+.shader-lab-inline-error p {
+    margin-top: 4px;
+    font: 0.875rem/1.45 var(--font-mono);
+    overflow-wrap: anywhere;
+}
+
+.shader-lab-editor .cm-line.cm-shader-error-line,
+.shader-lab-editor .cm-lineNumbers .cm-shader-error-number {
+    background: var(--lab-error-tint);
+}
+
+.shader-lab-editor .cm-line.cm-shader-error-line {
+    box-shadow: inset 3px 0 var(--lab-error);
+}
+
+.shader-lab-editor .cm-lineNumbers .cm-shader-error-number {
+    position: relative;
+    color: var(--lab-error);
+    font-weight: 700;
+}
+
+.shader-lab-editor .cm-lineNumbers .cm-shader-error-number::before {
+    position: absolute;
+    inset-inline-start: 1px;
+    content: "!";
+    font-size: 0.65em;
+}
+
 .shader-lab-editor-help {
     min-height: 40px;
     padding: 8px 12px;
@@ -256,10 +311,22 @@
 }
 
 .shader-lab-screen {
+    position: relative;
     width: 100%;
     aspect-ratio: 4 / 3;
     contain: size layout;
     background: #0b1120;
+}
+
+.shader-lab-previous-preview {
+    position: absolute;
+    inset: 8px auto auto 8px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #46141e;
+    color: #ffe8ec;
+    font-size: 0.8125rem;
+    pointer-events: none;
 }
 
 .shader-lab-screen canvas {
@@ -400,10 +467,14 @@
     --lab-keyword: #813b9d;
     --lab-type: #036986;
     --lab-number: #a04818;
+    --lab-error: #a12638;
+    --lab-error-tint: color-mix(in srgb, var(--lab-error) 10%, var(--entry));
 }
 
 :root[data-theme="dark"] .shader-lab {
     --lab-keyword: #d5aff6;
     --lab-type: #7dd3fc;
     --lab-number: #f3b482;
+    --lab-error: #ffadbb;
+    --lab-error-tint: color-mix(in srgb, var(--lab-error) 16%, var(--theme));
 }

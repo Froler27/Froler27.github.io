@@ -20,7 +20,7 @@ function compileShader(gl, type, source) {
     gl.compileShader(shader);
     if (gl.getShaderParameter(shader, gl.COMPILE_STATUS)) return { shader };
 
-    const log = gl.getShaderInfoLog(shader) || "着色器编译失败。";
+    const log = gl.getShaderInfoLog(shader)?.replaceAll("\0", "").trim() || "着色器编译失败。";
     gl.deleteShader(shader);
     return { log };
 }
