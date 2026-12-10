@@ -21,5 +21,12 @@
       <guid>https://quanpu.wang/tools/shader-lab/</guid>
       <description>在浏览器中编写 GLSL，用本地 Shader 和图片实时渲染。</description>
     </item>
+    <item>
+      <title>Device Link</title>
+      <link>https://quanpu.wang/tools/device-link/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/device-link/</guid>
+      <description>在两台设备之间直连，互发文字、文件和状态。</description>
+    </item>
   </channel>
 </rss>
