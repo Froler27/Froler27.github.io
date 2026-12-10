@@ -1,0 +1,89 @@
+{{ define "main" }}
+<section class="tool-page device-link" id="device-link" data-signal="{{ site.Params.deviceLinkSignal | default "wss://api.quanpu.wang/api/v1/device-link/signal" }}">
+    <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
+    <header class="page-header tool-heading">
+        <h1>Device Link</h1>
+        <p>在两台设备之间传文字、文件和 JSON 状态。</p>
+    </header>
+    <div class="device-link-layout">
+        <section class="device-card" aria-labelledby="device-pair-title">
+            <h2 id="device-pair-title">连接设备</h2>
+            <p class="device-status" id="device-status" role="status" data-state="idle">等待连接</p>
+            <p class="device-note" id="device-path">连接后显示传输路径。</p>
+            <button type="button" class="device-primary" id="device-create" disabled>创建房间</button>
+            <form id="device-join">
+                <label for="device-room-input">房间码</label>
+                <div class="device-field-row">
+                    <input id="device-room-input" type="text" maxlength="24" placeholder="输入另一台设备的房间码"
+                        autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <button type="submit" id="device-join-button" disabled>加入</button>
+                </div>
+            </form>
+            <div id="device-room" class="device-room" hidden>
+                <p>在另一台设备输入房间码，或打开邀请链接。</p>
+                <output id="device-room-code"></output>
+                <div class="device-field-row">
+                    <button type="button" id="device-copy-room">复制房间码</button>
+                    <button type="button" id="device-copy-link">复制邀请链接</button>
+                </div>
+            </div>
+            <button type="button" id="device-disconnect" hidden>取消配对</button>
+            <details class="device-manual" id="device-manual">
+                <summary>手动配对</summary>
+                <p class="device-note">先生成邀请，把代码发给另一台设备。对方粘贴邀请并生成应答，再把应答发回来应用。请通过可信方式交换代码。</p>
+                <label for="device-pair-in">收到的邀请或应答</label>
+                <textarea id="device-pair-in" rows="3" spellcheck="false" maxlength="100000"></textarea>
+                <div class="device-field-row">
+                    <button type="button" id="device-pair-offer" disabled>生成邀请</button>
+                    <button type="button" id="device-pair-answer" disabled>生成应答</button>
+                    <button type="button" id="device-pair-apply" disabled>应用应答</button>
+                </div>
+                <div id="device-pair-result" hidden>
+                    <label for="device-pair-out">本机生成的代码</label>
+                    <textarea id="device-pair-out" rows="3" readonly spellcheck="false"></textarea>
+                    <button type="button" id="device-copy-pair">复制代码</button>
+                </div>
+            </details>
+            <p class="device-note" id="device-feedback" role="status"></p>
+        </section>
+
+        <section class="device-card device-shared" aria-labelledby="device-transfer-title">
+            <h2 id="device-transfer-title">收发</h2>
+            <p class="device-note">内容通过 WebRTC 数据通道传输。首版支持两台设备，每个文件最多 64 MiB。</p>
+            <fieldset id="device-actions" disabled>
+                <form id="device-message-form">
+                    <label for="device-message-input">消息</label>
+                    <div class="device-field-row">
+                        <input id="device-message-input" type="text" maxlength="4000" autocomplete="off">
+                        <button type="submit" class="device-primary">发送</button>
+                    </div>
+                </form>
+                <div class="device-file-control">
+                    <label for="device-file">选择要发送的文件</label>
+                    <input type="file" id="device-file">
+                </div>
+                <details>
+                    <summary>发送 JSON 状态</summary>
+                    <form id="device-state-form">
+                        <label for="device-state-key">键</label>
+                        <input id="device-state-key" maxlength="80" value="demo" required>
+                        <label for="device-state-value">JSON 值</label>
+                        <textarea id="device-state-value" rows="3" placeholder='{"intensity": 0.5}' maxlength="12000" required></textarea>
+                        <button type="submit">发送状态</button>
+                    </form>
+                </details>
+            </fieldset>
+            <h3>消息与状态</h3>
+            <p class="device-note" id="device-empty">暂无消息。</p>
+            <ol id="device-log" role="log" aria-label="消息与状态"></ol>
+            <h3>文件传输</h3>
+            <p class="device-note" id="device-file-empty">暂无文件。</p>
+            <ol id="device-files" aria-label="文件传输"></ol>
+        </section>
+    </div>
+    <noscript><p>请启用 JavaScript 使用 Device Link。</p></noscript>
+</section>
+{{- $style := resources.Get "css/device-link.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+<script type="module" src="{{ "js/device-link/page.mjs" | relURL }}"></script>
+{{ end }}

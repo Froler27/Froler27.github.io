@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Device Link | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="在两台设备之间直连，互发文字、文件和状态。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/tools/device-link/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/tools/device-link/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/tools.min.727aed7c73645f26b0aea99f9f899bc2f2594f91b1fe32c30b4741239c3e7982.css" integrity="sha256-cnrtfHNkXyawrqmfn4mbwvJZT5Gx/jLDC0dBI5w&#43;eYI=">
+<meta property="og:url" content="https://quanpu.wang/tools/device-link/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="Device Link">
+  <meta property="og:description" content="在两台设备之间直连，互发文字、文件和状态。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="tools">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Device Link">
+  <meta name="twitter:description" content="在两台设备之间直连，互发文字、文件和状态。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "工具",
+      "item": "https://quanpu.wang/tools/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "Device Link",
+      "item": "https://quanpu.wang/tools/device-link/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Device Link",
+  "name": "Device Link",
+  "description": "在两台设备之间直连，互发文字、文件和状态。",
+  "keywords": [
+    
+  ],
+  "articleBody": "",
+  "wordCount" : "0",
+  "inLanguage": "zh",
+  "datePublished": "0001-01-01T00:00:00Z",
+  "dateModified": "0001-01-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Froler27"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://quanpu.wang/tools/device-link/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "幻域 · 渲染笔记",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quanpu.wang/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tools/" aria-current="location" title="工具">
+                    <span>工具</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<section class="tool-page device-link" id="device-link" data-signal="wss://api.quanpu.wang/api/v1/device-link/signal">
+    <a class="tool-back" href="/tools/">返回工具</a>
+    <header class="page-header tool-heading">
+        <h1>Device Link</h1>
+        <p>在两台设备之间传文字、文件和 JSON 状态。</p>
+    </header>
+    <div class="device-link-layout">
+        <section class="device-card" aria-labelledby="device-pair-title">
+            <h2 id="device-pair-title">连接设备</h2>
+            <p class="device-status" id="device-status" role="status" data-state="idle">等待连接</p>
+            <p class="device-note" id="device-path">连接后显示传输路径。</p>
+            <button type="button" class="device-primary" id="device-create" disabled>创建房间</button>
+            <form id="device-join">
+                <label for="device-room-input">房间码</label>
+                <div class="device-field-row">
+                    <input id="device-room-input" type="text" maxlength="24" placeholder="输入另一台设备的房间码"
+                        autocomplete="off" autocapitalize="characters" spellcheck="false">
+                    <button type="submit" id="device-join-button" disabled>加入</button>
+                </div>
+            </form>
+            <div id="device-room" class="device-room" hidden>
+                <p>在另一台设备输入房间码，或打开邀请链接。</p>
+                <output id="device-room-code"></output>
+                <div class="device-field-row">
+                    <button type="button" id="device-copy-room">复制房间码</button>
+                    <button type="button" id="device-copy-link">复制邀请链接</button>
+                </div>
+            </div>
+            <button type="button" id="device-disconnect" hidden>取消配对</button>
+            <details class="device-manual" id="device-manual">
+                <summary>手动配对</summary>
+                <p class="device-note">先生成邀请，把代码发给另一台设备。对方粘贴邀请并生成应答，再把应答发回来应用。请通过可信方式交换代码。</p>
+                <label for="device-pair-in">收到的邀请或应答</label>
+                <textarea id="device-pair-in" rows="3" spellcheck="false" maxlength="100000"></textarea>
+                <div class="device-field-row">
+                    <button type="button" id="device-pair-offer" disabled>生成邀请</button>
+                    <button type="button" id="device-pair-answer" disabled>生成应答</button>
+                    <button type="button" id="device-pair-apply" disabled>应用应答</button>
+                </div>
+                <div id="device-pair-result" hidden>
+                    <label for="device-pair-out">本机生成的代码</label>
+                    <textarea id="device-pair-out" rows="3" readonly spellcheck="false"></textarea>
+                    <button type="button" id="device-copy-pair">复制代码</button>
+                </div>
+            </details>
+            <p class="device-note" id="device-feedback" role="status"></p>
+        </section>
+
+        <section class="device-card device-shared" aria-labelledby="device-transfer-title">
+            <h2 id="device-transfer-title">收发</h2>
+            <p class="device-note">内容通过 WebRTC 数据通道传输。首版支持两台设备，每个文件最多 64 MiB。</p>
+            <fieldset id="device-actions" disabled>
+                <form id="device-message-form">
+                    <label for="device-message-input">消息</label>
+                    <div class="device-field-row">
+                        <input id="device-message-input" type="text" maxlength="4000" autocomplete="off">
+                        <button type="submit" class="device-primary">发送</button>
+                    </div>
+                </form>
+                <div class="device-file-control">
+                    <label for="device-file">选择要发送的文件</label>
+                    <input type="file" id="device-file">
+                </div>
+                <details>
+                    <summary>发送 JSON 状态</summary>
+                    <form id="device-state-form">
+                        <label for="device-state-key">键</label>
+                        <input id="device-state-key" maxlength="80" value="demo" required>
+                        <label for="device-state-value">JSON 值</label>
+                        <textarea id="device-state-value" rows="3" placeholder='{"intensity": 0.5}' maxlength="12000" required></textarea>
+                        <button type="submit">发送状态</button>
+                    </form>
+                </details>
+            </fieldset>
+            <h3>消息与状态</h3>
+            <p class="device-note" id="device-empty">暂无消息。</p>
+            <ol id="device-log" role="log" aria-label="消息与状态"></ol>
+            <h3>文件传输</h3>
+            <p class="device-note" id="device-file-empty">暂无文件。</p>
+            <ol id="device-files" aria-label="文件传输"></ol>
+        </section>
+    </div>
+    <noscript><p>请启用 JavaScript 使用 Device Link。</p></noscript>
+</section>
+<link rel="stylesheet" href="/css/device-link.min.616fb125637cdbaee31a6ad48f18dde99cfc9d0af38a79625bd868086a2f988e.css" integrity="sha256-YW&#43;xJWN8267jGmrUjxjd6Zz8nQrzinliW9hoCGovmI4=">
+<script type="module" src="/js/device-link/page.mjs"></script>
+
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+<script defer src="/js/custom/analytics.b501f09b187642ab47a8be6f597dae2579475fd7193d41b4feb8e9f67f04cd5c.js" integrity="sha256-tQHwmxh2QqtHqL5vWX2uJXlHX9cZPUG0/rjp9n8EzVw="></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = '复制';
+
+        function copyingDone() {
+            copybutton.innerHTML = '已复制！';
+            setTimeout(() => {
+                copybutton.innerHTML = '复制';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
