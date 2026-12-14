@@ -1,0 +1,35 @@
+{{ define "main" }}
+<section class="tool-page viewer" id="viewer">
+  <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
+  <header class="page-header tool-heading">
+    <h1>{{ .Title }}</h1>
+    <p>模型和贴图只在当前浏览器中处理，不会上传。</p>
+  </header>
+  <div class="mv-panel">
+    <div class="mv-row">
+      <input hidden type="file" multiple id="files" accept=".glb,.gltf,.obj,.stl,.ply,.bin,.mtl,image/*">
+      <button id="open-model" disabled>打开本地模型</button>
+      <span>或拖入文件 · GLB / glTF / OBJ / STL / PLY</span>
+    </div>
+    <div id="stage">
+      <canvas id="model-canvas" aria-label="模型预览，拖动旋转，滚轮缩放，右键拖动平移"></canvas>
+      <div class="mv-caption"><b id="filename" dir="auto">示例 · 环面结</b><span id="stats"></span></div>
+      <button id="expand" hidden>全屏</button>
+    </div>
+    <div class="mv-row">
+      <button id="reset-view">重置视角</button>
+      <button id="spin" aria-pressed="false">自动旋转</button>
+      <button id="wire" aria-pressed="false">线框</button>
+      <button id="grid" aria-pressed="true">网格</button>
+      <label>背景 <input type="color" id="backdrop" value="#142131"></label>
+      <button id="clear-model" hidden>移除模型</button>
+    </div>
+    <p id="feedback" role="status">拖动旋转，滚轮缩放，右键拖动平移。触屏可用双指缩放和平移。</p>
+  </div>
+  <p class="mv-note">每次打开一个模型。若 glTF 或 OBJ 有配套文件，请同时选择 .bin、.mtl 和贴图。仅匹配所选文件中的同名资源，暂不支持 Draco、Meshopt 和 KTX2 压缩资源。</p>
+  <noscript>请启用 JavaScript 以预览模型。</noscript>
+</section>
+{{- $style := resources.Get "css/model-viewer.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+<script type="module" src="{{ "js/model-viewer/page.mjs" | relURL }}"></script>
+{{ end }}
