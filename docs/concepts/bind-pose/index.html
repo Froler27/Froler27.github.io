@@ -10,7 +10,7 @@
 <meta name="description" content="绑定姿势是把网格顶点和关节建立对应关系时用的参考姿态。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/concepts/bind-pose/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -103,7 +103,7 @@
   "name": "绑定姿势",
   "description": "绑定姿势是把网格顶点和关节建立对应关系时用的参考姿态。",
   "keywords": [
-
+    
   ],
   "articleBody": "要点 逆绑定矩阵记录了如何从参考网格坐标进入参考关节空间。 如果所有关节都恢复到绑定姿势，正确的相对蒙皮应当还原网格。 例子 角色在参考姿态中绑定肘部顶点。变形时把这个参考关系带到弯曲后的肘部。\n易错点 绑定姿势由资产决定，可能是 T 姿势、A 姿势或其他姿势。\n",
   "wordCount" : "10",
@@ -262,13 +262,13 @@
   </div>
 </div>
     </main>
-
+    
 <footer class="footer">
-        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
 
-
-
+    
+    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -289,12 +289,12 @@
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
-
+        
         const scrollPosition = localStorage.getItem("menu-scroll-position");
         if (scrollPosition) {
             menu.scrollLeft = parseInt(scrollPosition, 10);
         }
-
+        
         menu.onscroll = function () {
             localStorage.setItem("menu-scroll-position", menu.scrollLeft);
         }
@@ -382,12 +382,12 @@
         if (container.classList.contains("highlight")) {
             container.appendChild(copybutton);
         } else if (container.parentNode.firstChild == container) {
-
+            
         } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-
+            
             codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
         } else {
-
+            
             codeblock.parentNode.appendChild(copybutton);
         }
     });

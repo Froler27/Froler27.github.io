@@ -10,7 +10,7 @@
 <meta name="description" content="欧拉角用三个有顺序的基本旋转来表示三维朝向。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/concepts/euler-angles/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -103,7 +103,7 @@
   "name": "欧拉角",
   "description": "欧拉角用三个有顺序的基本旋转来表示三维朝向。",
   "keywords": [
-
+    
   ],
   "articleBody": "要点 轴顺序、固定轴或随物体转动的局部轴，都是定义的一部分。 它适合在界面上直接编辑角度。插值和累积旋转常改用单位四元数等表示。 例子 先绕 Y 转 90° 再绕 X 转 90°，一般与反过来操作得到不同的朝向。\n易错点 同一个朝向可能有多组欧拉角。接近万向锁时，单独的第一、第三角尤其不稳定。\n",
   "wordCount" : "14",
@@ -263,13 +263,13 @@
   </div>
 </div>
     </main>
-
+    
 <footer class="footer">
-        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
 
-
-
+    
+    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -290,12 +290,12 @@
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
-
+        
         const scrollPosition = localStorage.getItem("menu-scroll-position");
         if (scrollPosition) {
             menu.scrollLeft = parseInt(scrollPosition, 10);
         }
-
+        
         menu.onscroll = function () {
             localStorage.setItem("menu-scroll-position", menu.scrollLeft);
         }
@@ -383,12 +383,12 @@
         if (container.classList.contains("highlight")) {
             container.appendChild(copybutton);
         } else if (container.parentNode.firstChild == container) {
-
+            
         } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-
+            
             codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
         } else {
-
+            
             codeblock.parentNode.appendChild(copybutton);
         }
     });

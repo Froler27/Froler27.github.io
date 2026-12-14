@@ -10,7 +10,7 @@
 <meta name="description" content="单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/concepts/skin-matrix/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -103,7 +103,7 @@
   "name": "蒙皮矩阵",
   "description": "单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。",
   "keywords": [
-
+    
   ],
   "articleBody": "要点 若绑定与当前矩阵在同一参考空间下定义，核心是 Tᵢ = Gᵢ,current · Gᵢ,bind⁻¹。 右边的逆绑定把点送入参考关节空间，当前变换再把它带回所需输出空间。 例子 若当前变换等于绑定变换，这根关节的相对蒙皮矩阵应是单位矩阵。\n易错点 有些实现还涉及网格节点的逆变换。先画出输入、关节和输出三个空间，再决定乘法顺序。\n参考资料 Khronos · glTF 蒙皮规范 ",
   "wordCount" : "17",
@@ -276,13 +276,13 @@
   </div>
 </div>
     </main>
-
+    
 <footer class="footer">
-        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
 
-
-
+    
+    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -303,12 +303,12 @@
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
-
+        
         const scrollPosition = localStorage.getItem("menu-scroll-position");
         if (scrollPosition) {
             menu.scrollLeft = parseInt(scrollPosition, 10);
         }
-
+        
         menu.onscroll = function () {
             localStorage.setItem("menu-scroll-position", menu.scrollLeft);
         }
@@ -396,12 +396,12 @@
         if (container.classList.contains("highlight")) {
             container.appendChild(copybutton);
         } else if (container.parentNode.firstChild == container) {
-
+            
         } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-
+            
             codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
         } else {
-
+            
             codeblock.parentNode.appendChild(copybutton);
         }
     });

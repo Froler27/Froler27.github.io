@@ -10,7 +10,7 @@
 <meta name="description" content="三维旋转矩阵保留向量长度和夹角，并保持坐标系定向。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/concepts/rotation-matrix/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -103,7 +103,7 @@
   "name": "旋转矩阵",
   "description": "三维旋转矩阵保留向量长度和夹角，并保持坐标系定向。",
   "keywords": [
-
+    
   ],
   "articleBody": "要点 纯旋转满足 Rᵀ R = I 和 det(R)=+1。因此可用转置求逆。 在列向量约定下，矩阵的列是变换后的基向量。 例子 右手系中绕 Z 正转 90°，原来的 X 轴转到 Y 轴。\n易错点 正交且行列式为 −1 的矩阵包含反射。逐元素平均两个旋转矩阵通常也得不到旋转矩阵。\n",
   "wordCount" : "22",
@@ -265,13 +265,13 @@
   </div>
 </div>
     </main>
-
+    
 <footer class="footer">
-        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
 
-
-
+    
+    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -292,12 +292,12 @@
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
-
+        
         const scrollPosition = localStorage.getItem("menu-scroll-position");
         if (scrollPosition) {
             menu.scrollLeft = parseInt(scrollPosition, 10);
         }
-
+        
         menu.onscroll = function () {
             localStorage.setItem("menu-scroll-position", menu.scrollLeft);
         }
@@ -385,12 +385,12 @@
         if (container.classList.contains("highlight")) {
             container.appendChild(copybutton);
         } else if (container.parentNode.firstChild == container) {
-
+            
         } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-
+            
             codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
         } else {
-
+            
             codeblock.parentNode.appendChild(copybutton);
         }
     });

@@ -10,7 +10,7 @@
 <meta name="description" content="计算着色器通过 Dispatch 运行通用的 GPU 并行任务。">
 <meta name="author" content="Froler27">
 <link rel="canonical" href="https://quanpu.wang/concepts/compute-shader/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.c42454732deb40ebeaa08ebafeece48af967c828777781f72764ae7a3851044e.css" integrity="sha256-xCRUcy3rQOvqoI66/uzkivlnyCh3d4H3J2SuejhRBE4=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://quanpu.wang/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
@@ -103,7 +103,7 @@
   "name": "计算着色器",
   "description": "计算着色器通过 Dispatch 运行通用的 GPU 并行任务。",
   "keywords": [
-
+    
   ],
   "articleBody": "要点 蒙皮时可以让多个线程分别处理顶点，并把结果写入独立缓冲区。 后续 Pass 使用这份缓冲区前，要正确声明资源依赖并处理同步。 例子 动画更新后发一次蒙皮 Dispatch，随后阴影和主渲染读取同一份变形顶点。\n易错点 缓存结果会增加内存和写带宽。只有一次绘制时，逐绘制计算可能更合适。\n",
   "wordCount" : "10",
@@ -262,13 +262,13 @@
   </div>
 </div>
     </main>
-
+    
 <footer class="footer">
-        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> ·
-        <a href="/privacy/">隐私与访问统计</a> ·
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
 
-
-
+    
+    
     <span>
         Powered by
         <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
@@ -289,12 +289,12 @@
 <script>
     let menu = document.getElementById('menu');
     if (menu) {
-
+        
         const scrollPosition = localStorage.getItem("menu-scroll-position");
         if (scrollPosition) {
             menu.scrollLeft = parseInt(scrollPosition, 10);
         }
-
+        
         menu.onscroll = function () {
             localStorage.setItem("menu-scroll-position", menu.scrollLeft);
         }
@@ -382,12 +382,12 @@
         if (container.classList.contains("highlight")) {
             container.appendChild(copybutton);
         } else if (container.parentNode.firstChild == container) {
-
+            
         } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
-
+            
             codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
         } else {
-
+            
             codeblock.parentNode.appendChild(copybutton);
         }
     });

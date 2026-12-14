@@ -56,6 +56,14 @@
     "source": "千问AI平台"
   },
   {
+    "lab": "qwen",
+    "name": "Qwen4 35B A3B",
+    "input": 0.4,
+    "output": 2.4,
+    "cached": 0.02,
+    "source": "千问AI平台"
+  },
+  {
     "lab": "tencent",
     "name": "Tencent Hy4",
     "input": 6,
@@ -162,6 +170,14 @@
   {
     "lab": "deepseek",
     "name": "DeepSeek V4.1 Flash 1017",
+    "input": 2,
+    "output": 8,
+    "cached": 0.04,
+    "source": "DeepSeek 开放平台"
+  },
+  {
+    "lab": "deepseek",
+    "name": "DeepSeek V4.1 Flash 1214",
     "input": 2,
     "output": 8,
     "cached": 0.04,
