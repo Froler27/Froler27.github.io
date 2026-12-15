@@ -1,3 +1,4 @@
+import { remember, restore, forget } from './keys.js'
 import { initPicker } from './models.js'
 import {presets, endpoint, complete} from './api.js'
 
@@ -6,11 +7,13 @@ const scroll = document.querySelector('.ag-scroll')
 const fieldNames = ['provider','protocol','endpoint','model','system','stream','tools']
 const defaults = {provider:'DeepSeek', protocol:'chat', endpoint:presets.DeepSeek[0], model:presets.DeepSeek[1], system:'',stream:true,tools:false}
 const make = (options=defaults) => ({id:crypto.randomUUID(),options:{...options},messages:[],updated:Date.now()})
-let chat = make(), db, running, credential
+let chat = make(), db, running
+const credentials = new Map()
 const threads = new Map()
 const title = item => item.messages[0]?.content.slice(0,48) || '新对话'
 const address = options => endpoint(options.endpoint,options.protocol)
-const secret = options => credential?.address === address(options) ? credential.value : ''
+const scope = o => JSON.stringify([o.provider,o.protocol,address(o)])
+const secret = o => credentials.get(scope(o))?.value || ''
 const local = options => ['localhost','127.0.0.1','[::1]'].includes(new URL(options.endpoint).hostname)
 const needsKey = options => options.provider === '本机转接' || !local(options) && options.provider !== '自定义服务'
 initPicker(needsKey)
@@ -187,12 +190,36 @@ function guide() {
   $('tools').disabled = $('protocol').value!=='chat'
   if ($('tools').disabled) $('tools').checked = false
 }
+const normalTip = $('key-tip').textContent
+function fillKey() {
+  const bridge = $('provider').value==='本机转接'
+  let entry
+  try {
+    entry = credentials.get(scope({provider:$('provider').value, protocol:$('protocol').value, endpoint:$('endpoint').value.trim()}))
+  } catch {}
+  $('key').value = entry?.value || ''
+  $('remember').disabled = bridge
+  $('remember').checked = !bridge && (entry?.saved ?? true)
+  $('key-tip').textContent = bridge ? '本机转接的临时口令仅本页有效，重启脚本后会更换。' :
+    (entry?.saved ? '已自动填入。取消勾选并应用可移除此密钥。' : '') + normalTip
+}
+$('forget').onclick = async()=>{
+  if (!confirm('清除此浏览器中 Agent 的全部密钥？会话记录将保留。')) return
+  try {
+    await forget()
+    credentials.clear()
+    fillKey()
+    $('key').dispatchEvent(new Event('input'))
+    controls()
+    $('key-tip').textContent = '已清除全部密钥。'
+  } catch { $('config-error').textContent = '清除失败，请检查浏览器存储权限。' }
+}
 function edit() {
   for (const field of fieldNames) {
     const el = $(field)
     el[el.type==='checkbox'?'checked':'value'] = chat.options[field]
   }
-  $('key').value = secret(chat.options)
+  fillKey()
   $('config-error').textContent = ''
   guide()
   $('settings').showModal()
@@ -205,12 +232,12 @@ $('provider').onchange = ()=>{
   $('endpoint').value = url
   $('model').value = model
   $('protocol').value = protocol
-  $('key').value = ''
+  fillKey()
   guide()
 }
-$('protocol').onchange = ()=>{ $('key').value = ''; guide() }
-$('endpoint').oninput = ()=>{ $('key').value = '' }
-$('profile').onsubmit = event=>{
+$('protocol').onchange = ()=>{ fillKey(); guide() }
+$('endpoint').oninput = fillKey
+$('profile').onsubmit = async event=>{
   event.preventDefault()
   const o = {}
   for (const name of fieldNames) o[name] = $(name).type==='checkbox' ? $(name).checked : $(name).value.trim()
@@ -220,11 +247,20 @@ $('profile').onsubmit = event=>{
     if (!o.model) throw Error('请填写模型 ID。')
     if (needsKey(o) && !key) throw Error('请填写 API Key。')
     if (chat.messages.length && url!==address(chat.options) && !confirm('继续此会话会将历史内容发送至 '+url+'。如需隔离历史，请取消并新建对话。')) return
-    credential = {address:url,value:key}
+    const id = scope(o)
+    const saved = Boolean(key && $('remember').checked && o.provider !== '本机转接')
+    $('profile').inert = true
+    try {
+      if (saved) await remember(id,key,o)
+      else if (credentials.get(id)?.saved) await forget(id)
+    } catch {
+      throw Error(saved ? '保存密钥失败，请允许本地存储或取消勾选后重试。' : '移除密钥失败，请检查本地存储权限。')
+    } finally { $('profile').inert = false }
+    credentials.set(id,{value:key,saved})
     chat.options = o
     save()
     controls()
-    notice('配置已应用，发送目标为 '+url)
+    notice((saved?'密钥已保存至此浏览器，发送目标为 ':'配置已应用，发送目标为 ')+url)
     $('settings').close()
     $('prompt').focus()
   } catch (error) { $('config-error').textContent = error.message }
@@ -248,7 +284,7 @@ async function send(retry) {
   if (running) return
   const input = $('prompt').value.trim()
   if (!retry && !input) return
-  if (!active() || credential?.address !== address(chat.options)) return edit()
+  if (!active() || !credentials.has(scope(chat.options))) return edit()
   if (retry && chat.messages.at(-1)?.partial) {
     chat.messages.pop()
     $('messages').lastElementChild.remove()
@@ -305,6 +341,13 @@ async function send(retry) {
   }
 }
 async function start() {
+  $('config').disabled = $('setup').disabled = true
+  try {
+    const keys = await restore()
+    for (const {id,value} of keys) credentials.set(id,{value,saved:true})
+    if (keys.length) chat = make(keys[0].options)
+  } catch { $('remember').checked = false }
+  $('config').disabled = $('setup').disabled = false
   try {
     db = await openDB()
     const items = await store('readonly',s=>s.getAll())
