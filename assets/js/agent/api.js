@@ -3,7 +3,7 @@ import { evaluateExpression } from '../tools/expression.mjs'
 export const presets = {
   'DeepSeek': ['https://api.deepseek.com', 'deepseek-flash'],
   '阿里云百炼 · 千问': ['https://dashscope.aliyuncs.com/compatible-mode/v1', 'qwen-plus', '请按控制台填写所在地域或业务空间专属 Base URL。'],
-  '火山方舟 · 豆包': ['https://ark.cn-beijing.volces.com/api/v3', '', '填写已开通的模型 ID 或 ep- 开头的推理接入点。'],
+  '火山方舟 · 豆包': ['https://ark.cn-beijing.volces.com/api/v3', '', '普通密钥查询可见模型。ep- 接入点可手填，或在下方本机转接说明中查看获取方法。'],
   '智谱 · GLM': ['https://open.bigmodel.cn/api/paas/v4'],
   '月之暗面 · Kimi': ['https://api.moonshot.cn/v1'],
   '硅基流动': ['https://api.siliconflow.cn/v1', '', '使用完整模型名称，包括组织前缀。'],

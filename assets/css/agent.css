@@ -65,3 +65,10 @@
 #bridge-guide p{margin-top:7px}
 #bridge-guide a{color:var(--accent);text-decoration:underline}
 #export-options form{display:grid;gap:12px;overflow-wrap:anywhere;grid-template-columns:minmax(0,1fr)}
+#picker{display:grid;gap:5px;min-width:0;grid-template-columns:minmax(0,1fr)}
+#fetch-models{color:var(--accent);background:var(--tint);flex:none}
+#model-info{overflow-wrap:anywhere}
+#model-menu{max-height:min(210px,32dvh);overflow:auto;overscroll-behavior:contain;border:1px solid var(--border-strong);border-radius:10px}
+#model-menu [role=option]{padding:9px 12px;cursor:pointer;font-size:.86rem;overflow-wrap:anywhere}
+#model-menu [aria-selected=true]{font-weight:650;color:var(--accent)}
+#model-menu :is(.highlight,[role=option]:hover){background:var(--tint);box-shadow:inset 3px 0 var(--accent)}
