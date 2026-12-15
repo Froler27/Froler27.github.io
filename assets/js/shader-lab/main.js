@@ -530,3 +530,7 @@ updateEditorSize();
 updatePreviewSize();
 updateMode();
 initRenderer();
+
+lab.addEventListener("workspace-source", event => {
+    event.detail.source = editor.state.doc.toString();
+});

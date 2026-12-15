@@ -215,6 +215,32 @@
         </li>
         
     </ul>
+    
+<link rel="stylesheet" href="/css/local-folder.min.116a0dafcedc1754a04e2569bd2ee558765645000300bcd4195365c819c4b7d0.css" integrity="sha256-EWoNr87cF1SgTiVpvS7lWHZWRQADALzUGVNlyBnEt9A=">
+<details class="local-folder" data-folder="notes" open>
+    <summary>本地文件夹 <span id="folder-state">尚未连接</span></summary>
+    <p>选择一个专用空文件夹，例如 Quanpu。本站会记住选择，每次保存新建一份文件。内容仅保存在本机，不上传或同步。</p>
+    <div class="folder-row">
+        <button id="folder-pick" type="button" disabled>选择默认文件夹</button>
+        <button id="folder-grant" type="button" hidden>重新授权</button>
+        <button id="folder-forget" type="button" hidden>解除关联</button>
+    </div>
+    
+    <label for="folder-note">随手记</label>
+    <textarea id="folder-note" rows="3" maxlength="100000" placeholder="写下笔记，保存为 Markdown 文件…" spellcheck="false"></textarea>
+    
+    <div class="folder-row">
+        <button id="folder-save" type="button" disabled>保存笔记</button>
+        <button id="folder-list" type="button" hidden>查看已保存文件</button>
+    </div>
+    <p id="folder-message" role="status">请启用 JavaScript 使用本地文件夹。</p>
+    <div id="folder-reader" hidden>
+        <select aria-label="已保存文件" id="folder-files"></select>
+        <pre id="folder-preview" tabindex="0"></pre>
+    </div>
+</details>
+<script type="module" src="/js/local-folder.mjs"></script>
+
 </section>
 
     </main>
