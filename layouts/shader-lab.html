@@ -117,6 +117,7 @@
         </div>
         <ul id="lab-errors" hidden></ul>
     </section>
+    {{ partial "local-folder.html" "shaders" }}
     <noscript><p>请启用 JavaScript 后使用 Shader Lab。</p></noscript>
 </section>
 {{- $lab := resources.Get "js/shader-lab/main.js" | js.Build (dict "minify" true "target" "es2020") | fingerprint }}

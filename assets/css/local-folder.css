@@ -1,0 +1,25 @@
+.local-folder {
+  margin: 24px 0;
+  padding: 16px 20px;
+  background: var(--entry);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  font-size: .92rem;
+  overflow-wrap: anywhere;
+}
+.local-folder summary { cursor: pointer; font-weight: 650; font-size: 1.04rem; }
+.local-folder summary span { margin-left: 8px; color: var(--accent); font-size: .85rem; }
+.local-folder p { margin-top: 10px; color: var(--secondary); }
+.local-folder p.error { border-left: 3px solid #dd5050; padding-left: 10px; color: var(--primary); }
+.folder-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.local-folder :is(button,textarea,select) {
+  color: var(--primary); background: var(--code-bg); font: inherit;
+  padding: 8px 12px; min-height: 42px; border: 1px solid var(--border-strong); border-radius: 9px;
+}
+.local-folder :is(button,summary,textarea,select):focus-visible, .local-folder button:hover { outline: 2px solid var(--accent); }
+.local-folder [hidden] { display: none !important; }
+.local-folder textarea, .local-folder select { width: 100%; margin-top: 8px; resize: vertical; }
+.local-folder pre { margin: 10px 0; white-space: pre-wrap; word-break: break-word; max-height: 320px; overflow: auto; }
+.local-folder #folder-save { background: #066e79; color: white; }
+.local-folder button:disabled { opacity: .6; }
