@@ -1,41 +1,49 @@
 {{ define "main" }}
 <section class="tool-page agent" id="agent">
-  <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
   <div class="ag-shell">
-    <aside>
-      <div class="ag-row"><h1>Agent</h1><button id="fresh" class="primary">＋ 新对话</button></div>
-      <input type="search" id="search-chat" aria-label="搜索本地会话" placeholder="搜索本地会话">
+    <button id="shade" aria-label="收起会话栏" hidden></button>
+    <aside id="sidebar">
+      <div class="ag-row brand"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 2 30 10 16 18 2 10Z M2 16l14 8 14-8M2 22l14 8 14-8"/></svg>幻域 Agent</h1><button id="collapse" aria-label="折叠会话栏">◧</button></div>
+      <button id="fresh">⊕　新会话</button>
+      <button id="preferences">⚙　模型与助手</button>
+      <a href="{{ "tools/" | relURL }}">←　返回工具</a>
+      <div class="ag-row group-title">工作区<button id="search-toggle" aria-label="搜索会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
+      <input type="search" id="search-chat" aria-label="搜索本地会话" placeholder="搜索本地会话" hidden>
+      <div class="folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 19V5q0-1 1-1h6l3 3h9v4M2 20l3-9h17l-3 9Z"/></svg>默认工作区</div>
       <nav id="threads" aria-label="本地会话"></nav>
       <small id="storage" role="status">正在打开本地记录…</small>
     </aside>
     <section class="ag-chat">
-      <div class="ag-row ag-top">
-        <button id="config" title="配置供应商、模型和指令">配置模型</button>
+      <div class="ag-top">
         <div class="ag-row">
-          <button id="export-chat" disabled>导出</button>
-          <button id="delete-chat" disabled>删除</button>
+          <button id="expand-nav" aria-label="展开会话栏" aria-controls="sidebar">☰</button>
+          <h2 id="session-name">新会话</h2>
+          <button id="export-chat" disabled>导出</button><button id="delete-chat" disabled>删除</button>
         </div>
+        <div class="tabs"><button id="conversation" aria-pressed="true">对话</button><button id="activity" aria-pressed="false">轨迹</button></div>
       </div>
       <div class="ag-scroll" tabindex="0" aria-label="对话内容">
         <div id="welcome">
-          <svg width="60" height="60" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-            <rect x="1" y="1" width="58" height="58" rx="18" fill="currentColor" fill-opacity=".08" stroke="none"/>
-            <path d="M28 10 Q30 28 46 30 Q30 32 28 50 Q26 32 10 30 Q26 28 28 10Z M45 9V21 M39 15H51"/>
-          </svg>
-          <h2>今天想探索什么？</h2>
-          <p>选择模型，设置助手指令，开始一段对话。</p>
+          <svg width="46" height="46" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 2 30 10 16 18 2 10Z M2 16l14 8 14-8M2 22l14 8 14-8"/></svg>
+          <h2>有什么可以帮你？</h2>
           <button id="setup" class="primary">配置模型与密钥</button>
           <div id="starters"><button>解释一段代码</button><button>比较两种方案</button><button>制定学习计划</button></div>
         </div>
         <div id="messages"></div>
+        <div id="trace" hidden></div>
       </div>
       <div class="ag-bottom">
         <div class="ag-row"><small id="notice" role="status"></small><button id="retry" hidden>重试</button></div>
         <form id="compose">
-          <textarea id="prompt" rows="3" required placeholder="输入消息，Shift + Enter 换行" aria-label="消息"></textarea>
-          <div class="ag-row"><small id="target"></small><button id="send" class="primary" disabled>发送 ↑</button><button type="button" id="stop" hidden>停止</button></div>
+          <textarea id="prompt" rows="2" required placeholder="发送消息，Shift + Enter 换行" aria-label="消息"></textarea>
+          <div class="ag-row">
+            <select id="mode" aria-label="对话模式"><option value="chat">聊天模式</option><option value="calc">计算器模式</option></select>
+            <button type="button" id="config" title="配置供应商、模型和指令">配置模型</button>
+            <button id="send" aria-label="发送" class="primary" disabled>↑</button><button type="button" id="stop" aria-label="停止" hidden>■</button>
+          </div>
         </form>
-        <small>历史仅保存在此浏览器。发送会将指令和当前会话上下文交给所选服务，可能产生费用。清除站点数据会丢失记录，请及时导出。</small>
+        <small id="foot"><span id="target"></span> · <span id="stats"></span> · <button id="privacy">数据说明</button></small>
+        <small id="policy" hidden>记录仅保存在本浏览器。发送时指令和会话上下文会交给所选服务，可能产生费用。计算器模式允许模型调用本地算术工具，最多追加两次请求。清除站点数据会丢失历史，请及时导出。</small>
       </div>
     </section>
   </div>

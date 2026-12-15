@@ -56,6 +56,13 @@ function save() {
   if (db) store('readwrite',s=>s.put(chat)).catch(storageWarning)
 }
 
+function age(time) {
+  const minutes = Math.floor((Date.now()-time)/60000)
+  if (minutes<1) return '刚刚'
+  if (minutes<60) return minutes+' 分前'
+  if (minutes<1440) return Math.floor(minutes/60)+' 小时前'
+  return Math.floor(minutes/1440)+' 天前'
+}
 function sidebar() {
   const query = $('search-chat').value.toLowerCase()
   const nav = $('threads')
@@ -63,7 +70,8 @@ function sidebar() {
   for (const item of [...threads.values()].sort((a,b)=>b.updated-a.updated)) {
     if (!item.messages.some(m=>m.content.toLowerCase().includes(query))) continue
     const btn = node('button','')
-    btn.append(node('span',title(item)),node('small',new Date(item.updated).toLocaleDateString() + ' · ' + item.options.model))
+    btn.append(node('span',title(item)),node('small',age(item.updated)))
+    btn.title = title(item)+' · '+item.options.model
     btn.setAttribute('aria-current',String(item.id===chat.id))
     btn.disabled = !!running
     btn.onclick = ()=>{ if (!running) select(item) }
@@ -88,7 +96,7 @@ function message(m) {
   const article = node('article','')
   const human = m.role === 'user'
   if (human) article.className = 'human'
-  const header = node('header',human?'你':m.model)
+  const header = node('header',human?(m.time?new Date(m.time).toLocaleTimeString():'你'):m.model+(m.elapsed?' · '+m.elapsed+' 秒':''))
   const copy = node('button','复制')
   copy.onclick = async()=>{
     try { await navigator.clipboard.writeText(m.content); copy.textContent = '已复制' }
@@ -101,16 +109,78 @@ function message(m) {
   if (human) body.textContent = m.content
   else rich(body,m.content)
   article.append(header,log,body)
-  if (m.partial) article.append(node('small','未完成 · 不发送到后续上下文'))
+  if (m.partial && m!==currentReply) article.append(node('small','未完成 · 不发送到后续上下文'))
   $('messages').append(article)
   return {body,log}
 }
+const mobile = matchMedia('(max-width:740px)')
+function drawer(open) {
+  $('sidebar').hidden = !open
+  $('shade').hidden = !open || !mobile.matches
+  $('expand-nav').hidden = open && !mobile.matches
+  document.querySelector('.ag-chat').inert = open && mobile.matches
+}
+mobile.onchange = ()=>drawer(!mobile.matches)
+$('collapse').onclick = $('shade').onclick = ()=>drawer(false)
+$('expand-nav').onclick = ()=>drawer(true)
+$('search-toggle').onclick = ()=>{
+  const search = $('search-chat')
+  search.hidden = !search.hidden
+  if (search.hidden) { search.value = ''; sidebar() }
+  else search.focus()
+}
+$('privacy').onclick = ()=>{ $('policy').hidden = !$('policy').hidden }
+$('preferences').onclick = ()=>{ if (mobile.matches) drawer(false); edit() }
+$('mode').onchange = ()=>{
+  chat.options.tools = $('mode').value==='calc'
+  controls()
+  save()
+  notice(chat.options.tools?'允许调用本地计算器，每轮最多追加两次模型请求。':'')
+}
+drawer(!mobile.matches)
+let currentReply
+function trace() {
+  const box = $('trace')
+  box.replaceChildren()
+  for (const m of [...chat.messages,currentReply]) {
+    if (!m) continue
+    const when = m.time ? new Date(m.time).toLocaleTimeString()+' · ' : ''
+    const lines = m.role==='user' ? ['发送消息 · '+m.content.slice(0,80)] :
+      [m.model,...(m.log||[]),m===currentReply?'正在生成':m.reason || (m.partial?'未完成':'已完成')]
+    if (m.elapsed) lines.push('耗时 '+m.elapsed+' 秒')
+    box.append(node('article',when+lines.join('\n')))
+  }
+  if (!box.children.length) box.textContent = '发送消息后，这里会显示模型响应、耗时和工具调用。'
+}
+function view(activity) {
+  $('activity').setAttribute('aria-pressed',String(activity))
+  $('conversation').setAttribute('aria-pressed',String(!activity))
+  $('messages').hidden = activity
+  $('trace').hidden = !activity
+  $('welcome').hidden = activity || !!chat.messages.length
+  if (activity) trace()
+  scroll.scrollTop = scroll.scrollHeight
+}
+$('activity').onclick = ()=>view(true)
+$('conversation').onclick = ()=>view(false)
+$('prompt').oninput = ()=>{
+  $('prompt').style.height = 'auto'
+  $('prompt').style.height = $('prompt').scrollHeight+'px'
+}
+
 function controls() {
+  $('session-name').textContent = chat.messages.length ? title(chat) : '新会话'
+  $('mode').value = chat.options.tools ? 'calc' : 'chat'
+  $('mode').options[1].disabled = chat.options.protocol!=='chat'
+  $('mode').disabled = $('preferences').disabled = !!running
+  $('stats').textContent = chat.messages.filter(m=>m.role==='user').length+' 轮'
+  if (!$('trace').hidden) trace()
+
   const o = chat.options
   $('config').textContent = o.provider + ' · ' + o.model + ' ⌄'
   $('target').textContent = new URL(o.endpoint).host + (o.tools?' · 计算器':'') + (active()?'':' · 待配置密钥')
   $('setup').hidden = !!active()
-  $('welcome').hidden = !!chat.messages.length
+  $('welcome').hidden = !$('trace').hidden || !!chat.messages.length
   $('send').hidden = !!running
   $('stop').hidden = !running
   $('retry').hidden = !!running || !chat.messages.length || !(chat.messages.at(-1).partial || chat.messages.at(-1).role==='user')
@@ -120,8 +190,11 @@ function controls() {
 }
 function select(item) {
   chat = item
+  if (mobile.matches) drawer(false)
+  view(false)
   $('messages').replaceChildren()
   $('prompt').value = ''
+  $('prompt').oninput()
   for (const m of chat.messages) message(m)
   notice()
   controls()
@@ -268,6 +341,7 @@ $('profile').onsubmit = async event=>{
 $('starters').onclick = e=>{
   if (e.target.tagName!=='BUTTON') return
   $('prompt').value = ['请逐步解释以下代码，并指出潜在问题。\n\n','请从成本、性能和维护难度比较以下两种方案。\n\n','请根据我的基础、目标和可用时间制定学习计划。\n\n'][[...$('starters').children].indexOf(e.target)]
+  $('prompt').oninput()
   $('prompt').focus()
 }
 $('stop').onclick = ()=>running?.abort()
@@ -290,13 +364,16 @@ async function send(retry) {
     $('messages').lastElementChild.remove()
   }
   if (!retry) {
-    const m = {role:'user',content:input}
+    const m = {role:'user',content:input,time:Date.now()}
     chat.messages.push(m)
     message(m)
     $('prompt').value = ''
   }
   const history = chat.messages.filter(m=>!m.partial)
   const reply = {role:'assistant',model:chat.options.model,content:'',log:[],partial:true}
+  $('prompt').oninput()
+  currentReply = reply
+  reply.time = Date.now()
   running = new AbortController()
   save()
   controls()
@@ -312,6 +389,7 @@ async function send(retry) {
       const nearBottom = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
       if (data.tool) {
         reply.log.push('计算器 · '+data.tool)
+        if (!$('trace').hidden) trace()
         log.textContent = reply.log.join(' · ')
         notice('已调用本地计算器，等待模型继续…')
       } else {
@@ -328,12 +406,16 @@ async function send(retry) {
     if (running.signal.aborted) reason = running.signal.reason==='timeout'?'响应超时，请稍后重试。':'已停止生成。'
     else if (err instanceof TypeError) reason = '连接失败。请检查网络、接口地址及跨域权限。若供应商不支持浏览器直连，请使用自管兼容网关。'
     else if (err instanceof SyntaxError) reason = '服务返回格式异常，请检查协议或关闭流式显示。'
+    reply.reason = running.signal.aborted ? '已停止' : '请求失败'
     notice(reason,true)
   } finally {
     clearTimeout(timer)
     const nearBottom = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
     $('messages').lastElementChild.remove()
-    if (reply.content || reply.log.length) { chat.messages.push(reply); message(reply) }
+    reply.elapsed = ((Date.now()-reply.time)/1000).toFixed(1)
+    currentReply = null
+    chat.messages.push(reply)
+    message(reply)
     running = null
     save()
     controls()
@@ -341,7 +423,7 @@ async function send(retry) {
   }
 }
 async function start() {
-  $('config').disabled = $('setup').disabled = true
+  $('preferences').disabled = $('config').disabled = $('setup').disabled = true
   try {
     const keys = await restore()
     for (const {id,value} of keys) credentials.set(id,{value,saved:true})
