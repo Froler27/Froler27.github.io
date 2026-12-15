@@ -275,8 +275,12 @@
       <label>接口协议<select id="protocol"><option value="chat">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="claude">Anthropic Messages</option></select></label>
       <label>API 地址（Base URL 或完整接口）<input type="url" id="endpoint" required placeholder="https://example.com/v1" spellcheck="false"></label>
       <small id="provider-tip"></small>
-      <label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅本页有效，刷新后需重新填写" spellcheck="false"></label>
-      <small>密钥只用于请求所填地址。请核对域名，使用限额密钥或自管网关。仅本地或自定义免鉴权服务可留空。</small>
+      <label>API Key<input id="key" type="password" autocomplete="off" placeholder="输入供应商密钥或本机临时口令" spellcheck="false"></label>
+      <div class="ag-row">
+        <label class="ag-check"><input type="checkbox" id="remember" checked>在此浏览器记住密钥</label>
+        <button type="button" id="forget">清除全部密钥</button>
+      </div>
+      <small id="key-tip">点击应用配置后保存。请核对域名，共用电脑请取消勾选。能使用此浏览器配置的人也能使用已保存的密钥。</small>
       <div id="picker">
         <label for="model">模型 ID 或接入点 ID</label>
         <div class="ag-row">
@@ -302,7 +306,7 @@
   <noscript>请启用 JavaScript 以使用 Agent。</noscript>
 </section>
 <link rel="stylesheet" href="/css/agent.min.567efb713dc007997f486d1257c3de0ad160bcf7b686fde72f5e404dc9934d02.css" integrity="sha256-Vn77cT3AB5l/SG0SV8PeCtFgvPe2hv3nL15ATcmTTQI=">
-<script type="module" src="/js/agent/main.8ea28810bbfb9ff1ee43cabdf7bca71026386f225f7f6e356ea8ba15a6dad7c6.js" integrity="sha256-jqKIELv7n/HuQ8q997ynECY4byJff241bqi6Faba18Y="></script>
+<script type="module" src="/js/agent/main.87d49cbba37e43db96a6105bdd930838e2d3e91032714e1f0e6a10e98fe0a10a.js" integrity="sha256-h9Scu6N&#43;Q9uWphBb3ZMIOOLT6RAycU4fDmoQ6Y/goQo="></script>
 
     </main>
     
