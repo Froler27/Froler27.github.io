@@ -275,9 +275,17 @@
       <label>接口协议<select id="protocol"><option value="chat">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="claude">Anthropic Messages</option></select></label>
       <label>API 地址（Base URL 或完整接口）<input type="url" id="endpoint" required placeholder="https://example.com/v1" spellcheck="false"></label>
       <small id="provider-tip"></small>
-      <label>模型 ID 或接入点 ID<input id="model" required maxlength="256" placeholder="填写控制台中的模型 ID" spellcheck="false"></label>
       <label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅本页有效，刷新后需重新填写" spellcheck="false"></label>
       <small>密钥只用于请求所填地址。请核对域名，使用限额密钥或自管网关。仅本地或自定义免鉴权服务可留空。</small>
+      <div id="picker">
+        <label for="model">模型 ID 或接入点 ID</label>
+        <div class="ag-row">
+          <input id="model" required maxlength="256" placeholder="搜索或填写 ID" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="model-menu" aria-expanded="false" aria-describedby="model-info">
+          <button type="button" id="fetch-models">获取模型</button>
+        </div>
+        <small id="model-info" role="status"></small>
+        <div id="model-menu" role="listbox" aria-label="可选模型与接入点" hidden></div>
+      </div>
       <label>助手指令（随会话保存在本机）<textarea rows="3" id="system" placeholder="例如，作为图形学导师，用小例子解释每个概念。"></textarea></label>
       <label class="ag-check"><input type="checkbox" id="stream" checked>流式显示回复</label>
       <label class="ag-check"><input type="checkbox" id="tools">允许调用本地计算器（Chat 协议，最多追加两次请求）</label>
@@ -285,6 +293,7 @@
       <details id="bridge-guide"><summary>跨域受限时，如何使用本机转接？</summary>
         <p>在可信电脑上<a href="/agent/quanpu_bridge.py" download>下载转接脚本</a>，用 Python 3.10+ 运行 <code>python quanpu_bridge.py</code>。按提示在终端输入供应商完整接口和密钥。</p>
         <p>在此选择「本机转接」，选择同一协议，填写模型 ID 和终端显示的临时口令。若浏览器提示本地网络权限，请核对后授权。按 Ctrl+C 停止。</p>
+        <p>查询北京区火山方舟 ep- 接入点时，先安装 <code>pip install volcenginesdk-ark</code>，在本机配置有 ListEndpoints 权限的环境变量 <code>VOLCENGINE_ACCESS_KEY</code> 和 <code>VOLCENGINE_SECRET_KEY</code>。运行 <code>python quanpu_bridge.py --ark-endpoints</code>，可追加 <code>--project 项目名</code>。管理密钥请勿填入网页。</p>
       </details>
       <p id="config-error" role="alert"></p>
       <button class="primary">应用配置</button>
@@ -292,8 +301,8 @@
   </dialog>
   <noscript>请启用 JavaScript 以使用 Agent。</noscript>
 </section>
-<link rel="stylesheet" href="/css/agent.min.e610924ad70ff26e67da57cb11535560e50ec152f085028b7c010668a7b09f73.css" integrity="sha256-5hCSStcP8m5n2lfLEVNVYOUOwVLwhQKLfAEGaKewn3M=">
-<script type="module" src="/js/agent/main.68436a4294a1521b67e5220ae712081e98e6aa1578af8b034d67bb597c0604f5.js" integrity="sha256-aENqQpShUhtn5SIK5xIIHpjmqhV4r4sDTWe7WXwGBPU="></script>
+<link rel="stylesheet" href="/css/agent.min.567efb713dc007997f486d1257c3de0ad160bcf7b686fde72f5e404dc9934d02.css" integrity="sha256-Vn77cT3AB5l/SG0SV8PeCtFgvPe2hv3nL15ATcmTTQI=">
+<script type="module" src="/js/agent/main.8ea28810bbfb9ff1ee43cabdf7bca71026386f225f7f6e356ea8ba15a6dad7c6.js" integrity="sha256-jqKIELv7n/HuQ8q997ynECY4byJff241bqi6Faba18Y="></script>
 
     </main>
     

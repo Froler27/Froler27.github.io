@@ -1,3 +1,4 @@
+import { initPicker } from './models.js'
 import {presets, endpoint, complete} from './api.js'
 
 const $ = id => document.getElementById(id)
@@ -12,6 +13,7 @@ const address = options => endpoint(options.endpoint,options.protocol)
 const secret = options => credential?.address === address(options) ? credential.value : ''
 const local = options => ['localhost','127.0.0.1','[::1]'].includes(new URL(options.endpoint).hostname)
 const needsKey = options => options.provider === '本机转接' || !local(options) && options.provider !== '自定义服务'
+initPicker(needsKey)
 const active = () => chat.options.model && (secret(chat.options) || !needsKey(chat.options))
 const node = (tag,text) => {
   const el = document.createElement(tag)
