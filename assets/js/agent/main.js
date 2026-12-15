@@ -1,0 +1,315 @@
+import {presets, endpoint, complete} from './api.js'
+
+const $ = id => document.getElementById(id)
+const scroll = document.querySelector('.ag-scroll')
+const fieldNames = ['provider','protocol','endpoint','model','system','stream','tools']
+const defaults = {provider:'DeepSeek', protocol:'chat', endpoint:presets.DeepSeek[0], model:presets.DeepSeek[1], system:'',stream:true,tools:false}
+const make = (options=defaults) => ({id:crypto.randomUUID(),options:{...options},messages:[],updated:Date.now()})
+let chat = make(), db, running, credential
+const threads = new Map()
+const title = item => item.messages[0]?.content.slice(0,48) || '新对话'
+const address = options => endpoint(options.endpoint,options.protocol)
+const secret = options => credential?.address === address(options) ? credential.value : ''
+const local = options => ['localhost','127.0.0.1','[::1]'].includes(new URL(options.endpoint).hostname)
+const needsKey = options => options.provider === '本机转接' || !local(options) && options.provider !== '自定义服务'
+const active = () => chat.options.model && (secret(chat.options) || !needsKey(chat.options))
+const node = (tag,text) => {
+  const el = document.createElement(tag)
+  el.textContent = text
+  return el
+}
+function notice(text='',error=false) {
+  $('notice').textContent = text
+  $('notice').classList.toggle('error',error)
+}
+
+function openDB() {
+  return new Promise((resolve,reject)=>{
+    const req = indexedDB.open('quanpu-agent',1)
+    req.onupgradeneeded = ()=>req.result.createObjectStore('threads',{keyPath:'id'})
+    req.onerror = ()=>reject(req.error)
+    req.onblocked = ()=>reject(Error())
+    req.onsuccess = ()=>resolve(req.result)
+  })
+}
+function store(mode,action) {
+  return new Promise((resolve,reject)=>{
+    const tx = db.transaction('threads',mode)
+    const req = action(tx.objectStore('threads'))
+    tx.oncomplete = ()=>resolve(req.result)
+    tx.onabort = ()=>reject(tx.error)
+  })
+}
+function storageWarning() {
+  $('storage').textContent = '本地写入不可用，请在关闭前导出。'
+}
+function save() {
+  if (!chat.messages.length) return
+  chat.updated = Date.now()
+  threads.set(chat.id,chat)
+  sidebar()
+  if (db) store('readwrite',s=>s.put(chat)).catch(storageWarning)
+}
+
+function sidebar() {
+  const query = $('search-chat').value.toLowerCase()
+  const nav = $('threads')
+  nav.replaceChildren()
+  for (const item of [...threads.values()].sort((a,b)=>b.updated-a.updated)) {
+    if (!item.messages.some(m=>m.content.toLowerCase().includes(query))) continue
+    const btn = node('button','')
+    btn.append(node('span',title(item)),node('small',new Date(item.updated).toLocaleDateString() + ' · ' + item.options.model))
+    btn.setAttribute('aria-current',String(item.id===chat.id))
+    btn.disabled = !!running
+    btn.onclick = ()=>{ if (!running) select(item) }
+    nav.append(btn)
+  }
+  if (!nav.children.length) nav.append(node('small',query?'没有匹配的会话':'还没有历史会话'))
+}
+
+function rich(el,text) {
+  // Never insert HTML, external images or active links from model output.
+  el.replaceChildren()
+  text.split('```').forEach((part,i)=>{
+    if (i%2) el.append(node('pre',part.replace(/^[\w+#.-]*\r?\n/,'')))
+    else part.split(/(\*\*[^*\n]+\*\*|`[^`\n]+`)/g).forEach(piece=>{
+      if (piece.startsWith('**') && piece.endsWith('**')) el.append(node('strong',piece.slice(2,-2)))
+      else if (piece.startsWith('`') && piece.endsWith('`')) el.append(node('code',piece.slice(1,-1)))
+      else el.append(piece)
+    })
+  })
+}
+function message(m) {
+  const article = node('article','')
+  const human = m.role === 'user'
+  if (human) article.className = 'human'
+  const header = node('header',human?'你':m.model)
+  const copy = node('button','复制')
+  copy.onclick = async()=>{
+    try { await navigator.clipboard.writeText(m.content); copy.textContent = '已复制' }
+    catch { copy.textContent = '请手动复制' }
+  }
+  header.append(copy)
+  const body = node('div','')
+  body.className = 'answer'
+  const log = node('small',m.log?.join(' · ') || '')
+  if (human) body.textContent = m.content
+  else rich(body,m.content)
+  article.append(header,log,body)
+  if (m.partial) article.append(node('small','未完成 · 不发送到后续上下文'))
+  $('messages').append(article)
+  return {body,log}
+}
+function controls() {
+  const o = chat.options
+  $('config').textContent = o.provider + ' · ' + o.model + ' ⌄'
+  $('target').textContent = new URL(o.endpoint).host + (o.tools?' · 计算器':'') + (active()?'':' · 待配置密钥')
+  $('setup').hidden = !!active()
+  $('welcome').hidden = !!chat.messages.length
+  $('send').hidden = !!running
+  $('stop').hidden = !running
+  $('retry').hidden = !!running || !chat.messages.length || !(chat.messages.at(-1).partial || chat.messages.at(-1).role==='user')
+  for (const id of ['fresh','config','send']) $(id).disabled = !!running
+  for (const id of ['export-chat','delete-chat']) $(id).disabled = !!running || !chat.messages.length
+  sidebar()
+}
+function select(item) {
+  chat = item
+  $('messages').replaceChildren()
+  $('prompt').value = ''
+  for (const m of chat.messages) message(m)
+  notice()
+  controls()
+  scroll.scrollTop = scroll.scrollHeight
+}
+$('search-chat').oninput = sidebar
+$('fresh').onclick = ()=>select(make({...chat.options,system:''}))
+$('delete-chat').onclick = async()=>{
+  if (!confirm('永久删除此浏览器中的这段会话？已导出的副本会保留。')) return
+  const id = chat.id
+  try {
+    if (db) await store('readwrite',s=>s.delete(id))
+    threads.delete(id)
+    if (chat.id===id) select(make({...chat.options,system:''}))
+    else sidebar()
+  } catch { notice('删除失败，请检查本地存储权限。',true) }
+}
+$('export-chat').onclick = ()=>{
+  $('export-status').textContent = '可在工具页关联默认文件夹。'
+  $('export-options').showModal()
+}
+function markdown() {
+  return chat.messages.map(m=>'## '+(m.role==='user'?'用户':m.model)+'\n\n'+(m.log?.length ? m.log.join('\n')+'\n\n':'')+m.content).join('\n\n')
+}
+$('save-folder').onclick = async()=>{
+  const status = $('export-status')
+  $('save-folder').disabled = true
+  const text = markdown()
+  try {
+    const folder = await new Promise((resolve,reject)=>{
+      const req = indexedDB.open('quanpu-local-folder',1)
+      req.onupgradeneeded = ()=>req.transaction.abort()
+      req.onerror = ()=>reject(req.error)
+      req.onsuccess = ()=>{
+        const conn = req.result
+        const read = conn.transaction('handles').objectStore('handles').get('default')
+        read.onsuccess = ()=>resolve(read.result)
+        read.onerror = ()=>reject(read.error)
+        conn.close()
+      }
+    })
+    if (!folder) throw Error()
+    if (await folder.requestPermission({mode:'readwrite'}) !== 'granted') throw Error()
+    const dir = await folder.getDirectoryHandle('agent',{create:true})
+    const name = 'chat-'+new Date().toISOString().replaceAll(':','-')+'-'+crypto.randomUUID().slice(0,8)+'.md'
+    const file = await dir.getFileHandle(name,{create:true})
+    const writer = await file.createWritable()
+    try { await writer.write(text); await writer.close() }
+    catch (err) { await writer.abort().catch(()=>{}); throw err }
+    status.textContent = '已保存至 '+folder.name+'/agent/'+name
+  } catch { status.textContent = '保存失败，请在工具页关联文件夹并确认写入权限，或直接下载。' }
+  finally { $('save-folder').disabled = false }
+}
+$('download-chat').onclick = ()=>{
+  const text = markdown()
+  const link = node('a','')
+  link.href = URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}))
+  link.download = 'agent-'+chat.id+'.md'
+  link.click()
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000)
+}
+for (const provider of Object.keys(presets)) $('provider').add(new Option(provider,provider))
+function guide() {
+  $('bridge-guide').open = $('provider').value === '本机转接'
+  $('provider-tip').textContent = presets[$('provider').value][2] || '可修改地址。请先核对服务商控制台中的 API 地址和模型 ID。'
+  $('tools').disabled = $('protocol').value!=='chat'
+  if ($('tools').disabled) $('tools').checked = false
+}
+function edit() {
+  for (const field of fieldNames) {
+    const el = $(field)
+    el[el.type==='checkbox'?'checked':'value'] = chat.options[field]
+  }
+  $('key').value = secret(chat.options)
+  $('config-error').textContent = ''
+  guide()
+  $('settings').showModal()
+}
+$('setup').onclick = $('config').onclick = edit
+$('cancel').onclick = ()=>$('settings').close()
+$('settings').onclose = ()=>{ $('key').value = '' }
+$('provider').onchange = ()=>{
+  const [url,model='',,protocol='chat'] = presets[$('provider').value]
+  $('endpoint').value = url
+  $('model').value = model
+  $('protocol').value = protocol
+  $('key').value = ''
+  guide()
+}
+$('protocol').onchange = ()=>{ $('key').value = ''; guide() }
+$('endpoint').oninput = ()=>{ $('key').value = '' }
+$('profile').onsubmit = event=>{
+  event.preventDefault()
+  const o = {}
+  for (const name of fieldNames) o[name] = $(name).type==='checkbox' ? $(name).checked : $(name).value.trim()
+  const key = $('key').value.trim()
+  try {
+    const url = address(o)
+    if (!o.model) throw Error('请填写模型 ID。')
+    if (needsKey(o) && !key) throw Error('请填写 API Key。')
+    if (chat.messages.length && url!==address(chat.options) && !confirm('继续此会话会将历史内容发送至 '+url+'。如需隔离历史，请取消并新建对话。')) return
+    credential = {address:url,value:key}
+    chat.options = o
+    save()
+    controls()
+    notice('配置已应用，发送目标为 '+url)
+    $('settings').close()
+    $('prompt').focus()
+  } catch (error) { $('config-error').textContent = error.message }
+}
+$('starters').onclick = e=>{
+  if (e.target.tagName!=='BUTTON') return
+  $('prompt').value = ['请逐步解释以下代码，并指出潜在问题。\n\n','请从成本、性能和维护难度比较以下两种方案。\n\n','请根据我的基础、目标和可用时间制定学习计划。\n\n'][[...$('starters').children].indexOf(e.target)]
+  $('prompt').focus()
+}
+$('stop').onclick = ()=>running?.abort()
+$('prompt').onkeydown = e=>{
+  if (e.key==='Enter' && !e.shiftKey && !e.isComposing) {
+    e.preventDefault()
+    if (!running) $('compose').requestSubmit()
+  }
+}
+$('compose').onsubmit = event=>{ event.preventDefault(); send(false) }
+$('retry').onclick = ()=>send(true)
+
+async function send(retry) {
+  if (running) return
+  const input = $('prompt').value.trim()
+  if (!retry && !input) return
+  if (!active() || credential?.address !== address(chat.options)) return edit()
+  if (retry && chat.messages.at(-1)?.partial) {
+    chat.messages.pop()
+    $('messages').lastElementChild.remove()
+  }
+  if (!retry) {
+    const m = {role:'user',content:input}
+    chat.messages.push(m)
+    message(m)
+    $('prompt').value = ''
+  }
+  const history = chat.messages.filter(m=>!m.partial)
+  const reply = {role:'assistant',model:chat.options.model,content:'',log:[],partial:true}
+  running = new AbortController()
+  save()
+  controls()
+  const {body,log} = message(reply)
+  scroll.scrollTop = scroll.scrollHeight
+  notice('等待模型响应…')
+  let timer
+  const resetTimeout = ()=>{ clearTimeout(timer); timer = setTimeout(()=>running?.abort('timeout'),120000) }
+  resetTimeout()
+  try {
+    const truncated = await complete(chat.options, history, secret(chat.options), running.signal, data=>{
+      resetTimeout()
+      const nearBottom = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
+      if (data.tool) {
+        reply.log.push('计算器 · '+data.tool)
+        log.textContent = reply.log.join(' · ')
+        notice('已调用本地计算器，等待模型继续…')
+      } else {
+        reply.content = data.text
+        body.textContent = data.text
+        notice('生成中…')
+      }
+      if (nearBottom) scroll.scrollTop = scroll.scrollHeight
+    })
+    reply.partial = false
+    notice(truncated?'回复达到长度上限。':'')
+  } catch (err) {
+    let reason = err.message
+    if (running.signal.aborted) reason = running.signal.reason==='timeout'?'响应超时，请稍后重试。':'已停止生成。'
+    else if (err instanceof TypeError) reason = '连接失败。请检查网络、接口地址及跨域权限。若供应商不支持浏览器直连，请使用自管兼容网关。'
+    else if (err instanceof SyntaxError) reason = '服务返回格式异常，请检查协议或关闭流式显示。'
+    notice(reason,true)
+  } finally {
+    clearTimeout(timer)
+    const nearBottom = scroll.scrollHeight-scroll.scrollTop-scroll.clientHeight < 90
+    $('messages').lastElementChild.remove()
+    if (reply.content || reply.log.length) { chat.messages.push(reply); message(reply) }
+    running = null
+    save()
+    controls()
+    if (nearBottom) scroll.scrollTop = scroll.scrollHeight
+  }
+}
+async function start() {
+  try {
+    db = await openDB()
+    const items = await store('readonly',s=>s.getAll())
+    for (const item of items) threads.set(item.id,item)
+    $('storage').textContent = '仅本机 · 浏览器存储'
+    if (items.length) chat = items.sort((a,b)=>b.updated-a.updated)[0]
+  } catch { storageWarning() }
+  select(chat)
+}
+start()

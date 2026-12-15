@@ -1,0 +1,80 @@
+{{ define "main" }}
+<section class="tool-page agent" id="agent">
+  <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
+  <div class="ag-shell">
+    <aside>
+      <div class="ag-row"><h1>Agent</h1><button id="fresh" class="primary">＋ 新对话</button></div>
+      <input type="search" id="search-chat" aria-label="搜索本地会话" placeholder="搜索本地会话">
+      <nav id="threads" aria-label="本地会话"></nav>
+      <small id="storage" role="status">正在打开本地记录…</small>
+    </aside>
+    <section class="ag-chat">
+      <div class="ag-row ag-top">
+        <button id="config" title="配置供应商、模型和指令">配置模型</button>
+        <div class="ag-row">
+          <button id="export-chat" disabled>导出</button>
+          <button id="delete-chat" disabled>删除</button>
+        </div>
+      </div>
+      <div class="ag-scroll" tabindex="0" aria-label="对话内容">
+        <div id="welcome">
+          <svg width="60" height="60" viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+            <rect x="1" y="1" width="58" height="58" rx="18" fill="currentColor" fill-opacity=".08" stroke="none"/>
+            <path d="M28 10 Q30 28 46 30 Q30 32 28 50 Q26 32 10 30 Q26 28 28 10Z M45 9V21 M39 15H51"/>
+          </svg>
+          <h2>今天想探索什么？</h2>
+          <p>选择模型，设置助手指令，开始一段对话。</p>
+          <button id="setup" class="primary">配置模型与密钥</button>
+          <div id="starters"><button>解释一段代码</button><button>比较两种方案</button><button>制定学习计划</button></div>
+        </div>
+        <div id="messages"></div>
+      </div>
+      <div class="ag-bottom">
+        <div class="ag-row"><small id="notice" role="status"></small><button id="retry" hidden>重试</button></div>
+        <form id="compose">
+          <textarea id="prompt" rows="3" required placeholder="输入消息，Shift + Enter 换行" aria-label="消息"></textarea>
+          <div class="ag-row"><small id="target"></small><button id="send" class="primary" disabled>发送 ↑</button><button type="button" id="stop" hidden>停止</button></div>
+        </form>
+        <small>历史仅保存在此浏览器。发送会将指令和当前会话上下文交给所选服务，可能产生费用。清除站点数据会丢失记录，请及时导出。</small>
+      </div>
+    </section>
+  </div>
+  <dialog id="export-options" aria-labelledby="export-title">
+    <form method="dialog">
+      <h2 id="export-title">导出当前会话</h2>
+      <p>保存 Markdown 副本，包含对话和工具结果。删除浏览器中的记录不会删除这些副本。</p>
+      <button id="download-chat" type="button" class="primary">下载文件</button>
+      <button id="save-folder" type="button">保存至默认文件夹</button>
+      <small id="export-status" role="status">可在工具页关联默认文件夹。</small>
+      <button>关闭</button>
+    </form>
+  </dialog>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <form id="profile" autocomplete="off">
+      <div class="ag-row"><h2 id="settings-title">模型与助手</h2><button type="button" id="cancel">取消</button></div>
+      <label>供应商<select id="provider"></select></label>
+      <label>接口协议<select id="protocol"><option value="chat">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="claude">Anthropic Messages</option></select></label>
+      <label>API 地址（Base URL 或完整接口）<input type="url" id="endpoint" required placeholder="https://example.com/v1" spellcheck="false"></label>
+      <small id="provider-tip"></small>
+      <label>模型 ID 或接入点 ID<input id="model" required maxlength="256" placeholder="填写控制台中的模型 ID" spellcheck="false"></label>
+      <label>API Key<input id="key" type="password" autocomplete="off" placeholder="仅本页有效，刷新后需重新填写" spellcheck="false"></label>
+      <small>密钥只用于请求所填地址。请核对域名，使用限额密钥或自管网关。仅本地或自定义免鉴权服务可留空。</small>
+      <label>助手指令（随会话保存在本机）<textarea rows="3" id="system" placeholder="例如，作为图形学导师，用小例子解释每个概念。"></textarea></label>
+      <label class="ag-check"><input type="checkbox" id="stream" checked>流式显示回复</label>
+      <label class="ag-check"><input type="checkbox" id="tools">允许调用本地计算器（Chat 协议，最多追加两次请求）</label>
+      <small>浏览器直接请求供应商。若服务不允许跨域，请填写可供浏览器访问的兼容网关地址。网站后台不转发请求。</small>
+      <details id="bridge-guide"><summary>跨域受限时，如何使用本机转接？</summary>
+        <p>在可信电脑上<a href="/agent/quanpu_bridge.py" download>下载转接脚本</a>，用 Python 3.10+ 运行 <code>python quanpu_bridge.py</code>。按提示在终端输入供应商完整接口和密钥。</p>
+        <p>在此选择「本机转接」，选择同一协议，填写模型 ID 和终端显示的临时口令。若浏览器提示本地网络权限，请核对后授权。按 Ctrl+C 停止。</p>
+      </details>
+      <p id="config-error" role="alert"></p>
+      <button class="primary">应用配置</button>
+    </form>
+  </dialog>
+  <noscript>请启用 JavaScript 以使用 Agent。</noscript>
+</section>
+{{- $style := resources.Get "css/agent.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+{{- $app := resources.Get "js/agent/main.js" | js.Build (dict "minify" true "target" "es2022") | fingerprint }}
+<script type="module" src="{{ $app.RelPermalink }}" integrity="{{ $app.Data.Integrity }}"></script>
+{{ end }}

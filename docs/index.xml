@@ -16,6 +16,13 @@
       <description>移动、旋转并堆叠落下的方块。连续消行可获得连击加分。</description>
     </item>
     <item>
+      <title>Agent 对话</title>
+      <link>https://quanpu.wang/tools/agent/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/agent/</guid>
+      <description>接入国内外模型或本地推理服务，自定义助手指令，会话记录保存在本机。</description>
+    </item>
+    <item>
       <title>计算器</title>
       <link>https://quanpu.wang/tools/calculator/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
