@@ -322,6 +322,7 @@ function drawModels() {
     refresh.onclick = ()=>fetchGroup(entry)
     head.append(label,refresh)
     group.append(head)
+    if (entry.warning) group.append(node('small',entry.warning))
     let count = 0
     for (const [model,name] of names) {
       if (!(o.provider+' '+name+' '+model).toLowerCase().includes(q)) continue
@@ -350,7 +351,7 @@ function drawModels() {
       count++
     }
     if (!count && !entry.busy) group.append(node('small','没有匹配的模型'))
-    if (entry.warning) group.append(node('small',entry.warning))
+
     list.append(group)
   }
   if (!groups.length) list.append(node('p','还没有配置供应商，请先在设置中添加。'))
