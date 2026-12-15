@@ -1,5 +1,5 @@
 import { remember, restore, forget } from './keys.js'
-import { initPicker } from './models.js'
+import { initPicker, listModels } from './models.js'
 import {presets, endpoint, complete} from './api.js'
 
 const $ = id => document.getElementById(id)
@@ -177,7 +177,7 @@ function controls() {
   if (!$('trace').hidden) trace()
 
   const o = chat.options
-  $('config').textContent = o.provider + ' · ' + o.model + ' ⌄'
+  $('config').textContent = o.model + ' ⌄'
   $('target').textContent = new URL(o.endpoint).host + (o.tools?' · 计算器':'') + (active()?'':' · 待配置密钥')
   $('setup').hidden = !!active()
   $('welcome').hidden = !$('trace').hidden || !!chat.messages.length
@@ -297,7 +297,113 @@ function edit() {
   guide()
   $('settings').showModal()
 }
-$('setup').onclick = $('config').onclick = edit
+$('setup').onclick = edit
+const switcher = $('switcher')
+let lookup
+function drawModels() {
+  const q = $('filter-models').value.trim().toLowerCase()
+  const list = $('quick-list')
+  list.replaceChildren()
+  const current = scope(chat.options)
+  const groups = [...credentials].sort(([a],[b])=>Number(b===current)-Number(a===current))
+  for (const [id,entry] of groups) {
+    const o = entry.options
+    const names = new Map(entry.rows)
+    for (const model of [o.model,id===current && chat.options.model]) {
+      if (model && !names.has(model)) names.set(model,model)
+    }
+    const group = node('section','')
+    const head = node('div','')
+    head.className = 'ag-row'
+    const label = node('small',o.provider+' · '+new URL(o.endpoint).host)
+    label.title = address(o)
+    const refresh = node('button',entry.busy?'获取中…':entry.rows?'刷新':'获取列表')
+    refresh.disabled = !!entry.busy
+    refresh.onclick = ()=>fetchGroup(entry)
+    head.append(label,refresh)
+    group.append(head)
+    let count = 0
+    for (const [model,name] of names) {
+      if (!(o.provider+' '+name+' '+model).toLowerCase().includes(q)) continue
+      const selected = current===id && model===chat.options.model
+      const item = node('button',name)
+      item.className = 'quick-option'
+      item.setAttribute('aria-pressed',String(selected))
+      item.onclick = async()=>{
+        if (running || item.disabled) return
+        if (chat.messages.length && address(o)!==address(chat.options) &&
+          !confirm('继续对话会将当前历史发送给 '+o.provider+'（'+address(o)+'）。确认切换？')) return
+        const next = {...chat.options,provider:o.provider,protocol:o.protocol,endpoint:o.endpoint,model,tools:o.protocol==='chat' && chat.options.tools}
+        entry.options = {...next,system:''}
+        chat.options = next
+        switcher.close()
+        save()
+        controls()
+        notice('已切换到 '+o.provider+' · '+model)
+        $('prompt').focus()
+        if (entry.saved) {
+          try { await remember(id,entry.value,next) }
+          catch { notice('模型已切换，但未能保存为默认模型。',true) }
+        }
+      }
+      group.append(item)
+      count++
+    }
+    if (!count && !entry.busy) group.append(node('small','没有匹配的模型'))
+    if (entry.warning) group.append(node('small',entry.warning))
+    list.append(group)
+  }
+  if (!groups.length) list.append(node('p','还没有配置供应商，请先在设置中添加。'))
+}
+async function fetchGroup(entry) {
+  const controller = new AbortController()
+  const session = lookup
+  session.addEventListener('abort',()=>controller.abort(),{once:true})
+  const timer = setTimeout(()=>controller.abort(),30000)
+  entry.busy = true
+  entry.warning = ''
+  drawModels()
+  try {
+    const result = await listModels(entry.options,entry.value,controller.signal)
+    if (!session.aborted) Object.assign(entry,result)
+  } catch {
+    if (!session.aborted) entry.warning = '无法获取列表，仍可使用已配置的模型。'
+  } finally {
+    clearTimeout(timer)
+    if (!session.aborted) { entry.busy = false; drawModels() }
+  }
+}
+$('config').onclick = ()=>{
+  const controller = new AbortController()
+  lookup = controller.signal
+  switcher.onclose = ()=>{
+    controller.abort()
+    for (const entry of credentials.values()) entry.busy = false
+    $('quick-list').replaceChildren()
+  }
+  $('filter-models').value = ''
+  const current = credentials.get(scope(chat.options))
+  if (current && !current.rows) fetchGroup(current)
+  else drawModels()
+  const rect = $('config').getBoundingClientRect()
+  switcher.style.right = Math.max(10,Math.min(innerWidth-390,innerWidth-rect.right))+'px'
+  switcher.style.bottom = Math.min(innerHeight*.25,innerHeight-rect.top+6)+'px'
+  switcher.showModal()
+}
+$('filter-models').oninput = drawModels
+$('filter-models').onkeydown = e=>{
+  if (e.key==='Enter' && !e.isComposing) {
+    e.preventDefault()
+    $('quick-list').querySelector('.quick-option')?.click()
+  }
+}
+$('close-switch').onclick = ()=>switcher.close()
+$('manage').onclick = ()=>{ switcher.close(); edit() }
+switcher.onclick = e=>{if (e.target===switcher) {
+  const r = switcher.getBoundingClientRect()
+  if (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) switcher.close()
+}}
+
 $('cancel').onclick = ()=>$('settings').close()
 $('settings').onclose = ()=>{ $('key').value = '' }
 $('provider').onchange = ()=>{
@@ -329,7 +435,7 @@ $('profile').onsubmit = async event=>{
     } catch {
       throw Error(saved ? '保存密钥失败，请允许本地存储或取消勾选后重试。' : '移除密钥失败，请检查本地存储权限。')
     } finally { $('profile').inert = false }
-    credentials.set(id,{value:key,saved})
+    credentials.set(id,{value:key,saved,options:{...o,system:''}})
     chat.options = o
     save()
     controls()
@@ -426,7 +532,7 @@ async function start() {
   $('preferences').disabled = $('config').disabled = $('setup').disabled = true
   try {
     const keys = await restore()
-    for (const {id,value} of keys) credentials.set(id,{value,saved:true})
+    for (const {id,value,options} of keys) credentials.set(id,{value,options,saved:true})
     if (keys.length) chat = make(keys[0].options)
   } catch { $('remember').checked = false }
   $('config').disabled = $('setup').disabled = false

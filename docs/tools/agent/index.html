@@ -224,7 +224,7 @@
     <aside id="sidebar">
       <div class="ag-row brand"><h1><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 2 30 10 16 18 2 10Z M2 16l14 8 14-8M2 22l14 8 14-8"/></svg>幻域 Agent</h1><button id="collapse" aria-label="折叠会话栏">◧</button></div>
       <button id="fresh">⊕　新会话</button>
-      <button id="preferences">⚙　模型与助手</button>
+      <button id="preferences">⚙　设置</button>
       <a href="/tools/">←　返回工具</a>
       <div class="ag-row group-title">工作区<button id="search-toggle" aria-label="搜索会话"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg></button></div>
       <input type="search" id="search-chat" aria-label="搜索本地会话" placeholder="搜索本地会话" hidden>
@@ -245,7 +245,7 @@
         <div id="welcome">
           <svg width="46" height="46" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M16 2 30 10 16 18 2 10Z M2 16l14 8 14-8M2 22l14 8 14-8"/></svg>
           <h2>有什么可以帮你？</h2>
-          <button id="setup" class="primary">配置模型与密钥</button>
+          <button id="setup" class="primary">设置供应商</button>
           <div id="starters"><button>解释一段代码</button><button>比较两种方案</button><button>制定学习计划</button></div>
         </div>
         <div id="messages"></div>
@@ -257,7 +257,7 @@
           <textarea id="prompt" rows="2" required placeholder="发送消息，Shift + Enter 换行" aria-label="消息"></textarea>
           <div class="ag-row">
             <select id="mode" aria-label="对话模式"><option value="chat">聊天模式</option><option value="calc">计算器模式</option></select>
-            <button type="button" id="config" title="配置供应商、模型和指令">配置模型</button>
+            <button type="button" id="config" title="切换模型" aria-haspopup="dialog">配置模型</button>
             <button id="send" aria-label="发送" class="primary" disabled>↑</button><button type="button" id="stop" aria-label="停止" hidden>■</button>
           </div>
         </form>
@@ -276,10 +276,18 @@
       <button>关闭</button>
     </form>
   </dialog>
+  <dialog id="switcher" aria-label="切换模型">
+    <div class="ag-row">
+      <input id="filter-models" type="search" placeholder="搜索模型或 ID" aria-label="搜索模型" autofocus>
+      <button id="close-switch" aria-label="关闭">×</button>
+    </div>
+    <div id="quick-list"></div>
+    <button id="manage">⚙　管理供应商</button>
+  </dialog>
   <dialog id="settings" aria-labelledby="settings-title">
     <form id="profile" autocomplete="off">
-      <div class="ag-row"><h2 id="settings-title">模型与助手</h2><button type="button" id="cancel">取消</button></div>
-      <label>供应商<select id="provider"></select></label>
+      <div class="ag-row"><h2 id="settings-title">设置</h2><button type="button" id="cancel">取消</button></div>
+      <label>模型供应商<select id="provider"></select></label>
       <label>接口协议<select id="protocol"><option value="chat">OpenAI Chat Completions</option><option value="responses">OpenAI Responses</option><option value="claude">Anthropic Messages</option></select></label>
       <label>API 地址（Base URL 或完整接口）<input type="url" id="endpoint" required placeholder="https://example.com/v1" spellcheck="false"></label>
       <small id="provider-tip"></small>
@@ -290,7 +298,7 @@
       </div>
       <small id="key-tip">点击应用配置后保存。请核对域名，共用电脑请取消勾选。能使用此浏览器配置的人也能使用已保存的密钥。</small>
       <div id="picker">
-        <label for="model">模型 ID 或接入点 ID</label>
+        <label for="model">默认模型或接入点 ID</label>
         <div class="ag-row">
           <input id="model" required maxlength="256" placeholder="搜索或填写 ID" spellcheck="false" role="combobox" aria-autocomplete="list" aria-controls="model-menu" aria-expanded="false" aria-describedby="model-info">
           <button type="button" id="fetch-models">获取模型</button>
@@ -313,8 +321,8 @@
   </dialog>
   <noscript>请启用 JavaScript 以使用 Agent。</noscript>
 </section>
-<link rel="stylesheet" href="/css/agent.min.bdc5902b1829d1af58158d66a8ab36178c368ee18f77757367e9129fca70fe74.css" integrity="sha256-vcWQKxgp0a9YFY1mqKs2F4w2juGPd3VzZ&#43;kSn8pw/nQ=">
-<script type="module" src="/js/agent/main.c23493c46892b5d20670efe36abc75584d0ec3c63a1ae7ded49568281123b5f4.js" integrity="sha256-wjSTxGiStdIGcO/jarx1WE0Ow8Y6Gufe1JVoKBEjtfQ="></script>
+<link rel="stylesheet" href="/css/agent.min.ef0e91ff30f8fd7abea10ae9899d778a2255e5a35140d15bfc43a8072d1b21b7.css" integrity="sha256-7w6R/zD4/Xq&#43;oQrpiZ13iiJV5aNRQNFb/EOoBy0bIbc=">
+<script type="module" src="/js/agent/main.cb843e1747fd2700a1792cd50282119ebf57502d4626323445eeec2891406a2c.js" integrity="sha256-y4Q&#43;F0f9JwCheSzVAoIRnr9XUC1GJjI0Re7sKJFAaiw="></script>
 
     </main>
     
