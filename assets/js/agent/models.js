@@ -1,5 +1,36 @@
 import { endpoint } from './api.js'
 
+// Text generation IDs from https://docs.volcengine.com/docs/ark/model-list (2026-12-15).
+// Public entries do not indicate account permissions.
+const arkTextModels = [
+  'doubao-seed-evolving',
+  'doubao-seed-2-1-pro-260915',
+  'doubao-seed-2-1-lite-260915',
+  'doubao-seed-2-1-turbo-260628',
+  'deepseek-v4-1-flash-261017',
+  'deepseek-v4-pro-ga-260813',
+  'glm-5-4-261123',
+  'kimi-k3-1-pro-261024',
+  'doubao-seed-2-1-pro-260628',
+  'doubao-seed-2-0-lite-260428',
+  'doubao-seed-2-0-mini-260428',
+  'doubao-seed-2-0-pro-260215',
+  'doubao-seed-character-260628',
+  'doubao-seed-character-251128',
+  'doubao-seed-translation-250915',
+  'deepseek-v4-1-flash-260910',
+  'deepseek-v4-1-flash-economy-261017',
+  'deepseek-v4-flash-ga-260731',
+  'glm-5-3-flash-260828',
+  'glm-5-2-260617',
+]
+function arkCatalog() {
+  return {
+    rows:arkTextModels.map(id=>[id,id.startsWith('doubao-')?'豆包 · '+id:id]),
+    warning:'方舟账号列表不可用，显示内置公开目录，未验证密钥或开通权限。ep- 接入点可手填或通过本机转接获取。'
+  }
+}
+
 function readPage(page) {
   const entries = Array.isArray(page) ? page : page?.data ?? page?.models ?? page?.items
   if (!Array.isArray(entries)) throw Error('未识别的模型列表格式，请核对 API 地址。')
@@ -22,7 +53,15 @@ export async function listModels(options, key, signal) {
   const rows = new Map(), cursors = new Set()
   let warning = ''
   for (;;) {
-    const response = await fetch(url.href,{headers,signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'})
+    const ark = url.href === 'https://ark.cn-beijing.volces.com/api/v3/models'
+    let response
+    try {
+      response = await fetch(url.href,{headers,signal,credentials:'omit',cache:'no-store',redirect:'error',referrerPolicy:'no-referrer'})
+    } catch (error) {
+      if (ark && !signal.aborted && error instanceof TypeError) return arkCatalog()
+      throw error
+    }
+    if (ark && response.status === 404) return arkCatalog()
     if (!response.ok) {
       const reason = {401:'请检查密钥或临时口令。',403:'缺少查看模型的权限。',404:'服务未提供此列表接口，请检查 API 地址。',429:'请求过于频繁，请稍后再试。',501:'请下载新版转接脚本并重启。'}
       throw Error('HTTP '+response.status+' · '+(reason[response.status] || '列表接口请求失败。'))
@@ -71,7 +110,7 @@ export function initPicker(needsKey) {
   function choose(item) {
     input.value = item.dataset.id
     close()
-    info.textContent = '已选择 '+input.value
+    info.textContent = '已选择 '+input.value+' '+warning
     input.focus()
   }
   function show(query='') {
@@ -88,7 +127,7 @@ export function initPicker(needsKey) {
       menu.append(option)
     }
     const count = menu.childElementCount
-    info.textContent = (count ? (q ? '匹配 '+count+' / '+rows.length+' 项。' : '已获取 '+count+' 项，输入关键词筛选。') :
+    info.textContent = (count ? (q ? '匹配 '+count+' / '+rows.length+' 项。' : '共 '+count+' 项，输入关键词筛选。') :
       '无匹配项，可直接填写 ID。') + warning
     menu.hidden = !count
     menu.scrollTop = 0
