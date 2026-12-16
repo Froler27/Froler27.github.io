@@ -1,0 +1,80 @@
+{{ define "main" }}
+<section class="tool-page raw-viewer" id="raw-viewer">
+  <a class="tool-back" href="{{ "tools/" | relURL }}">返回工具</a>
+  <header class="page-header tool-heading">
+    <h1>{{ .Title }}</h1>
+    <p>打开裸像素数据，按字节偏移查看文件里的每张图。文件在本机解码。</p>
+  </header>
+  <div class="raw-file">
+    <button class="raw-primary" id="raw-open" type="button">打开本地文件</button>
+    <input id="raw-file" class="raw-file-input" type="file" tabindex="-1">
+    <button id="raw-demo" type="button">载入示例</button>
+    <span id="raw-filename">也可拖入一个文件</span>
+  </div>
+  <div class="raw-workspace">
+    <aside class="raw-card raw-controls" aria-label="图像布局">
+      <div class="raw-section-head">
+        <h2>文件内的图像</h2>
+        <button type="button" id="raw-add" title="复制参数，以当前 Offset + Pitch × 高度为新起点，可手动修改">＋ 下一张</button>
+      </div>
+      <div id="raw-frames" aria-label="选择图像"></div>
+      <p class="raw-help">下一张会复制布局并按 Pitch × 高度前进。图像之间有额外间距时，可手动改 Offset。</p>
+      <form id="raw-layout">
+        <label>图像名称<input id="raw-name" type="text" maxlength="64"></label>
+        <div class="raw-fields">
+          <label>宽度（像素）<input id="raw-width" value="256" inputmode="numeric" autocomplete="off"></label>
+          <label>高度（像素）<input id="raw-height" value="256" inputmode="numeric" autocomplete="off"></label>
+          <label>行 Pitch（字节）<input id="raw-pitch" placeholder="留空为紧密排列" autocomplete="off"></label>
+          <label>Offset（字节）<input id="raw-offset" value="0" autocomplete="off"></label>
+        </div>
+        <div class="raw-help">Pitch 是相邻行起点的距离，Offset 从文件开头计。可输入十进制或 <code>0x</code> 十六进制。</div>
+        <label>像素格式<select id="raw-format"></select></label>
+        <label id="raw-fields-label" hidden>位域（低位 → 高位）<input id="raw-bitfields" value="R:10,G:10,B:10,A:2" spellcheck="false" maxlength="95">
+          <small><code>X</code> 表示填充位。每像素总位宽为 8、16、24 或 32。</small></label>
+        <div class="raw-fields">
+          <label>字节序<select id="raw-endian"><option value="le">小端</option><option value="be">大端</option></select></label>
+          <label>行顺序<select id="raw-order"><option value="top">从上到下</option><option value="bottom">从下到上</option></select></label>
+        </div>
+        <div class="raw-section-head">
+          <button class="raw-primary" id="raw-render" type="submit">解码预览</button>
+          <button id="raw-remove" type="button" disabled>移除此图</button>
+        </div>
+      </form>
+      <p id="raw-status" role="status">请打开本地文件，或载入示例。</p>
+      <a id="raw-preview-link" href="#raw-preview" hidden>跳到图像预览 ↓</a>
+    </aside>
+    <section class="raw-card raw-preview" id="raw-preview" aria-label="图像预览">
+      <div class="raw-preview-head">
+        <div><h2>图像预览</h2><p id="raw-summary">尚未解码</p></div>
+        <div class="raw-actions">
+          <select id="raw-channel" aria-label="显示通道">
+            <option value="opaque">RGB</option><option value="rgba">RGBA</option>
+            <option value="r">R 通道</option><option value="g">G 通道</option>
+            <option value="b">B 通道</option><option value="a">A 通道</option>
+          </select>
+          <select id="raw-scale" aria-label="预览缩放">
+            <option value="fit">适合窗口</option><option value="1">100%</option>
+            <option value="2">200%</option><option value="4">400%</option><option value="8">800%</option>
+          </select>
+        </div>
+      </div>
+      <div class="raw-stage" id="raw-stage">
+        <p id="raw-empty">打开文件并设置像素布局后，即可预览。</p>
+        <canvas id="raw-canvas" aria-label="解码后的图像" hidden></canvas>
+      </div>
+      <div class="raw-preview-foot">
+        <output id="raw-pixel" aria-label="像素位置">移动到图像上查看像素与文件地址</output>
+        <div class="raw-actions">
+          <button id="raw-png" type="button" disabled>导出 PNG</button>
+          <button id="raw-jpg" type="button" disabled>导出 JPG</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="raw-note">适用于无文件头的像素数据和 GPU dump。浮点通道按 0–1 范围预览。导出使用当前显示的通道。压缩纹理、相机 RAW 和含分块或平面布局的格式需要先转换。</p>
+  <noscript><p>请启用 JavaScript 以在本地解码图像。</p></noscript>
+</section>
+{{- $style := resources.Get "css/raw-viewer.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+<script type="module" src="{{ "js/raw-viewer/page.mjs" | relURL }}"></script>
+{{ end }}

@@ -42,5 +42,12 @@
       <guid>https://quanpu.wang/tools/model-viewer/</guid>
       <description>在浏览器里旋转、缩放和检查 3D 模型，支持 GLB、glTF、OBJ、STL 和 PLY。文件无需上传。</description>
     </item>
+    <item>
+      <title>RAW 图像查看器</title>
+      <link>https://quanpu.wang/tools/raw-viewer/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/raw-viewer/</guid>
+      <description>在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。</description>
+    </item>
   </channel>
 </rss>
