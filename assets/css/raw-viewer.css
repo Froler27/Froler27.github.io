@@ -46,3 +46,6 @@
 }
 #raw-preview-link { color: var(--accent); text-decoration: underline; justify-self: start; }
 @media(min-width:761px) { #raw-preview-link { display: none; } }
+.raw-help summary { cursor: pointer; color: var(--accent); }
+.raw-help p { margin-top: 5px; }
+#raw-resolved { font-variant-numeric: tabular-nums; border-left: 2px solid var(--accent); padding-inline-start: 8px; }
