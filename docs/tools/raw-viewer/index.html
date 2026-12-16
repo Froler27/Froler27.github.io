@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh" dir="auto" data-theme="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>RAW 图像查看器 | 幻域 · 渲染笔记</title>
+<meta name="keywords" content="">
+<meta name="description" content="在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。">
+<meta name="author" content="Froler27">
+<link rel="canonical" href="https://quanpu.wang/tools/raw-viewer/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.9eb4074b657cd47aaaa007618b0a5e369ca8ea304781012ce84fb0b53b357129.css" integrity="sha256-nrQHS2V81HqqoAdhiwpeNpyo6jBHgQEs6E&#43;wtTs1cSk=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://quanpu.wang/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://quanpu.wang/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://quanpu.wang/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://quanpu.wang/apple-touch-icon.png">
+<link rel="mask-icon" href="https://quanpu.wang/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="zh" href="https://quanpu.wang/tools/raw-viewer/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+                color-scheme: dark;
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .toc {
+                background: var(--entry);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else if (localStorage.getItem("pref-theme") === "light") {
+       document.querySelector("html").dataset.theme = 'light';
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.querySelector("html").dataset.theme = 'dark';
+    } else {
+        document.querySelector("html").dataset.theme = 'light';
+    }
+
+</script><script>document.documentElement.classList.add("js");</script><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f8ff">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#05080f">
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/css/tools.min.727aed7c73645f26b0aea99f9f899bc2f2594f91b1fe32c30b4741239c3e7982.css" integrity="sha256-cnrtfHNkXyawrqmfn4mbwvJZT5Gx/jLDC0dBI5w&#43;eYI=">
+<meta property="og:url" content="https://quanpu.wang/tools/raw-viewer/">
+  <meta property="og:site_name" content="幻域 · 渲染笔记">
+  <meta property="og:title" content="RAW 图像查看器">
+  <meta property="og:description" content="在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。">
+  <meta property="og:locale" content="zh_cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="tools">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="RAW 图像查看器">
+  <meta name="twitter:description" content="在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "工具",
+      "item": "https://quanpu.wang/tools/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "RAW 图像查看器",
+      "item": "https://quanpu.wang/tools/raw-viewer/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "RAW 图像查看器",
+  "name": "RAW 图像查看器",
+  "description": "在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。",
+  "keywords": [
+    
+  ],
+  "articleBody": "",
+  "wordCount" : "0",
+  "inLanguage": "zh",
+  "datePublished": "0001-01-01T00:00:00Z",
+  "dateModified": "0001-01-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "Froler27"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://quanpu.wang/tools/raw-viewer/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "幻域 · 渲染笔记",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://quanpu.wang/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="wide" id="top">
+    <a class="skip-link" href="#main">跳到正文</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
+    <header class="header">
+    <nav class="header-nav">
+        <div class="logo">
+            <a href="https://quanpu.wang/" accesskey="h" title="幻域 · 渲染笔记 (Alt + H)">
+                    <img src="https://quanpu.wang/images/logo.svg" alt="" aria-label="logo"
+                        height="34">幻域 · 渲染笔记</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" class="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg class="moon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg class="sun" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu" class="menu">
+            <li>
+                <a href="https://quanpu.wang/posts/" title="知识讲解">
+                    <span>知识讲解</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/games/" title="游戏">
+                    <span>游戏</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/models/" title="模型">
+                    <span>模型</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/knowledge/" title="图谱">
+                    <span>图谱</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/history/games/" title="游戏、渲染与 AI 发展脉络">
+                    <span>脉络</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tools/" aria-current="location" title="工具">
+                    <span>工具</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/tags/" title="标签">
+                    <span>标签</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/search/" title="搜索 (Alt &#43; /)" accesskey=/>
+                    <span>搜索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://quanpu.wang/about/" title="关于">
+                    <span>关于</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main" id="main">
+<section class="tool-page raw-viewer" id="raw-viewer">
+  <a class="tool-back" href="/tools/">返回工具</a>
+  <header class="page-header tool-heading">
+    <h1>RAW 图像查看器</h1>
+    <p>打开裸像素数据，按字节偏移查看文件里的每张图。文件在本机解码。</p>
+  </header>
+  <div class="raw-file">
+    <button class="raw-primary" id="raw-open" type="button">打开本地文件</button>
+    <input id="raw-file" class="raw-file-input" type="file" tabindex="-1">
+    <button id="raw-demo" type="button">载入示例</button>
+    <span id="raw-filename">也可拖入一个文件</span>
+  </div>
+  <div class="raw-workspace">
+    <aside class="raw-card raw-controls" aria-label="图像布局">
+      <div class="raw-section-head">
+        <h2>文件内的图像</h2>
+        <button type="button" id="raw-add" title="复制参数，以当前 Offset + Pitch × 高度为新起点，可手动修改">＋ 下一张</button>
+      </div>
+      <div id="raw-frames" aria-label="选择图像"></div>
+      <p class="raw-help">下一张会复制布局并按 Pitch × 高度前进。图像之间有额外间距时，可手动改 Offset。</p>
+      <form id="raw-layout">
+        <label>图像名称<input id="raw-name" type="text" maxlength="64"></label>
+        <div class="raw-fields">
+          <label>宽度（像素）<input id="raw-width" value="256" inputmode="numeric" autocomplete="off"></label>
+          <label>高度（像素）<input id="raw-height" value="256" inputmode="numeric" autocomplete="off"></label>
+          <label>行 Pitch（字节）<input id="raw-pitch" placeholder="留空为紧密排列" autocomplete="off"></label>
+          <label>Offset（字节）<input id="raw-offset" value="0" autocomplete="off"></label>
+        </div>
+        <div class="raw-help">Pitch 是相邻行起点的距离，Offset 从文件开头计。可输入十进制或 <code>0x</code> 十六进制。</div>
+        <label>像素格式<select id="raw-format"></select></label>
+        <label id="raw-fields-label" hidden>位域（低位 → 高位）<input id="raw-bitfields" value="R:10,G:10,B:10,A:2" spellcheck="false" maxlength="95">
+          <small><code>X</code> 表示填充位。每像素总位宽为 8、16、24 或 32。</small></label>
+        <div class="raw-fields">
+          <label>字节序<select id="raw-endian"><option value="le">小端</option><option value="be">大端</option></select></label>
+          <label>行顺序<select id="raw-order"><option value="top">从上到下</option><option value="bottom">从下到上</option></select></label>
+        </div>
+        <div class="raw-section-head">
+          <button class="raw-primary" id="raw-render" type="submit">解码预览</button>
+          <button id="raw-remove" type="button" disabled>移除此图</button>
+        </div>
+      </form>
+      <p id="raw-status" role="status">请打开本地文件，或载入示例。</p>
+      <a id="raw-preview-link" href="#raw-preview" hidden>跳到图像预览 ↓</a>
+    </aside>
+    <section class="raw-card raw-preview" id="raw-preview" aria-label="图像预览">
+      <div class="raw-preview-head">
+        <div><h2>图像预览</h2><p id="raw-summary">尚未解码</p></div>
+        <div class="raw-actions">
+          <select id="raw-channel" aria-label="显示通道">
+            <option value="opaque">RGB</option><option value="rgba">RGBA</option>
+            <option value="r">R 通道</option><option value="g">G 通道</option>
+            <option value="b">B 通道</option><option value="a">A 通道</option>
+          </select>
+          <select id="raw-scale" aria-label="预览缩放">
+            <option value="fit">适合窗口</option><option value="1">100%</option>
+            <option value="2">200%</option><option value="4">400%</option><option value="8">800%</option>
+          </select>
+        </div>
+      </div>
+      <div class="raw-stage" id="raw-stage">
+        <p id="raw-empty">打开文件并设置像素布局后，即可预览。</p>
+        <canvas id="raw-canvas" aria-label="解码后的图像" hidden></canvas>
+      </div>
+      <div class="raw-preview-foot">
+        <output id="raw-pixel" aria-label="像素位置">移动到图像上查看像素与文件地址</output>
+        <div class="raw-actions">
+          <button id="raw-png" type="button" disabled>导出 PNG</button>
+          <button id="raw-jpg" type="button" disabled>导出 JPG</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="raw-note">适用于无文件头的像素数据和 GPU dump。浮点通道按 0–1 范围预览。导出使用当前显示的通道。压缩纹理、相机 RAW 和含分块或平面布局的格式需要先转换。</p>
+  <noscript><p>请启用 JavaScript 以在本地解码图像。</p></noscript>
+</section>
+<link rel="stylesheet" href="/css/raw-viewer.min.13f1d8b8a624f1edd1535eeb7b2c5824eda834489b2303cf4a8ee8439b1a186e.css" integrity="sha256-E/HYuKYk8e3RU17reyxYJO2oNEibIwPPSo7oQ5saGG4=">
+<script type="module" src="/js/raw-viewer/page.mjs"></script>
+
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2026 <a href="https://quanpu.wang/">幻域 · 渲染笔记</a></span> · 
+        <a href="/privacy/">隐私与访问统计</a> · 
+
+    
+    
+    <span>
+        Powered by
+        <a href="https://gohugo.io/?utm_source=papermod" rel="noopener" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" id="top-link" class="top-link hidden" aria-label="go to top" title="Go to Top (Alt + G)" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round" class="feather feather-chevrons-up">
+        <polyline points="17 11 12 6 7 11"></polyline>
+        <polyline points="17 18 12 13 7 18"></polyline>
+    </svg>
+</a>
+<script defer src="/js/custom/site.6b88e051b26e72b9a7e34c2968f450be106dbe079194e862c9c7156a4285a14e.js"></script>
+<script defer src="/js/custom/analytics.b501f09b187642ab47a8be6f597dae2579475fd7193d41b4feb8e9f67f04cd5c.js" integrity="sha256-tQHwmxh2QqtHqL5vWX2uJXlHX9cZPUG0/rjp9n8EzVw="></script>
+
+
+<script>
+    let menu = document.getElementById('menu');
+    if (menu) {
+        
+        const scrollPosition = localStorage.getItem("menu-scroll-position");
+        if (scrollPosition) {
+            menu.scrollLeft = parseInt(scrollPosition, 10);
+        }
+        
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var toplink = document.getElementById("top-link");
+    window.onscroll = function () {
+        const scrollThreshold = window.innerHeight;
+        if (document.body.scrollTop > scrollThreshold || document.documentElement.scrollTop > scrollThreshold) {
+            toplink.classList.remove("hidden");
+        } else {
+            toplink.classList.add("hidden");
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        const html = document.querySelector("html");
+        if (html.dataset.theme === "dark") {
+            html.dataset.theme = 'light';
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            html.dataset.theme = 'dark';
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = '复制';
+
+        function copyingDone() {
+            copybutton.innerHTML = '已复制！';
+            setTimeout(() => {
+                copybutton.innerHTML = '复制';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
