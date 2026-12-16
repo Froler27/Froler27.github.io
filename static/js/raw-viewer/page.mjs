@@ -9,7 +9,7 @@ const fresh = () => ({
   name: '图 1', width: '256', height: '256', pitch: '', offset: '0',
   format: 'RGBA8888', bitfields: 'R:10,G:10,B:10,A:2', endian: 'le', order: 'top'
 })
-let file, worker, result
+let file, worker, result, renderTimer
 let frames = [fresh()]
 let selected = 0
 let nextNumber = 2
@@ -66,11 +66,13 @@ function select(index, auto = true) {
 }
 
 function invalidate(text) {
+  clearTimeout(renderTimer)
+  clearMeasurement()
   worker?.terminate()
   worker = undefined
   result = undefined
   canvas.width = canvas.height = 1
-  canvas.hidden = true
+  get('image').hidden = true
   get('empty').hidden = false
   get('empty').textContent = text
   get('pixel').textContent = emptyPixel
@@ -97,10 +99,12 @@ function render() {
         const { width, height, offset, pitch } = result.spec
         canvas.width = width
         canvas.height = height
+        image.style.setProperty('--width', width)
+        image.style.setProperty('--height', height)
         paint()
         get('empty').hidden = true
-        canvas.hidden = false
-        zoom()
+        get('image').hidden = false
+        fitOrPlace()
         const name = frames[selected].name || '当前图像'
         get('summary').textContent = name + ' · ' + width + ' × ' + height + ' · Offset ' + hex(offset)
         get('png').disabled = get('jpg').disabled = false
@@ -133,26 +137,15 @@ function paint() {
   context.putImageData(new ImageData(shown, width, height), 0, 0)
 }
 
-function zoom() {
-  if (!result) return
-  const { width, height } = result.spec
-  const value = get('scale').value
-  const scale = value === 'fit' ? Math.min(stage.clientWidth / width, stage.clientHeight / height) : Number(value)
-  canvas.style.width = Math.max(1, Math.floor(width * scale)) + 'px'
-  canvas.style.height = Math.max(1, Math.floor(height * scale)) + 'px'
-}
-
 function open(newFile, demoFrames) {
   file = newFile
-  frames = demoFrames || [fresh()]
-  nextNumber = frames.length + 1
+  if (demoFrames) {
+    frames = demoFrames
+    nextNumber = frames.length + 1
+  }
   get('filename').textContent = file.name + ' · ' + number(file.size) + ' 字节'
   if (demoFrames) select(0)
-  else {
-    select(0, false)
-    invalidate('设置宽高、格式、Pitch 和 Offset，再点击解码预览。')
-    status('已打开本地文件。请按实际布局填写参数。')
-  }
+  else select(selected)
 }
 
 for (const key of fields) {
@@ -166,8 +159,10 @@ for (const key of fields) {
     } else {
       syncFormat()
       showResolved()
-      invalidate('参数已修改，点击解码预览。')
-      status('等待按新参数解码。')
+      if (file) {
+        invalidate('正在应用参数…')
+        renderTimer = setTimeout(render, 220)
+      }
     }
   }
 }
@@ -215,22 +210,142 @@ window.addEventListener('drop', event => {
   else status('一次请选择一个 RAW 文件。', true)
 })
 get('channel').onchange = paint
-get('scale').onchange = zoom
-new ResizeObserver(zoom).observe(stage)
-canvas.onpointermove = event => {
+const image = get('image')
+const selection = get('selection')
+const measure = get('measure')
+const scaleControl = get('scale')
+const view = { scale: 1, x: 0, y: 0 }
+let gesture, measurement
+function clearMeasurement() {
+  gesture = measurement = undefined
+  selection.hidden = measure.hidden = true
+  stage.classList.remove('dragging')
+}
+function place() {
+  image.style.setProperty('--pixel', view.scale + 'px')
+  image.style.left = view.x + 'px'
+  image.style.top = view.y + 'px'
+  get('grid').hidden = view.scale < 8
+  scaleControl.options[0].textContent = Math.round(view.scale * 100) + '%'
+}
+function fitOrPlace() {
   if (!result) return
-  const { spec, pixels } = result
+  if (scaleControl.value !== 'custom') {
+    const { width, height } = result.spec
+    view.scale = scaleControl.value === 'fit'
+      ? Math.min(stage.clientWidth / width, stage.clientHeight / height)
+      : Number(scaleControl.value)
+    view.x = (stage.clientWidth - width * view.scale) / 2
+    view.y = (stage.clientHeight - height * view.scale) / 2
+  }
+  place()
+}
+scaleControl.onchange = fitOrPlace
+new ResizeObserver(fitOrPlace).observe(stage)
+stage.addEventListener('wheel', event => {
+  if (!result) return
+  event.preventDefault()
+  const rect = stage.getBoundingClientRect()
+  const x = event.clientX - rect.left, y = event.clientY - rect.top
+  const delta = event.deltaY * (event.deltaMode ? 16 : 1)
+  const next = Math.max(Math.min(view.scale, 0.02), Math.min(64, view.scale * Math.exp(-delta * .0016)))
+  const ratio = next / view.scale
+  view.x = x - (x - view.x) * ratio
+  view.y = y - (y - view.y) * ratio
+  view.scale = next
+  scaleControl.value = 'custom'
+  place()
+}, { passive: false })
+function pixelAt(event, clamp = false) {
+  if (!result) return
   const rect = canvas.getBoundingClientRect()
-  const x = Math.floor((event.clientX - rect.left) * spec.width / rect.width)
-  const y = Math.floor((event.clientY - rect.top) * spec.height / rect.height)
-  if (x < 0 || x >= spec.width || y < 0 || y >= spec.height) return
+  const { width, height } = result.spec
+  const x = Math.floor((event.clientX - rect.left) * width / rect.width)
+  const y = Math.floor((event.clientY - rect.top) * height / rect.height)
+  if (clamp) return { x: Math.max(0, Math.min(x, width - 1)), y: Math.max(0, Math.min(y, height - 1)) }
+  if (x >= 0 && x < width && y >= 0 && y < height) return { x, y }
+}
+function showMeasurement(end) {
+  const { x, y } = measurement.start
+  const width = Math.abs(x - end.x) + 1, height = Math.abs(y - end.y) + 1
+  selection.style.setProperty('--left', Math.min(x, end.x))
+  selection.style.setProperty('--top', Math.min(y, end.y))
+  selection.style.setProperty('--width', width)
+  selection.style.setProperty('--height', height)
+  selection.hidden = measure.hidden = false
+  measure.textContent = width + ' × ' + height + ' px · ' + number(width * height) +
+    ' 像素 · 两点距离 ' + Math.hypot(x - end.x, y - end.y).toFixed(2) + ' px'
+}
+get('pan').onclick = () => {
+  const on = get('pan').getAttribute('aria-pressed') !== 'true'
+  get('pan').setAttribute('aria-pressed', String(on))
+  stage.classList.toggle('panning', on)
+}
+stage.onpointerdown = event => {
+  if (!result || gesture || ![0, 1, 2].includes(event.button)) return
+  const pan = event.button !== 0 || event.altKey || get('pan').getAttribute('aria-pressed') === 'true'
+  const start = pixelAt(event)
+  if (!pan && !start) return
+  event.preventDefault()
+  stage.focus({preventScroll:true})
+  stage.setPointerCapture(event.pointerId)
+  gesture = { id: event.pointerId, pan, x: event.clientX - view.x, y: event.clientY - view.y }
+  if (pan) stage.classList.add('dragging')
+  else {
+    measurement = { start }
+    showMeasurement(start)
+  }
+}
+stage.onpointermove = event => {
+  if (!result) return
+  if (gesture?.id === event.pointerId) {
+    if (gesture.pan) {
+      view.x = event.clientX - gesture.x
+      view.y = event.clientY - gesture.y
+      scaleControl.value = 'custom'
+      place()
+    } else showMeasurement(pixelAt(event, true))
+  }
+  const pixel = pixelAt(event)
+  if (!pixel) { get('pixel').textContent = emptyPixel; return }
+  const { x, y } = pixel
+  const { spec, pixels } = result
   const pos = (y * spec.width + x) * 4
   const row = spec.bottomUp ? spec.height - 1 - y : y
   const offset = spec.offset + row * spec.pitch + x * spec.bytes
   get('pixel').textContent = '(' + x + ', ' + y + ') · RGBA8 ' +
     pixels.slice(pos, pos + 4).join(', ') + ' · ' + hex(offset)
 }
-canvas.onpointerleave = () => { get('pixel').textContent = emptyPixel }
+stage.onlostpointercapture = event => {
+  if (gesture?.id === event.pointerId) {
+    gesture = undefined
+    stage.classList.remove('dragging')
+  }
+}
+stage.oncontextmenu = event => { if (result) event.preventDefault() }
+stage.onpointerleave = () => { get('pixel').textContent = emptyPixel }
+stage.onkeydown = event => { if (event.key === 'Escape') clearMeasurement() }
+const preview = get('preview')
+function updateFullscreen() {
+  const open = document.fullscreenElement === preview || preview.classList.contains('raw-expanded')
+  get('fullscreen').textContent = open ? '退出全屏' : '全屏'
+}
+get('fullscreen').onclick = async () => {
+  if (document.fullscreenElement === preview) await document.exitFullscreen()
+  else if (preview.classList.contains('raw-expanded')) preview.classList.remove('raw-expanded')
+  else {
+    try { await preview.requestFullscreen() }
+    catch { preview.classList.add('raw-expanded') }
+  }
+  updateFullscreen()
+}
+document.addEventListener('fullscreenchange', updateFullscreen)
+window.addEventListener('keydown', event => {
+  if (event.key === 'Escape') {
+    preview.classList.remove('raw-expanded')
+    updateFullscreen()
+  }
+})
 
 function exportImage(extension) {
   if (!result) return

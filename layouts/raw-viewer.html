@@ -43,7 +43,7 @@
           <label>行顺序<select id="raw-order"><option value="top">从上到下</option><option value="bottom">从下到上</option></select></label>
         </div>
         <div class="raw-section-head">
-          <button class="raw-primary" id="raw-render" type="submit">解码预览</button>
+          <span class="raw-help">参数有效时自动预览</span>
           <button id="raw-remove" type="button" disabled>移除此图</button>
         </div>
       </form>
@@ -59,17 +59,24 @@
             <option value="r">R 通道</option><option value="g">G 通道</option>
             <option value="b">B 通道</option><option value="a">A 通道</option>
           </select>
+          <button id="raw-pan" type="button" aria-pressed="false">平移</button>
+          <button id="raw-fullscreen" type="button">全屏</button>
           <select id="raw-scale" aria-label="预览缩放">
-            <option value="fit">适合窗口</option><option value="1">100%</option>
+            <option value="custom" hidden>自定义</option><option value="fit" selected>适合窗口</option><option value="1">100%</option>
             <option value="2">200%</option><option value="4">400%</option><option value="8">800%</option>
           </select>
         </div>
       </div>
-      <div class="raw-stage" id="raw-stage">
+      <div class="raw-stage" id="raw-stage" tabindex="0" aria-label="图像视口，滚轮缩放，左键拖动测量，中键拖动平移">
         <p id="raw-empty">打开文件并设置像素布局后，即可预览。</p>
-        <canvas id="raw-canvas" aria-label="解码后的图像" hidden></canvas>
+        <div id="raw-image" hidden>
+          <canvas id="raw-canvas" aria-label="解码后的图像"></canvas>
+          <div id="raw-grid"></div>
+          <div id="raw-selection" hidden></div>
+        </div>
       </div>
       <div class="raw-preview-foot">
+        <output id="raw-measure" aria-label="像素测量" hidden></output>
         <output id="raw-pixel" aria-label="像素位置">移动到图像上查看像素与文件地址</output>
         <div class="raw-actions">
           <button id="raw-png" type="button" disabled>导出 PNG</button>
@@ -78,6 +85,7 @@
       </div>
     </section>
   </div>
+  <p class="raw-note">滚轮缩放，左键拖动测量像素。按住中键或开启「平移」后拖动可移动图像。</p>
   <p class="raw-note">适用于无文件头的像素数据和 GPU dump。浮点通道按 0–1 范围预览。导出使用当前显示的通道。压缩纹理、相机 RAW 和含分块或平面布局的格式需要先转换。</p>
   <noscript><p>请启用 JavaScript 以在本地解码图像。</p></noscript>
 </section>
