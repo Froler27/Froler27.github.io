@@ -1,3 +1,5 @@
+import { evaluateInteger, splitBitfields } from './expression.mjs'
+
 const formats = Object.fromEntries([
   ['RGBA8888', 4, 'RGBA'], ['BGRA8888', 4, 'BGRA'],
   ['ARGB8888', 4, 'ARGB'], ['ABGR8888', 4, 'ABGR'],
@@ -13,23 +15,15 @@ const formats = Object.fromEntries([
 
 export const formatNames = Object.keys(formats)
 
-function integer(value, label) {
-  const normalized = String(value).trim()
-  if (!/^(?:[0-9]+|0x[0-9a-f]+)$/i.test(normalized) || !Number.isSafeInteger(Number(normalized))) {
-    throw Error(label + '须为非负整数，可用 0x 开头的十六进制。')
-  }
-  return Number(normalized)
-}
-
 function packedFields(source) {
   let shift = 0
   const used = new Set()
   const fields = []
-  for (const item of source.toUpperCase().split(',')) {
-    const match = /^([RGBAX])\s*:\s*(\d+)$/.exec(item.trim())
+  for (const item of splitBitfields(source)) {
+    const match = /^([RGBAX])\s*:\s*(.+)$/i.exec(item.trim())
     if (!match) throw Error('位域请用 R:10,G:10,B:10,A:2 这样的格式。')
-    const [, channel, width] = match
-    const bits = Number(width)
+    const channel = match[1].toUpperCase()
+    const bits = evaluateInteger(match[2], channel + ' 位宽')
     if (bits < 1 || shift + bits > 32) throw Error('每个通道至少 1 位，每像素最多 32 位。')
     if (channel !== 'X') {
       if (used.has(channel)) throw Error('位域不能重复指定同一个颜色通道。')
@@ -42,28 +36,51 @@ function packedFields(source) {
   return { fields, bytes: shift / 8 }
 }
 
-export function layout(frame, size = Number.MAX_SAFE_INTEGER) {
-  const width = integer(frame.width, '宽度')
-  const height = integer(frame.height, '高度')
-  const offset = integer(frame.offset, 'Offset')
-  if (!width || !height) throw Error('宽度和高度必须大于 0。')
-  if (width > 16384 || height > 16384 || width * height > 16777216) {
-    throw Error('单张图像上限为 1677 万像素，宽高分别不超过 16384。')
-  }
+export function layout(frame, size) {
   const format = formats[frame.format]
   if (!formatNames.includes(frame.format)) throw Error('请选择受支持的像素格式。')
   const packed = frame.format === '自定义位域'
     ? packedFields(frame.bitfields)
     : format.bits && packedFields(format.bits)
   const bytes = packed ? packed.bytes : format.bytes
+  const labels = {width: '宽度', height: '高度', pitch: 'Pitch', offset: 'Offset'}
+  const aliases = {w:'width', h:'height', stride:'pitch', width:'width', height:'height', pitch:'pitch', offset:'offset'}
+  const computed = new Map()
+  const evaluating = new Set()
+  function resolve(name) {
+    const variable = name.toLowerCase()
+    if (variable === 'bpp') return bytes
+    if (variable === 'rowbytes') return BigInt(resolve('width')) * BigInt(bytes)
+    if (variable === 'filesize') {
+      if (size === undefined) throw Error('请先打开文件再使用 fileSize。')
+      return size
+    }
+    const key = Object.hasOwn(aliases, variable) && aliases[variable]
+    if (!key) throw Error('未知变量 ' + name + '。')
+    if (computed.has(key)) return computed.get(key)
+    if (evaluating.has(key)) throw Error('循环引用，请检查 ' + labels[key] + '。')
+    evaluating.add(key)
+    const value = key === 'pitch' && !String(frame.pitch).trim()
+      ? evaluateInteger('rowBytes', labels[key], resolve) : evaluateInteger(frame[key], labels[key], resolve)
+    evaluating.delete(key)
+    computed.set(key, value)
+    return value
+  }
+  const width = resolve('width')
+  const height = resolve('height')
+  if (!width || !height) throw Error('宽度和高度必须大于 0。')
+  if (width > 16384 || height > 16384 || width * height > 16777216) {
+    throw Error('单张图像上限为 1677 万像素，宽高分别不超过 16384。')
+  }
+  const offset = resolve('offset')
   const rowBytes = width * bytes
-  const pitch = String(frame.pitch).trim() ? integer(frame.pitch, 'Pitch') : rowBytes
+  const pitch = resolve('pitch')
   if (pitch < rowBytes) throw Error('Pitch 至少需要 ' + rowBytes + ' 字节，才能容纳一整行像素。')
-  const end = offset + (height - 1) * pitch + rowBytes
-  if (!Number.isSafeInteger(end) || end > size) {
+  const end = BigInt(offset) + BigInt(height - 1) * BigInt(pitch) + BigInt(rowBytes)
+  if (end > BigInt(size ?? Number.MAX_SAFE_INTEGER)) {
     throw Error('图像超出文件范围。请检查尺寸、Pitch、Offset 和像素格式。')
   }
-  return { width, height, offset, bytes, pitch, rowBytes, end, format, packed,
+  return { width, height, offset, bytes, pitch, rowBytes, end: Number(end), format, packed,
     littleEndian: frame.endian !== 'be', bottomUp: frame.order === 'bottom' }
 }
 

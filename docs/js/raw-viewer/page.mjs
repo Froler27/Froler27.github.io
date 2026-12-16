@@ -45,12 +45,23 @@ function syncFormat() {
   get('fields-label').hidden = get('format').value !== '自定义位域'
 }
 
+function showResolved() {
+  const output = get('resolved')
+  try {
+    const { width, height, pitch, offset } = layout(frames[selected], file?.size)
+    output.textContent = width + ' × ' + height + ' · Pitch ' + number(pitch) + ' B · Offset ' + hex(offset)
+  } catch (error) {
+    output.textContent = error.message
+  }
+}
+
 function select(index, auto = true) {
   selected = index
   const frame = frames[index]
   for (const key of fields) get(key).value = frame[key]
   syncFormat()
   frameList()
+  showResolved()
   if (auto && file) render()
 }
 
@@ -154,6 +165,7 @@ for (const key of fields) {
         result.spec.width + ' × ' + result.spec.height + ' · Offset ' + hex(result.spec.offset)
     } else {
       syncFormat()
+      showResolved()
       invalidate('参数已修改，点击解码预览。')
       status('等待按新参数解码。')
     }
@@ -166,9 +178,9 @@ get('layout').addEventListener('change', event => {
 })
 get('add').onclick = () => {
   try {
-    const { offset, pitch, height } = layout(frames[selected])
-    const nextOffset = offset + pitch * height
-    if (!Number.isSafeInteger(nextOffset)) throw Error('下一张图的 Offset 超出可用数值范围。')
+    const { offset, pitch, height } = layout(frames[selected], file.size)
+    const nextOffset = BigInt(offset) + BigInt(pitch) * BigInt(height)
+    if (nextOffset > BigInt(Number.MAX_SAFE_INTEGER)) throw Error('下一张图的 Offset 超出可用数值范围。')
     frames.splice(selected + 1, 0, { ...frames[selected], name: '图 ' + nextNumber++, offset: hex(nextOffset) })
     select(selected + 1)
   } catch (error) { status(error.message, true) }

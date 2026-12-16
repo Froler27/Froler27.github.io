@@ -22,15 +22,22 @@
       <form id="raw-layout">
         <label>图像名称<input id="raw-name" type="text" maxlength="64"></label>
         <div class="raw-fields">
-          <label>宽度（像素）<input id="raw-width" value="256" inputmode="numeric" autocomplete="off"></label>
-          <label>高度（像素）<input id="raw-height" value="256" inputmode="numeric" autocomplete="off"></label>
-          <label>行 Pitch（字节）<input id="raw-pitch" placeholder="留空为紧密排列" autocomplete="off"></label>
-          <label>Offset（字节）<input id="raw-offset" value="0" autocomplete="off"></label>
+          <label>宽度（像素）<input id="raw-width" value="256" maxlength="160" spellcheck="false" autocomplete="off"></label>
+          <label>高度（像素）<input id="raw-height" value="256" maxlength="160" spellcheck="false" autocomplete="off"></label>
+          <label>行 Pitch（字节）<input id="raw-pitch" placeholder="例如 align(rowBytes, 256)" maxlength="160" spellcheck="false" autocomplete="off"></label>
+          <label>Offset（字节）<input id="raw-offset" value="0" maxlength="160" spellcheck="false" autocomplete="off"></label>
         </div>
-        <div class="raw-help">Pitch 是相邻行起点的距离，Offset 从文件开头计。可输入十进制或 <code>0x</code> 十六进制。</div>
+        <div class="raw-help">Pitch 和 Offset 均以字节计。Pitch 留空时按紧密排列计算。</div>
+        <details class="raw-help">
+          <summary>表达式与变量</summary>
+          <p>可用十进制、<code>0x</code> 十六进制、括号及 <code>+ - * / %</code>。<code>%</code> 表示取余，最终结果须为非负整数。</p>
+          <p><code>width</code> / <code>height</code> 是宽高，<code>bpp</code> 是每像素字节数，<code>rowBytes</code> 是有效行字节数。也可引用 <code>pitch</code>、<code>offset</code> 和 <code>fileSize</code>。</p>
+          <p>例如 Pitch 填 <code>align(rowBytes, 256)</code> 可按 256 字节向上对齐。Offset 填 <code>0x80 + pitch * height</code> 可跳过文件头和前一张同尺寸图像。</p>
+        </details>
+        <p id="raw-resolved" class="raw-help"></p>
         <label>像素格式<select id="raw-format"></select></label>
-        <label id="raw-fields-label" hidden>位域（低位 → 高位）<input id="raw-bitfields" value="R:10,G:10,B:10,A:2" spellcheck="false" maxlength="95">
-          <small><code>X</code> 表示填充位。每像素总位宽为 8、16、24 或 32。</small></label>
+        <label id="raw-fields-label" hidden>位域（低位 → 高位）<input id="raw-bitfields" value="R:10,G:10,B:10,A:2" spellcheck="false" maxlength="160">
+          <small><code>X</code> 表示填充位。位宽可写算式。每像素总位宽为 8、16、24 或 32。</small></label>
         <div class="raw-fields">
           <label>字节序<select id="raw-endian"><option value="le">小端</option><option value="be">大端</option></select></label>
           <label>行顺序<select id="raw-order"><option value="top">从上到下</option><option value="bottom">从下到上</option></select></label>
