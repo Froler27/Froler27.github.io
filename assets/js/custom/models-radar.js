@@ -52,6 +52,7 @@
         open: "all",
         lab: "all",
         includeRetired: false,
+        officialOnly: false,
         seriesMode: "all",
         seriesSel: new Set(),
         dateFrom: "",
@@ -155,6 +156,7 @@
     /* ---------------- 筛选 ---------------- */
     function matches(model) {
         if (model.retired && !state.includeRetired) return false;
+        if (state.officialOnly && model.cnySource !== "official") return false;
         if (state.country === "cn" && model.country !== "CN") return false;
         if (state.country === "overseas" && model.country === "CN") return false;
         if (state.open === "open" && !model.open) return false;
@@ -204,6 +206,7 @@
         if (el) {
             const parts = [`当前显示 ${list.length} 个模型`];
             if (state.includeRetired) parts.push("含已退役");
+            if (state.officialOnly) parts.push("只看官方人民币价");
             if (state.seriesMode !== "all" && state.seriesSel.size) {
                 parts.push(state.seriesMode === "include" ? `只看 ${state.seriesSel.size} 个系列` : `排除 ${state.seriesSel.size} 个系列`);
             }
@@ -1116,6 +1119,8 @@
         if (labSelect) labSelect.value = state.lab;
         const retired = $("#models-retired");
         if (retired) retired.checked = state.includeRetired;
+        const officialOnly = $("#models-official-only");
+        if (officialOnly) officialOnly.checked = state.officialOnly;
         const dominated = $("#models-dominated");
         if (dominated) dominated.checked = state.showDominated;
         const oldIndex = $("#models-old-index");
@@ -1204,6 +1209,15 @@
     if (retired) {
         retired.addEventListener("change", () => {
             state.includeRetired = retired.checked;
+            state.page = 1;
+            renderAll();
+        });
+    }
+
+    const officialOnly = $("#models-official-only");
+    if (officialOnly) {
+        officialOnly.addEventListener("change", () => {
+            state.officialOnly = officialOnly.checked;
             state.page = 1;
             renderAll();
         });
@@ -1317,6 +1331,7 @@
                 open: "all",
                 lab: "all",
                 includeRetired: false,
+                officialOnly: false,
                 seriesMode: "all",
                 dateFrom: "",
                 dateTo: "",
