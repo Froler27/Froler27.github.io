@@ -9,10 +9,19 @@
     } catch (error) {
         return;
     }
+    function normalizeSearch(value) {
+        return String(value || "")
+            .toLowerCase()
+            .replace(/[^\p{L}\p{N}.]+/gu, " ")
+            .replace(/\s+/g, " ")
+            .trim();
+    }
     const models = (data.models || []).map((model) => ({
         ...model,
         seriesId: model.seriesId || `${model.lab}-other`,
-        _search: `${model.name} ${model.labLabel || ""} ${model.product || ""} ${model.series || ""} ${model.subseries || ""} ${model.country === "CN" ? "国内" : "海外"}`.toLowerCase(),
+        _search: normalizeSearch(
+            `${model.name} ${model.labLabel || ""} ${model.product || ""} ${model.series || ""} ${model.subseries || ""} ${model.country === "CN" ? "国内" : "海外"} ${model.open ? "开源" : "闭源"}`
+        ),
     }));
     if (!models.length) return;
     const byId = new Map(models.map((model) => [model.id, model]));
@@ -161,7 +170,11 @@
             if (state.dateFrom && model.release < state.dateFrom) return false;
             if (state.dateTo && model.release > state.dateTo) return false;
         }
-        if (state.q && !model._search.includes(state.q)) return false;
+        if (state.q) {
+            const compactQuery = state.q.replace(/\s+/g, "");
+            const compactHaystack = model._search.replace(/\s+/g, "");
+            if (!model._search.includes(state.q) && !compactHaystack.includes(compactQuery)) return false;
+        }
         return true;
     }
 
@@ -1134,7 +1147,7 @@
         query.addEventListener("input", () => {
             window.clearTimeout(timer);
             timer = window.setTimeout(() => {
-                state.q = query.value.trim().toLowerCase();
+                state.q = normalizeSearch(query.value);
                 state.page = 1;
                 renderAll();
             }, 120);
