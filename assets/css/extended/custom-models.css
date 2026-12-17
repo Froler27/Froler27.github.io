@@ -1713,3 +1713,18 @@ html:not(.models-ready) .models-controls {
         font-size: 15px;
     }
 }
+
+/* 窄屏：压缩模型列，让发布时间、上下文、输入价尽量在首屏可见 */
+@media (max-width: 760px) {
+    .models-table th:nth-child(2),
+    .models-table td:nth-child(2) {
+        min-width: 140px;
+        width: 140px;
+        max-width: 140px;
+        white-space: normal;
+    }
+
+    .models-table td:nth-child(2) {
+        box-shadow: 1px 0 0 var(--border);
+    }
+}
