@@ -283,16 +283,17 @@ body.is-scrolled .header::after {
     }
 
     .menu a {
-        --menu-inset: 8px;
-        font-size: 13px;
+        --menu-inset: 4px;
+        padding: 0 var(--menu-inset);
+        font-size: 12px;
     }
 
 }
 
 @media screen and (max-width: 420px) {
     .menu a {
-        --menu-inset: 5px;
-        font-size: 12px;
+        --menu-inset: 3px;
+        font-size: 11.5px;
     }
 }
 

@@ -708,13 +708,26 @@ body.models-body {
 }
 
 .models-table-legend {
-    display: flex;
-    align-items: center;
-    gap: 6px;
+    display: block;
     margin: -2px 0 10px;
     color: var(--secondary);
     font-family: var(--font-mono);
     font-size: 9.5px;
+    line-height: 2;
+}
+
+.models-table-scroll-hint {
+    display: none;
+    margin: 0 0 8px;
+    color: var(--secondary);
+    font-family: var(--font-mono);
+    font-size: 10px;
+}
+
+@media (max-width: 760px) {
+    .models-table-scroll-hint {
+        display: block;
+    }
 }
 
 .models-table tbody tr.is-latest {
