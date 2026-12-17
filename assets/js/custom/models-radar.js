@@ -1056,6 +1056,32 @@
         drawer.setAttribute("aria-hidden", "false");
         drawer.inert = false;
         if (!wasOpen) $("#models-drawer-close")?.focus();
+        drawer.scrollTop = 0;
+        updateDrawerNav();
+    }
+
+    function drawerNeighbors() {
+        const list = sortModels(filteredModels());
+        const index = state.detailId ? list.findIndex((model) => model.id === state.detailId) : -1;
+        return { list, index };
+    }
+
+    function stepDrawer(delta) {
+        const { list, index } = drawerNeighbors();
+        if (index < 0) return;
+        const next = list[index + delta];
+        if (next) openDrawer(next.id);
+    }
+
+    function updateDrawerNav() {
+        const prev = $("#models-drawer-prev");
+        const next = $("#models-drawer-next");
+        if (!prev || !next) return;
+        const { list, index } = drawerNeighbors();
+        prev.disabled = index <= 0;
+        next.disabled = index < 0 || index >= list.length - 1;
+        prev.title = index > 0 ? `上一个：${list[index - 1].name}（←）` : "已是第一个";
+        next.title = index >= 0 && index < list.length - 1 ? `下一个：${list[index + 1].name}（→）` : "已是最后一个";
     }
 
     function closeDrawer() {
@@ -1064,6 +1090,7 @@
         drawer.setAttribute("aria-hidden", "true");
         drawer.inert = true;
         state.detailId = null;
+        updateDrawerNav();
         if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     }
 
@@ -1143,6 +1170,7 @@
         renderRankList();
         renderCompare();
         renderTable();
+        updateDrawerNav();
     }
 
     /* ---------------- 事件绑定 ---------------- */
@@ -1364,8 +1392,19 @@
     }
 
     $("#models-drawer-close")?.addEventListener("click", closeDrawer);
+    $("#models-drawer-prev")?.addEventListener("click", () => stepDrawer(-1));
+    $("#models-drawer-next")?.addEventListener("click", () => stepDrawer(1));
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && state.detailId) closeDrawer();
+        if (!state.detailId || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
+        if (event.key === "ArrowLeft") {
+            event.preventDefault();
+            stepDrawer(-1);
+        } else if (event.key === "ArrowRight") {
+            event.preventDefault();
+            stepDrawer(1);
+        }
     });
 
     let resizeTimer = 0;

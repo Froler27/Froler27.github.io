@@ -1245,7 +1245,7 @@ body.models-body {
     position: fixed;
     top: 0;
     right: 0;
-    z-index: 60;
+    z-index: 130;
     width: min(440px, 94vw);
     height: 100dvh;
     overflow-y: auto;
@@ -1281,6 +1281,36 @@ body.models-body {
     font-family: var(--font-mono);
     font-size: 10px;
     line-height: 1.6;
+}
+
+.models-drawer-actions {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+}
+
+.models-drawer-step {
+    flex: none;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--secondary);
+    font-size: 15px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.models-drawer-step:hover:not(:disabled) {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
+.models-drawer-step:disabled {
+    opacity: 0.35;
+    cursor: default;
 }
 
 .models-drawer-close {
