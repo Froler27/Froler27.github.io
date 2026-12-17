@@ -114,6 +114,11 @@ const RELEASE_OVERRIDES = {
   "mistral|Pixtral Large 2502": { release: "2025-02-01", releasePrecision: "month" },
 };
 
+// 同一型号被不同来源以“带日期/不带日期”的名字收录时合并，避免重复条目
+const MODEL_ALIASES = [
+  { lab: "xai", from: "Grok Build 0.1", to: "Grok Build 0.1 0616" },
+];
+
 const MODEL_PROVIDER_INFO = {  "MiMo-V2.6-Flash-MOPD": {
     provider: "Featherless（OpenRouter）",
     providerUrl: "https://openrouter.ai/xiaomi/mimo-v2.6-flash-mopd",
@@ -894,6 +899,22 @@ async function main() {
       for (const [field, value] of Object.entries(scores)) {
         if (rec[field] == null && value != null) rec[field] = value;
       }
+    }
+  }
+
+  if (MODEL_ALIASES.length) {
+    for (const alias of MODEL_ALIASES) {
+      const entries = [...map.entries()];
+      const fromEntry = entries.find(([, rec]) => rec.lab === alias.lab && rec.name === alias.from);
+      const toEntry = entries.find(([, rec]) => rec.lab === alias.lab && rec.name === alias.to);
+      if (!fromEntry || !toEntry) continue;
+      const from = fromEntry[1];
+      const to = toEntry[1];
+      for (const [field, value] of Object.entries(from)) {
+        if (value == null || value === "") continue;
+        if (to[field] == null || to[field] === "") to[field] = value;
+      }
+      map.delete(fromEntry[0]);
     }
   }
 

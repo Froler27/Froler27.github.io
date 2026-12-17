@@ -52,4 +52,5 @@ hugo --cleanDestinationDir
 - 数据抓取失败时脚本会非零退出，保留旧 `data/models.json`；定时任务不应在失败时提交空数据。
 - 价格和榜单会随官方调整变化；页面显示的是抓取时的快照，具体以来源为准。
 - 官网链接检查：`node scripts/models/check-official-links.mjs` 会检查所有国内/国际 API 官网和官方价格页；401/403/429 视为登录或风控，网络超时单独标注，只有 404/410/5xx 才以非零退出。定时任务在价格检查后运行，发现明确断链就更新 `LAB_INFO` 或 `LAB_PRICE_URL`。
-- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，随后运行 `node scripts/models/check-price-changes.mjs` 对比 HEAD 检查官方人民币价、换算价、美元价、汇率和新增/移除型号，再运行 `node scripts/models/check-official-links.mjs` 检查官网链接；有变动时在提交信息和汇报中列出，然后重建 `docs/` 并推送。
+- 数据质量检查：`node scripts/models/check-data-quality.mjs` 校验重复型号、缺失字段、非法/未来发布日期、每个系列是否有最新标记、`models-cny.json` 覆盖是否命中、以及名称年份/月码与实际发布日期矛盾等；错误非零退出，可疑日期列为警告。已知日期异常写在 `RELEASE_OVERRIDES`（如 Pixtral Large 2502 的上架时间不能当发布日期），重复别名写在 `MODEL_ALIASES`（如 Grok Build 0.1 与 0.1 0616 合并）。
+- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，随后运行 `node scripts/models/check-price-changes.mjs` 对比 HEAD 检查官方人民币价、换算价、美元价、汇率和新增/移除型号，再运行 `node scripts/models/check-official-links.mjs` 检查官网链接与 `node scripts/models/check-data-quality.mjs` 检查数据质量；有变动时在提交信息和汇报中列出，然后重建 `docs/` 并推送。
