@@ -34,6 +34,7 @@ pagination.pagerSize = 10
   mainSections = ["posts"]
   author = "Froler27"
   description = "实时渲染 / 图形学 / 跨平台工程的笔记与实验"
+  images = ["/images/brand/og-1200x630.png"]
   keywords = ["实时渲染", "图形学", "GPU", "Vulkan", "Shader", "渲染管线"]
   DateFormat = "2006-01-02"
   defaultTheme = "auto"

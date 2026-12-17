@@ -75,8 +75,10 @@
   <meta property="og:locale" content="zh_cn">
   <meta property="og:type" content="article">
     <meta property="article:section" content="concepts">
+      <meta property="og:image" content="https://quanpu.wang/images/brand/og-1200x630.png">
 
-  <meta name="twitter:card" content="summary">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://quanpu.wang/images/brand/og-1200x630.png">
   <meta name="twitter:title" content="GPU 蒙皮缓存">
   <meta name="twitter:description" content="GPU 蒙皮缓存把变形顶点写入缓冲区，使后续绘制可以直接复用。">
 
@@ -108,7 +110,7 @@
   "articleBody": "要点 UE 的 Compute Skin Cache 可缓存位置和法线、切线相关的结果，并交给绘制路径使用。 是否启用取决于引擎配置、渲染路径、网格和可用内存。 例子 阴影 Pass 和颜色 Pass 使用相同姿态时，可以从同一份缓存读取变形位置。\n易错点 缓存有构建与存储成本。分析收益时应测量 GPU 时间、写带宽和被省掉的重复变形。\n参考资料 Epic · Skeletal Mesh Rendering Paths ",
   "wordCount" : "25",
   "inLanguage": "zh",
-  "datePublished": "0001-01-01T00:00:00Z",
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
   "dateModified": "0001-01-01T00:00:00Z",
   "author":{
     "@type": "Person",
