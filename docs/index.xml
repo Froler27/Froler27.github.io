@@ -11,7 +11,7 @@
     </image>
     <generator>Hugo</generator>
     <language>zh-cn</language>
-    <lastBuildDate>Tue, 20 Oct 2026 00:00:00 +0800</lastBuildDate>
+    <lastBuildDate>Thu, 17 Dec 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://quanpu.wang/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Agent 对话</title>
@@ -105,6 +105,16 @@
 &lt;/ol&gt;
 &lt;p&gt;&lt;strong&gt;写作原则&lt;/strong&gt;：能贴代码就贴代码，能给数字就给数字，能复现就写清复现步骤。
 不写&amp;quot;某某技术浅析&amp;quot;这类读完什么也没留下的文章。&lt;/p&gt;
+&lt;h2 id=&#34;站内还有什么&#34;&gt;站内还有什么&lt;/h2&gt;
+&lt;p&gt;除了文章，这里还有一些可以直接用的东西：&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/models/&#34;&gt;模型雷达&lt;/a&gt; —— 主流厂商与国内模型的成本、智能指数、榜单和发布时间对比，支持官方人民币价筛选和并排对比&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/knowledge/&#34;&gt;知识图谱&lt;/a&gt; —— 按关系探索图形学与实时渲染概念，每个节点直达对应讲解&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/tools/&#34;&gt;全部工具&lt;/a&gt; —— RAW 图像查看器、Shader Lab、本地模型查看器、Device Link、计算器、Agent 对话&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/games/&#34;&gt;浏览器游戏&lt;/a&gt; —— 可以直接开一局的小游戏&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/history/&#34;&gt;发展脉络&lt;/a&gt; —— 渲染、游戏与 AI 的关键节点梳理&lt;/li&gt;
+&lt;li&gt;&lt;a href=&#34;https://quanpu.wang/privacy/&#34;&gt;隐私与访问统计&lt;/a&gt; —— 自建访问统计的说明和关闭入口&lt;/li&gt;
+&lt;/ul&gt;
 &lt;h2 id=&#34;关注方向&#34;&gt;关注方向&lt;/h2&gt;
 &lt;ul&gt;
 &lt;li&gt;实时全局光照（ReSTIR / 路径追踪 / 采样与重采样）&lt;/li&gt;
