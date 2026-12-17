@@ -26,7 +26,7 @@
 | `layouts/_partials/extend_footer.html` | 交互脚本打包加载（Hero / 图谱 / 模型雷达脚本按页面条件加载） |
 | `assets/js/custom/search-query.js` | 搜索页读取 `?q=` 自动填充并触发结果；404 页搜索框提交后直接进入结果 |
 | `layouts/_default/404.html` | 中文 404 页：返回首页、模型雷达、知识讲解、工具、游戏和搜索入口 |
-| `layouts/_partials/templates/schema_json.html` | 覆盖主题 JSON-LD：首页 Organization、文章 BlogPosting、概念 DefinedTerm、工具/游戏 WebApplication、其它 WebPage，不输出零日期 |
+| `layouts/_partials/templates/schema_json.html` | 覆盖主题 JSON-LD：首页 Organization + WebSite（含 `SearchAction` 指向 `/search/?q=`）、文章 BlogPosting、概念 DefinedTerm、工具/游戏 WebApplication、其它 WebPage，不输出零日期 |
 
 > 注意：`resources.Match "css/extended/*.css"` 按文件名升序拼接，实际顺序是
 > `custom-article` → `custom-base` → `custom-graph` → `custom-header` → `custom-home` → `custom-models`。

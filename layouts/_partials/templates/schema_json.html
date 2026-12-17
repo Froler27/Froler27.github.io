@@ -15,6 +15,23 @@
   "sameAs": [{{ range $i, $e := $sameAs }}{{ if $i }}, {{ end }}{{ $e | jsonify | safeJS }}{{ end }}]
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": {{ site.Title | jsonify | safeJS }},
+  "url": {{ site.Home.Permalink | jsonify | safeJS }},
+  "inLanguage": {{ site.Language.Lang | default "zh" | jsonify | safeJS }},
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": {{ (printf "%s?q={search_term_string}" ("search/" | absURL)) | jsonify | safeJS }}
+    },
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
 {{- else if (or .IsPage .IsSection) }}
 {{/* BreadcrumbList */}}
 {{- $url := replace .Parent.Permalink (printf "%s" site.Home.Permalink) "" }}
