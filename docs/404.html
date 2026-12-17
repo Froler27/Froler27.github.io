@@ -199,11 +199,73 @@
         line-height: 1.85;
     }
 
+    .notfound-search {
+        display: flex;
+        gap: 8px;
+        max-width: 520px;
+        margin-top: 24px;
+    }
+
+    .notfound-search input {
+        flex: 1;
+        min-width: 0;
+        min-height: 44px;
+        padding: 9px 14px;
+        border: 1px solid var(--border-strong);
+        border-radius: 10px;
+        background: var(--entry);
+        color: var(--primary);
+        font: inherit;
+        font-size: 14px;
+    }
+
+    .notfound-search input::placeholder {
+        color: var(--secondary);
+        opacity: 0.85;
+    }
+
+    .notfound-search input:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    .notfound-search button {
+        flex: 0 0 auto;
+        min-height: 44px;
+        padding: 9px 18px;
+        border: 1px solid var(--accent);
+        border-radius: 10px;
+        background: var(--accent);
+        color: #04131f;
+        font: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .notfound-search button:hover {
+        filter: brightness(1.08);
+    }
+
+    :root[data-theme="light"] .notfound-search button {
+        border-color: var(--accent-deep);
+        background: var(--accent-deep);
+        color: #fff;
+    }
+
+    @media (prefers-color-scheme: light) {
+        :root[data-theme="auto"] .notfound-search button {
+            border-color: var(--accent-deep);
+            background: var(--accent-deep);
+            color: #fff;
+        }
+    }
+
     .notfound-links {
         display: flex;
         flex-wrap: wrap;
         gap: 10px;
-        margin-top: 28px;
+        margin-top: 24px;
     }
 
     .notfound-links a {
@@ -306,6 +368,11 @@
     <p class="notfound-eyebrow">404 · LOST IN RENDER</p>
     <h1 id="notfound-title">这个页面走丢了</h1>
     <p class="notfound-lead">地址不存在，可能已经移动、改名或删除。可以回到首页，或者从下面的入口继续浏览。</p>
+    <form class="notfound-search" action="/search/" method="get" role="search">
+        <label class="visually-hidden" for="notfound-q">搜索站内内容</label>
+        <input id="notfound-q" name="q" type="search" placeholder="搜索文章、模型、工具…" autocomplete="off">
+        <button type="submit">搜索</button>
+    </form>
     <nav class="notfound-links" aria-label="常用入口">
         <a class="notfound-primary" href="/">返回首页</a>
         <a href="/models/">模型雷达</a>
