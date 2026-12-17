@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "计算着色器",
+  "@type": "DefinedTerm",
   "name": "计算着色器",
   "description": "计算着色器通过 Dispatch 运行通用的 GPU 并行任务。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 蒙皮时可以让多个线程分别处理顶点，并把结果写入独立缓冲区。 后续 Pass 使用这份缓冲区前，要正确声明资源依赖并处理同步。 例子 动画更新后发一次蒙皮 Dispatch，随后阴影和主渲染读取同一份变形顶点。\n易错点 缓存结果会增加内存和写带宽。只有一次绘制时，逐绘制计算可能更合适。\n",
-  "wordCount" : "10",
+  "url": "https://quanpu.wang/concepts/compute-shader/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/compute-shader/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }

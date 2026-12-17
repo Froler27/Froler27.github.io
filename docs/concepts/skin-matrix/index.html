@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "蒙皮矩阵",
+  "@type": "DefinedTerm",
   "name": "蒙皮矩阵",
   "description": "单根关节的蒙皮矩阵把参考姿态下的网格点带到当前姿态。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 若绑定与当前矩阵在同一参考空间下定义，核心是 Tᵢ = Gᵢ,current · Gᵢ,bind⁻¹。 右边的逆绑定把点送入参考关节空间，当前变换再把它带回所需输出空间。 例子 若当前变换等于绑定变换，这根关节的相对蒙皮矩阵应是单位矩阵。\n易错点 有些实现还涉及网格节点的逆变换。先画出输入、关节和输出三个空间，再决定乘法顺序。\n参考资料 Khronos · glTF 蒙皮规范 ",
-  "wordCount" : "17",
+  "url": "https://quanpu.wang/concepts/skin-matrix/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/skin-matrix/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }

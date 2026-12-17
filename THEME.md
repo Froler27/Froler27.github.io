@@ -24,6 +24,8 @@
 | `layouts/baseof.html` | 仅加 body 类型类名、滚动进度条、跳到正文链接 |
 | `layouts/_partials/extend_head.html` | js 标记、KaTeX（沿用）、theme-color |
 | `layouts/_partials/extend_footer.html` | 交互脚本打包加载（Hero / 图谱 / 模型雷达脚本按页面条件加载） |
+| `layouts/_default/404.html` | 中文 404 页：返回首页、模型雷达、知识讲解、工具、游戏和搜索入口 |
+| `layouts/_partials/templates/schema_json.html` | 覆盖主题 JSON-LD：首页 Organization、文章 BlogPosting、概念 DefinedTerm、工具/游戏 WebApplication、其它 WebPage，不输出零日期 |
 
 > 注意：`resources.Match "css/extended/*.css"` 按文件名升序拼接，实际顺序是
 > `custom-article` → `custom-base` → `custom-graph` → `custom-header` → `custom-home` → `custom-models`。

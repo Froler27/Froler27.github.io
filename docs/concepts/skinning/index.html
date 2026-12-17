@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "骨骼蒙皮",
+  "@type": "DefinedTerm",
   "name": "骨骼蒙皮",
   "description": "骨骼蒙皮根据各关节的姿态与顶点权重生成变形后的网格。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 顶点携带影响它的关节索引和权重。运行时先计算关节变换，再按所用算法混合。 变形后的顶点可在绘制时计算，也可预先写入缓冲，让多个 Pass 共用。 例子 肘部顶点取一半上臂变换和一半前臂变换，弯肘时两侧就能平滑过渡。\n易错点 骨骼动画负责关节怎么动，蒙皮负责网格怎么跟着动。\n",
-  "wordCount" : "9",
+  "url": "https://quanpu.wang/concepts/skinning/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/skinning/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }

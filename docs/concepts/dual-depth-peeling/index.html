@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "双重深度剥离",
+  "@type": "DefinedTerm",
   "name": "双重深度剥离",
   "description": "双重深度剥离每轮从尚未处理的区间同时取最近和最远两层。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 算法维护每个像素剩余的深度范围，并分别累计前侧和后侧颜色。 奇数层剩到最后一层时，必须只合成一次。 例子 五层玻璃可用三轮取层，前两轮各取两端，第三轮只取中间层。\n易错点 轮数统计与总 Pass 数不同。实际管线还可能有深度范围初始化和最终合成。\n参考资料 NVIDIA · Dual Depth Peeling 原文 ",
-  "wordCount" : "16",
+  "url": "https://quanpu.wang/concepts/dual-depth-peeling/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/dual-depth-peeling/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }

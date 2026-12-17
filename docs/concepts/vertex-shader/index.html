@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "顶点着色器",
+  "@type": "DefinedTerm",
   "name": "顶点着色器",
   "description": "顶点着色器处理顶点属性，并输出裁剪空间位置等后续阶段需要的数据。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 常见任务包括顶点变换、输出 UV 和法线、按骨骼数据蒙皮。 蒙皮也可以先在计算着色器中完成，再由顶点着色器读取已变形的顶点。 例子 顶点着色器输出 UV 后，光栅化会在三角形内插值它，供片元着色器采样。\n易错点 多个渲染 Pass 都需要同一份变形网格时，逐 Pass 蒙皮可能重复计算。\n",
-  "wordCount" : "15",
+  "url": "https://quanpu.wang/concepts/vertex-shader/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/vertex-shader/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }

@@ -96,36 +96,26 @@
     }
   ]
 }
-</script>
-<script type="application/ld+json">
+</script><script type="application/ld+json">
 {
   "@context": "https://schema.org",
-  "@type": "BlogPosting",
-  "headline": "深度剥离",
+  "@type": "DefinedTerm",
   "name": "深度剥离",
   "description": "深度剥离每趟取出当前还未处理的一层透明片元。",
-  "keywords": [
-    
-  ],
-  "articleBody": "要点 第一趟取最近层。下一趟排除已取出的深度，再从剩余片元取最近层。 取完有效层并按深度正确合成后，可得到逐像素的透明颜色。 例子 同一像素有三层玻璃，前向剥离需要三次取层。\n易错点 截断层数会遗漏后面的贡献。相等或非常接近的深度需要明确处理。\n",
-  "wordCount" : "7",
+  "url": "https://quanpu.wang/concepts/depth-peeling/",
   "inLanguage": "zh",
-  "image": "https://quanpu.wang/images/brand/og-1200x630.png","datePublished": "0001-01-01T00:00:00Z",
-  "dateModified": "0001-01-01T00:00:00Z",
-  "author":{
-    "@type": "Person",
-    "name": "Froler27"
-  },
-  "mainEntityOfPage": {
-    "@type": "WebPage",
-    "@id": "https://quanpu.wang/concepts/depth-peeling/"
+  "image": "https://quanpu.wang/images/brand/og-1200x630.png",
+  "inDefinedTermSet": {
+    "@type": "DefinedTermSet",
+    "name": "知识图谱",
+    "url": "https://quanpu.wang/knowledge/"
   },
   "publisher": {
     "@type": "Organization",
     "name": "幻域 · 渲染笔记",
     "logo": {
       "@type": "ImageObject",
-      "url": "https://quanpu.wang/favicon.ico"
+      "url": "https://quanpu.wang/images/brand/avatar-1024.png"
     }
   }
 }
