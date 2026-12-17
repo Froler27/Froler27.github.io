@@ -934,6 +934,7 @@
                 });
             });
         }
+        syncFilterParams();
     }
 
     function updateSortButtons() {
@@ -1169,8 +1170,103 @@
         if (dateFrom) dateFrom.value = state.dateFrom;
         const dateTo = $("#models-date-to");
         if (dateTo) dateTo.value = state.dateTo;
+        const pageSize = $("#models-page-size");
+        if (pageSize) pageSize.value = String(state.pageSize);
         syncSeriesUI();
         updateSortButtons();
+    }
+
+    /* ---------------- 筛选状态 <-> URL ---------------- */
+    function applyUrlState() {
+        const params = new URLSearchParams(window.location.search);
+        const pick = (key, allowed) => {
+            const value = params.get(key);
+            return value != null && allowed.includes(value) ? value : null;
+        };
+        const q = params.get("q");
+        if (q && q.trim()) {
+            state.q = normalizeSearch(q);
+            const input = $("#models-query");
+            if (input) input.value = q;
+        }
+        const country = pick("country", ["all", "cn", "overseas"]);
+        if (country) state.country = country;
+        const open = pick("open", ["all", "open", "closed"]);
+        if (open) state.open = open;
+        const lab = params.get("lab");
+        if (lab && (lab === "all" || models.some((model) => model.lab === lab))) state.lab = lab;
+        if (params.get("official") === "1") state.officialOnly = true;
+        if (params.get("retired") === "1") state.includeRetired = true;
+        if (params.get("currency") === "USD") state.currency = "USD";
+        const validDate = (value) => /^\d{4}-\d{2}-\d{2}$/.test(value);
+        const from = params.get("from");
+        const to = params.get("to");
+        if (from && validDate(from)) state.dateFrom = from;
+        if (to && validDate(to)) state.dateTo = to;
+        const seriesMode = pick("seriesMode", ["include", "exclude"]);
+        if (seriesMode && params.get("series")) {
+            const validIds = new Set(models.map((model) => model.seriesId));
+            const selected = params
+                .get("series")
+                .split(",")
+                .filter((id) => validIds.has(id));
+            if (selected.length) {
+                state.seriesMode = seriesMode;
+                state.seriesSel = new Set(selected);
+            }
+        }
+        const sortable = new Set($$(".models-table [data-sort]").map((button) => button.dataset.sort));
+        const sort = params.get("sort");
+        if (sort && sortable.has(sort)) state.sort.key = sort;
+        const dir = pick("dir", ["asc", "desc"]);
+        if (dir) state.sort.dir = dir;
+        const page = Number.parseInt(params.get("page") || "", 10);
+        if (Number.isFinite(page) && page > 1) state.page = page;
+        const pageSizeParam = params.get("pageSize");
+        if (pageSizeParam === "all") state.pageSize = "all";
+        else if (["25", "50", "100"].includes(pageSizeParam)) state.pageSize = Number(pageSizeParam);
+        const x = pick("x", ["cost", "price"]);
+        if (x) state.xMode = x;
+        if (params.get("dominated") === "0") state.showDominated = false;
+        if (params.get("old") === "1") state.showOldIndex = true;
+    }
+
+    function syncFilterParams() {
+        try {
+            const url = new URL(window.location.href);
+            const params = url.searchParams;
+            const setOrDelete = (key, value, fallback) => {
+                if (value === fallback || value == null || value === "") params.delete(key);
+                else params.set(key, String(value));
+            };
+            const input = $("#models-query");
+            setOrDelete("q", input?.value.trim() || "", "");
+            setOrDelete("country", state.country, "all");
+            setOrDelete("open", state.open, "all");
+            setOrDelete("lab", state.lab, "all");
+            setOrDelete("official", state.officialOnly ? "1" : "", "");
+            setOrDelete("retired", state.includeRetired ? "1" : "", "");
+            setOrDelete("currency", state.currency, "CNY");
+            setOrDelete("from", state.dateFrom, "");
+            setOrDelete("to", state.dateTo, "");
+            if (state.seriesMode !== "all" && state.seriesSel.size) {
+                params.set("seriesMode", state.seriesMode);
+                params.set("series", [...state.seriesSel].sort().join(","));
+            } else {
+                params.delete("seriesMode");
+                params.delete("series");
+            }
+            setOrDelete("sort", state.sort.key, "release");
+            setOrDelete("dir", state.sort.dir, "desc");
+            setOrDelete("page", state.page > 1 ? state.page : "", "");
+            setOrDelete("pageSize", state.pageSize === 25 ? "" : state.pageSize, "");
+            setOrDelete("x", state.xMode, "cost");
+            setOrDelete("dominated", state.showDominated ? "" : "0", "");
+            setOrDelete("old", state.showOldIndex ? "1" : "", "");
+            window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+        } catch (error) {
+            /* ignore history errors */
+        }
     }
 
     /* ---------------- 总渲染 ---------------- */
@@ -1269,6 +1365,7 @@
         dominated.addEventListener("change", () => {
             state.showDominated = dominated.checked;
             drawChart();
+            syncFilterParams();
         });
     }
 
@@ -1483,6 +1580,7 @@
 
     /* ---------------- 启动 ---------------- */
     root.classList.add("models-ready");
+    applyUrlState();
     syncControls();
     renderAll();
     const initialModelId = new URLSearchParams(window.location.search).get("model");
