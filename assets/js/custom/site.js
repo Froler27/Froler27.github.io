@@ -134,6 +134,20 @@
         }
     }).observe(root, { attributes: true, attributeFilter: ["data-theme"] });
 
+    const themeToggle = doc.getElementById("theme-toggle");
+    const syncThemeToggleLabel = () => {
+        if (!themeToggle) return;
+        const dark = root.dataset.theme === "dark";
+        const label = dark ? "切换为浅色主题" : "切换为深色主题";
+        themeToggle.setAttribute("aria-label", label);
+        themeToggle.title = `${label}（Alt + T）`;
+    };
+    syncThemeToggleLabel();
+    new MutationObserver(syncThemeToggleLabel).observe(root, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+    });
+
     /* ---------- 6. 外链自动加安全属性（正文内 http 链接） ---------- */
     doc.querySelectorAll('.md-content a[href^="http"]').forEach((link) => {
         if (link.hostname && link.hostname !== window.location.hostname) {
