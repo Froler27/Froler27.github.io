@@ -1313,6 +1313,20 @@ body.models-body {
     cursor: default;
 }
 
+.models-drawer-copy {
+    width: auto;
+    padding: 0 9px;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    letter-spacing: 0.02em;
+}
+
+.models-drawer-copy.is-copied {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+
 .models-drawer-close {
     flex: none;
     width: 32px;

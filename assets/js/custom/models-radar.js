@@ -1407,6 +1407,47 @@
     $("#models-drawer-close")?.addEventListener("click", closeDrawer);
     $("#models-drawer-prev")?.addEventListener("click", () => stepDrawer(-1));
     $("#models-drawer-next")?.addEventListener("click", () => stepDrawer(1));
+    const copyLink = $("#models-drawer-copy");
+    let copyTimer = 0;
+    if (copyLink) {
+        const copyLabel = copyLink.textContent;
+        copyLink.addEventListener("click", async () => {
+            syncModelParam(state.detailId);
+            const link = window.location.href;
+            let ok = false;
+            try {
+                await navigator.clipboard.writeText(link);
+                ok = true;
+            } catch (error) {
+                try {
+                    const area = document.createElement("textarea");
+                    area.value = link;
+                    area.setAttribute("readonly", "");
+                    area.style.position = "fixed";
+                    area.style.opacity = "0";
+                    document.body.appendChild(area);
+                    area.select();
+                    ok = document.execCommand("copy");
+                    area.remove();
+                } catch (fallbackError) {
+                    ok = false;
+                }
+            }
+            if (!ok) {
+                window.prompt("复制此模型链接", link);
+                return;
+            }
+            window.clearTimeout(copyTimer);
+            copyLink.textContent = "已复制";
+            copyLink.classList.add("is-copied");
+            copyLink.setAttribute("aria-label", "已复制模型链接");
+            copyTimer = window.setTimeout(() => {
+                copyLink.textContent = copyLabel;
+                copyLink.classList.remove("is-copied");
+                copyLink.setAttribute("aria-label", "复制模型链接");
+            }, 1800);
+        });
+    }
     document.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && state.detailId) closeDrawer();
         if (!state.detailId || event.altKey || event.ctrlKey || event.metaKey) return;
