@@ -41,11 +41,11 @@ const LABS = {
 const LAB_INFO = {
   openai: {
     summary: "OpenAI 的 GPT 系列通用大模型，覆盖推理、编程、多模态和工具调用；ChatGPT 与 API 都基于这一产品线。",
-    links: { domestic: "https://platform.openai.com/", international: "https://platform.openai.com/docs/models" },
+    links: { domestic: "https://platform.openai.com/", international: "https://developers.openai.com/api/docs/models" },
   },
   anthropic: {
     summary: "Anthropic 的 Claude 系列，面向长上下文、编程、复杂推理和持续 Agent 工作流；Claude Fable 是其中独立的一条产品线。",
-    links: { domestic: "https://console.anthropic.com/", international: "https://docs.anthropic.com/" },
+    links: { domestic: "https://platform.claude.com/", international: "https://docs.anthropic.com/" },
   },
   google: {
     summary: "Google 的 Gemini 系列原生多模态模型，覆盖文本、图像、音频和视频理解；Gemma 是面向开源的轻量系列。",
@@ -57,7 +57,7 @@ const LAB_INFO = {
   },
   xai: {
     summary: "xAI 的 Grok 系列，强调实时信息、推理和工具调用。",
-    links: { domestic: "https://console.x.ai/", international: "https://docs.x.ai/" },
+    links: { domestic: "https://console.x.ai/", international: "https://docs.grok.com/" },
   },
   mistral: {
     summary: "法国 Mistral 的系列模型，覆盖轻量、旗舰、代码和开源权重。",
@@ -73,7 +73,7 @@ const LAB_INFO = {
   },
   moonshot: {
     summary: "月之暗面 Kimi 系列，长上下文、推理和 Agent 能力见长。",
-    links: { domestic: "https://platform.moonshot.cn/", international: "https://platform.moonshot.ai/" },
+    links: { domestic: "https://platform.kimi.com/", international: "https://platform.kimi.ai/" },
   },
   zhipu: {
     summary: "智谱 GLM 系列，覆盖通用对话、代码、多模态和开源权重。",
@@ -81,7 +81,7 @@ const LAB_INFO = {
   },
   minimax: {
     summary: "MiniMax 系列，强调 Agent、长上下文和成本效率。",
-    links: { domestic: "https://platform.minimaxi.com/", international: "https://platform.minimax.io/" },
+    links: { domestic: "https://platform.minimax.cn/", international: "https://platform.minimax.io/" },
   },
   bytedance: {
     summary: "字节跳动豆包 / Seed 系列，覆盖通用对话、多模态、Agent 和编程场景。",
@@ -93,7 +93,7 @@ const LAB_INFO = {
   },
   baidu: {
     summary: "百度文心 ERNIE 系列，面向中文知识、搜索和产业应用。",
-    links: { domestic: "https://console.bce.baidu.com/qianfan/", international: "https://cloud.baidu.com/product/wenxinworkshop" },
+    links: { domestic: "https://console.bce.baidu.com/qianfan/", international: "https://cloud.baidu.com/product/qianfan.html" },
   },
   iflytek: {
     summary: "科大讯飞星火系列，覆盖中文对话、办公和教育场景。",
@@ -124,7 +124,7 @@ const LAB_PRICE_URL = {
   zhipu: "https://open.bigmodel.cn/pricing",
   minimax: "https://platform.minimax.cn/docs/pricing/overview",
   bytedance: "https://docs.volcengine.com/docs/ark/model-pricing",
-  tencent: "https://cloud.tencent.com/document/product/1729/97731",
+  tencent: "https://cloud.tencent.com/document/product/1823/130054",
   baidu: "https://cloud.baidu.com/doc/qianfan/s/wmh4sv6ya",
   iflytek: "https://www.xfyun.cn/",
   stepfun: "https://platform.stepfun.com/docs/zh/guides/pricing/details",

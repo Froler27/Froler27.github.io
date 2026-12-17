@@ -51,4 +51,5 @@ hugo --cleanDestinationDir
 - 页面默认人民币；国内厂商优先使用 `data/models-cny.json` 中维护的中国区官方人民币价；没有官方价的型号用 `≈` 表示按数据日汇率换算；海外美元价单独保留，切到美元时显示。
 - 数据抓取失败时脚本会非零退出，保留旧 `data/models.json`；定时任务不应在失败时提交空数据。
 - 价格和榜单会随官方调整变化；页面显示的是抓取时的快照，具体以来源为准。
-- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，随后运行 `node scripts/models/check-price-changes.mjs` 对比 HEAD 检查官方人民币价、换算价、美元价、汇率和新增/移除型号；有变动时在提交信息和汇报中列出，然后重建 `docs/` 并推送。
+- 官网链接检查：`node scripts/models/check-official-links.mjs` 会检查所有国内/国际 API 官网和官方价格页；401/403/429 视为登录或风控，网络超时单独标注，只有 404/410/5xx 才以非零退出。定时任务在价格检查后运行，发现明确断链就更新 `LAB_INFO` 或 `LAB_PRICE_URL`。
+- 定时任务：每周一 09:00（Asia/Shanghai）运行 `node scripts/models/build-models.mjs`，随后运行 `node scripts/models/check-price-changes.mjs` 对比 HEAD 检查官方人民币价、换算价、美元价、汇率和新增/移除型号，再运行 `node scripts/models/check-official-links.mjs` 检查官网链接；有变动时在提交信息和汇报中列出，然后重建 `docs/` 并推送。
