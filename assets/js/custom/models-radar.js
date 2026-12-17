@@ -956,11 +956,23 @@
             .join("")}</dl></section>`;
     }
 
+    function syncModelParam(id) {
+        try {
+            const url = new URL(window.location.href);
+            if (id) url.searchParams.set("model", id);
+            else url.searchParams.delete("model");
+            window.history.replaceState(window.history.state, "", `${url.pathname}${url.search}${url.hash}`);
+        } catch (error) {
+            /* 某些内嵌环境可能禁止 history API，不影响抽屉本身 */
+        }
+    }
+
     function openDrawer(id) {
         const model = byId.get(id);
         if (!model || !drawer) return;
         const wasOpen = Boolean(state.detailId);
         state.detailId = id;
+        syncModelParam(id);
         if (!wasOpen) lastFocus = document.activeElement;
         $("#models-drawer-lab").textContent = `${model.labLabel} · ${model.country === "CN" ? "国内" : "海外"}`;
         $("#models-drawer-title").textContent = model.name;
@@ -1090,6 +1102,7 @@
         drawer.setAttribute("aria-hidden", "true");
         drawer.inert = true;
         state.detailId = null;
+        syncModelParam(null);
         updateDrawerNav();
         if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
     }
@@ -1431,4 +1444,9 @@
     root.classList.add("models-ready");
     syncControls();
     renderAll();
+    const initialModelId = new URLSearchParams(window.location.search).get("model");
+    if (initialModelId) {
+        if (byId.has(initialModelId)) openDrawer(initialModelId);
+        else syncModelParam(null);
+    }
 })();
