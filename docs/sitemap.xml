@@ -2,8 +2,6 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
-    <loc>https://quanpu.wang/tools/raw-viewer/</loc>
-  </url><url>
     <loc>https://quanpu.wang/tools/agent/</loc>
   </url><url>
     <loc>https://quanpu.wang/games/blocks/</loc>
@@ -19,6 +17,8 @@
     <loc>https://quanpu.wang/games/island/</loc>
   </url><url>
     <loc>https://quanpu.wang/tools/model-viewer/</loc>
+  </url><url>
+    <loc>https://quanpu.wang/tools/raw-viewer/</loc>
   </url><url>
     <loc>https://quanpu.wang/tags/oit/</loc>
     <lastmod>2026-10-20T00:00:00+08:00</lastmod>

@@ -171,6 +171,7 @@ const editor = new EditorView({
         keymap.of([{ key: "Mod-Enter", run: () => { run(); return true; } }, ...defaultKeymap, ...historyKeymap])
     ]
 });
+editor.scrollDOM.tabIndex = 0;
 
 function jumpToError(lineNumber) {
     showPane("editor");

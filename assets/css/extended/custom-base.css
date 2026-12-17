@@ -674,3 +674,28 @@ html.theme-switching *::after {
         padding-inline: 18px;
     }
 }
+
+/* 浅色主题下提升强调色文本对比度（WCAG AA） */
+:root[data-theme="light"] .menu a[aria-current],
+:root[data-theme="light"] .discovery-lab-links a,
+:root[data-theme="light"] .discovery-text-link,
+:root[data-theme="light"] .atlas-head-detail a,
+:root[data-theme="light"] .local-folder summary span,
+:root[data-theme="light"] #raw-frames button[aria-pressed="true"],
+:root[data-theme="light"] #raw-preview-link,
+:root[data-theme="light"] .raw-help summary {
+    color: var(--accent-deep);
+}
+
+@media (prefers-color-scheme: light) {
+    :root[data-theme="auto"] .menu a[aria-current],
+    :root[data-theme="auto"] .discovery-lab-links a,
+    :root[data-theme="auto"] .discovery-text-link,
+    :root[data-theme="auto"] .atlas-head-detail a,
+    :root[data-theme="auto"] .local-folder summary span,
+    :root[data-theme="auto"] #raw-frames button[aria-pressed="true"],
+    :root[data-theme="auto"] #raw-preview-link,
+    :root[data-theme="auto"] .raw-help summary {
+        color: var(--accent-deep);
+    }
+}

@@ -33,12 +33,12 @@
 body:has(#agent){overflow:hidden}
 body:has(#agent)>:is(header,footer,.top-link,.scroll-progress){display:none}
 #main:has(#agent){max-width:none;padding:0;margin:0}
-#agent{--accent:#406df3;--tint:color-mix(in srgb,var(--accent) 10%,var(--entry));--line:color-mix(in srgb,var(--primary) 12%,transparent);--muted:color-mix(in srgb,var(--primary) 62%,var(--entry));position:fixed;inset:0;z-index:50;background:var(--entry);max-width:none;font:14px/1.55 system-ui,sans-serif}
+#agent{--accent:#2f55d4;--tint:color-mix(in srgb,var(--accent) 10%,var(--entry));--line:color-mix(in srgb,var(--primary) 12%,transparent);--muted:color-mix(in srgb,var(--primary) 62%,var(--entry));position:fixed;inset:0;z-index:50;background:var(--entry);max-width:none;font:14px/1.55 system-ui,sans-serif}
 [data-theme=dark] #agent{--accent:#92b2ff}
 .ag-shell{display:flex;height:100dvh}
 .agent button:not(.primary):not(dialog button){background:transparent;border:0}
 .agent button:hover:enabled,.agent aside a:hover{background:var(--tint);outline:none}
-.agent .primary,.agent .primary:hover:enabled{background:#416ef5;color:white;border:0}
+.agent .primary,.agent .primary:hover:enabled{background:#2f55d4;color:white;border:0}
 .agent :focus-visible{outline:2px solid var(--accent)}
 .agent small,.group-title{color:var(--muted);font-size:12px}
 .agent aside{background:color-mix(in srgb,var(--primary) 3%,var(--entry));width:clamp(246px,23vw,304px);border-right:1px solid var(--line);padding:14px 12px;gap:4px}

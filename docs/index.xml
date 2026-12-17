@@ -9,18 +9,18 @@
     <lastBuildDate>Tue, 20 Oct 2026 00:00:00 +0800</lastBuildDate>
     <atom:link href="https://quanpu.wang/index.xml" rel="self" type="application/rss+xml" />
     <item>
-      <title>幻域落块</title>
-      <link>https://quanpu.wang/games/blocks/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://quanpu.wang/games/blocks/</guid>
-      <description>移动、旋转并堆叠落下的方块。连续消行可获得连击加分。</description>
-    </item>
-    <item>
       <title>Agent 对话</title>
       <link>https://quanpu.wang/tools/agent/</link>
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://quanpu.wang/tools/agent/</guid>
       <description>接入国内外模型或本地推理服务，自定义助手指令，会话记录保存在本机。</description>
+    </item>
+    <item>
+      <title>幻域落块</title>
+      <link>https://quanpu.wang/games/blocks/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/games/blocks/</guid>
+      <description>移动、旋转并堆叠落下的方块。连续消行可获得连击加分。</description>
     </item>
     <item>
       <title>计算器</title>
@@ -63,6 +63,13 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://quanpu.wang/tools/model-viewer/</guid>
       <description>在浏览器里旋转、缩放和检查 3D 模型，支持 GLB、glTF、OBJ、STL 和 PLY。文件无需上传。</description>
+    </item>
+    <item>
+      <title>RAW 图像查看器</title>
+      <link>https://quanpu.wang/tools/raw-viewer/</link>
+      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
+      <guid>https://quanpu.wang/tools/raw-viewer/</guid>
+      <description>在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。</description>
     </item>
     <item>
       <title>透明的顺序问题：OIT 三代方案与各自的代价</title>
@@ -160,13 +167,6 @@
       <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
       <guid>https://quanpu.wang/knowledge/</guid>
       <description>按关系探索图形学与实时渲染。每个节点直达一个知识点的讲解。</description>
-    </item>
-    <item>
-      <title>RAW 图像查看器</title>
-      <link>https://quanpu.wang/tools/raw-viewer/</link>
-      <pubDate>Mon, 01 Jan 0001 00:00:00 +0000</pubDate>
-      <guid>https://quanpu.wang/tools/raw-viewer/</guid>
-      <description>在本地预览裸像素数据，自定义宽高、像素格式、行 Pitch 和字节 Offset，可在同一个文件中切换多张图像。</description>
     </item>
   </channel>
 </rss>
